@@ -380,10 +380,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
             <div class="row"><div class="seg" id="w-mode"><button type="button" data-v="lock" aria-pressed="true" data-i18n="lock">Lock Screen</button><button type="button" data-v="home" aria-pressed="false" data-i18n="home">Home Screen</button></div></div>
             <div class="row"><label for="w-size" data-i18n="device">Size</label>
               <select id="w-size">
-                <option value="1320x2868">iPhone 16 Pro Max · 1320×2868</option>
-                <option value="1206x2622">iPhone 16 Pro · 1206×2622</option>
-                <option value="1290x2796">iPhone 15/16 Plus · 15 Pro Max · 1290×2796</option>
-                <option value="1179x2556" selected>iPhone 15/16 · 15 Pro · 1179×2556</option>
+                <option value="1320x2868">iPhone 18 Pro Max · 17 Pro Max · 16 Pro Max · 1320×2868</option>
+                <option value="1206x2622">iPhone 18 Pro · 17 Pro · 17 · 16 Pro · 1206×2622</option>
+                <option value="1260x2736">iPhone Air · 1260×2736</option>
+                <option value="1290x2796">iPhone 16 Plus · 15 Plus · 15 Pro Max · 1290×2796</option>
+                <option value="1179x2556">iPhone 16 · 16e · 15 · 15 Pro · 1179×2556</option>
                 <option value="1170x2532">iPhone 12–14 · 1170×2532</option>
                 <option value="1284x2778">iPhone 12–14 Pro Max/Plus · 1284×2778</option>
                 <option value="750x1334">iPhone SE · 750×1334</option>
@@ -1039,7 +1040,7 @@ dStage.addEventListener("pointerup", e => {
 dStage.addEventListener("pointerleave", () => { pointer.active = false; });
 
 /* ================= WALLPAPER STUDIO ================= */
-const W = Object.assign({mode:"lock", size:"1179x2556", cw:1179, ch:2556, layout:"fan", card:1, x:0, y:0, bright:1, blur:0.15, holo:1, part:1, space:1, rot:0, dark:0.25, title:true, aff:false, affCard:1, guides:true}, store.get("wall",{}));
+const W = Object.assign({mode:"lock", size:"1320x2868", cw:1320, ch:2868, layout:"fan", card:1, x:0, y:0, bright:1, blur:0.15, holo:1, part:1, space:1, rot:0, dark:0.25, title:true, aff:false, affCard:1, guides:true}, store.get("wall",{}));
 const saveW = () => store.set("wall", W);
 const wallAff = {0:null,1:null,2:null};
 const LAYOUTS = [
