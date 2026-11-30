@@ -1,5 +1,5 @@
 // The Divine Trinity — offline cache (cache-first for app files, stale-while-revalidate for fonts)
-const VERSION = 'divine-trinity-v1';
+const VERSION = 'divine-trinity-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './art/temperance.jpg', './art/magician.jpg', './art/empress.jpg',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

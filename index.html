@@ -34,7 +34,7 @@
   --f-body:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --f-thai:"Noto Serif Thai","Thonburi","Sukhumvit Set",serif;
   --f-ui:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
-  --holo:1; --particles:1; --anim:1;
+  --holo:.6; --particles:1; --anim:1;
   --cw:220px;
 }
 *{box-sizing:border-box}
@@ -577,7 +577,7 @@ const store = {
   get(k,d){ try{ const v = localStorage.getItem("dt."+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem("dt."+k, JSON.stringify(v)); }catch(e){} }
 };
-const S = Object.assign({lang:"en", holo:1, particles:1, anim:1, float:true, reduced:reduceOS, motion:false}, store.get("prefs",{}));
+const S = Object.assign({lang:"en", holo:0.6, particles:1, anim:1, float:true, reduced:reduceOS, motion:false}, store.get("prefs",{}));
 S.motion = false; // always needs a fresh user gesture
 const saveS = () => store.set("prefs", {lang:S.lang, holo:S.holo, particles:S.particles, anim:S.anim, float:S.float, reduced:S.reduced});
 const t = k => (T[S.lang][k] ?? T.en[k]);
@@ -1040,7 +1040,7 @@ dStage.addEventListener("pointerup", e => {
 dStage.addEventListener("pointerleave", () => { pointer.active = false; });
 
 /* ================= WALLPAPER STUDIO ================= */
-const W = Object.assign({mode:"lock", size:"1320x2868", cw:1320, ch:2868, layout:"fan", card:1, x:0, y:0, bright:1, blur:0.15, holo:1, part:1, space:1, rot:0, dark:0.25, title:true, aff:false, affCard:1, guides:true}, store.get("wall",{}));
+const W = Object.assign({mode:"lock", size:"1320x2868", cw:1320, ch:2868, layout:"fan", card:1, x:0, y:0, bright:1, blur:0.15, holo:0.6, part:1, space:1, rot:0, dark:0.25, title:true, aff:false, affCard:1, guides:true}, store.get("wall",{}));
 const saveW = () => store.set("wall", W);
 const wallAff = {0:null,1:null,2:null};
 const LAYOUTS = [
