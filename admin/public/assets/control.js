@@ -1,0 +1,331 @@
+/* Founder Control Center (klient): sidorna utöver AI-teamet.
+   Bara ägaren ser dem. All data hämtas från servern och kontrolleras där. */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  let DT;
+  let view = 'team';
+  const kr = (n) => `${Math.round(Number(n) || 0).toLocaleString('sv-SE')} kr`;
+  const dt = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }) : '–');
+  const STATUS = { idle: 'Ledig', working: 'Arbetar', waiting: 'Väntar', done: 'Klar', error: 'Fel' };
+  const MST = { running: 'Pågår', awaiting_review: 'Väntar på granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat' };
+  const VIEWS = ['team', 'inbox', 'oversikt', 'register', 'roller', 'ekonomi', 'innehall', 'kunskap', 'marknad', 'kunder', 'drift', 'logg'];
+
+  function init() {
+    DT = window.DT;
+    if (!DT.isOwner()) return; // anhöriga ser bara delade uppdrag
+    $('ccNav').hidden = false;
+    const origSelect = DT.select;
+    DT.select = (...a) => { show('team'); return origSelect(...a); };
+    window.addEventListener('hashchange', route);
+    route();
+    badge();
+  }
+
+  function route() {
+    const v = location.hash.slice(1);
+    show(VIEWS.includes(v) ? v : 'team');
+  }
+
+  function show(v) {
+    view = v;
+    for (const a of document.querySelectorAll('#ccNav a')) a.setAttribute('aria-current', String(a.dataset.view === v));
+    $('main').hidden = v !== 'team';
+    $('cc').hidden = v === 'team';
+    if (v !== 'team') render();
+  }
+
+  let refreshTimer;
+  function refresh() {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => { badge(); if (view !== 'team') render(); }, 150);
+  }
+
+  async function badge() {
+    try {
+      const r = await DT.api('/api/control/inbox');
+      const n = r.items.filter((i) => i.status === 'open').length;
+      $('inboxBadge').hidden = !n;
+      $('inboxBadge').textContent = n;
+    } catch (e) { /* */ }
+  }
+
+  async function render() {
+    const cc = $('cc');
+    try {
+      const fn = { inbox, oversikt, register, roller, ekonomi, innehall, kunskap, marknad, kunder, drift, logg }[view];
+      const node = await fn();
+      if (view !== currentFor(node)) return;
+      cc.replaceChildren(node);
+    } catch (e) {
+      cc.replaceChildren(page('Något gick fel', null, DT.h('p', { class: 'err' }, e.message)));
+    }
+  }
+  function currentFor(node) { return node.dataset.view; }
+
+  /* ---------- byggstenar ---------- */
+  function page(title, lead, ...kids) {
+    const h = DT.h;
+    const el = h('div', { class: 'cc-page', 'data-view': view },
+      h('div', { class: 'cc-head' }, h('p', { class: 'eyebrow' }, 'Founder Control Center'), h('h1', null, title), lead ? h('p', { class: 'muted' }, lead) : null),
+      ...kids);
+    return el;
+  }
+  const card = (title, ...kids) => DT.h('section', { class: 'card' }, title ? DT.h('h2', null, title) : null, ...kids);
+  const example = (txt) => DT.h('p', { class: 'example' }, DT.h('b', null, 'Exempeldata. '), txt || 'Ingen riktig koppling ännu.');
+  const tag = (txt, cls) => DT.h('span', { class: 'tag ' + (cls || '') }, txt);
+  function table(head, rows) {
+    const h = DT.h;
+    return h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' },
+      h('thead', null, h('tr', null, head.map((x) => h('th', { scope: 'col' }, x)))),
+      h('tbody', null, rows.length ? rows.map((r) => h('tr', null, r.map((c, i) => h('td', { 'data-label': head[i] }, c)))) : h('tr', null, h('td', { colspan: head.length, class: 'faint' }, 'Inget ännu.')))));
+  }
+  function kpi(label, value, note, cls) {
+    const h = DT.h;
+    return h('div', { class: 'kpi ' + (cls || '') }, h('span', { class: 'k-l' }, label), h('b', null, value), note ? h('span', { class: 'k-n' }, note) : null);
+  }
+  async function act(fn, errEl) {
+    try { await fn(); await render(); badge(); } catch (e) { if (errEl) errEl.textContent = e.message; else alert(e.message); }
+  }
+
+  /* ---------- Director's Inbox ---------- */
+  let inboxFilter = 'open';
+  async function inbox() {
+    const h = DT.h;
+    const { items } = await DT.api('/api/control/inbox');
+    const counts = { open: 0, deferred: 0, decided: 0 };
+    items.forEach((i) => { counts[i.status] = (counts[i.status] || 0) + 1; });
+    const tabs = h('div', { class: 'seg', role: 'tablist' }, [['open', 'Att besluta'], ['deferred', 'Uppskjutna'], ['decided', 'Beslutade']].map(([k, l]) =>
+      h('button', { type: 'button', class: 'btn small', role: 'tab', 'aria-selected': String(inboxFilter === k), onclick: () => { inboxFilter = k; render(); } }, `${l} (${counts[k] || 0})`)));
+    const list = items.filter((i) => i.status === inboxFilter);
+    const DEC = { godkand: 'Godkänd', andring: 'Ändring begärd', avvisad: 'Avvisad', avbruten: 'Avbruten' };
+    return page('Director\'s Inbox', 'Varje ärende visar förhandsvisning, utfört arbete, kontroller och vilket beslut som behövs.', tabs,
+      ...(list.length ? list.map((it) => {
+        const err = h('p', { class: 'err', role: 'alert' });
+        const note = h('textarea', { rows: '2', placeholder: 'Kommentar (krävs för Begär ändring)' });
+        const decide = (decision) => act(() => DT.api('/api/control/inbox/' + it.id, { method: 'POST', body: { decision, note: note.value } }), err);
+        return h('article', { class: 'card inbox-item' },
+          h('div', { class: 'ii-head' }, h('h2', null, it.title),
+            tag({ mission: 'Uppdrag', content: 'Innehåll', knowledge: 'Kunskap' }[it.kind] || it.kind),
+            it.risk ? tag('Risk: ' + it.risk, it.risk === 'hög' ? 'bad' : '') : null,
+            it.example ? tag('Exempeldata') : null,
+            it.status === 'decided' ? tag(DEC[it.decision] || it.decision, 'ok') : null),
+          h('p', { class: 'sub' }, 'Förhandsvisning'), h('pre', { class: 'out clip' }, it.preview),
+          h('div', { class: 'ii-grid' },
+            h('div', null, h('p', { class: 'sub' }, 'Utfört arbete'), h('ul', { class: 'plain' }, (it.workDone || []).map((w) => h('li', null, w)))),
+            h('div', null, h('p', { class: 'sub' }, 'Kontroller'), h('ul', { class: 'checks' }, (it.checks || []).map((c) => h('li', { class: c.ok === true ? 'ok' : c.ok === false ? 'bad' : 'info' }, c.label))))),
+          h('p', { class: 'sub' }, 'Beslut som behövs'), h('p', null, it.needed),
+          it.status !== 'decided' ? h('div', null, note,
+            h('div', { class: 'actions' },
+              h('button', { class: 'btn good', type: 'button', onclick: () => decide('approve') }, 'Godkänn'),
+              h('button', { class: 'btn', type: 'button', onclick: () => decide('revise') }, 'Begär ändring'),
+              h('button', { class: 'btn warn', type: 'button', onclick: () => decide('reject') }, 'Avvisa'),
+              it.status === 'open' ? h('button', { class: 'btn', type: 'button', onclick: () => decide('defer') }, 'Skjut upp') : null,
+              it.kind === 'mission' ? h('button', { class: 'btn link', type: 'button', onclick: () => DT.select(it.refId) }, 'Öppna i AI-teamet') : null),
+            err) : h('p', { class: 'faint' }, 'Beslutat ' + dt(it.decidedAt) + (it.note ? ': ' + it.note : '')));
+      }) : [card(null, h('p', { class: 'muted' }, inboxFilter === 'open' ? 'Inget att besluta just nu. Ge Freebuff ett uppdrag så hamnar svaret här.' : 'Inget här.'))]));
+  }
+
+  /* ---------- Översikt ---------- */
+  let days = 1;
+  async function oversikt() {
+    const h = DT.h;
+    const o = await DT.api('/api/control/overview?days=' + days);
+    const b = o.budget;
+    const pct = b.monthlySek ? Math.min(100, Math.round((b.spentSek / b.monthlySek) * 100)) : 0;
+    const working = Object.entries(o.working).filter(([, n]) => n).map(([id]) => DT.agentName(id));
+    return page('Översikt', null,
+      h('div', { class: 'seg' }, [[1, 'Idag'], [7, 'Senaste 7 dagarna']].map(([d, l]) => h('button', { type: 'button', class: 'btn small', 'aria-selected': String(days === d), onclick: () => { days = d; render(); } }, l))),
+      h('div', { class: 'kpis' },
+        kpi('Nya uppdrag', String(o.digest.missions)),
+        kpi('Godkända svar', String(o.digest.approved)),
+        kpi('Att besluta i inbox', String(o.digest.open), o.digest.deferred ? `${o.digest.deferred} uppskjutna` : null, o.digest.open ? 'hi' : ''),
+        kpi('AI-kostnad', kr(o.digest.costSek), DT.S.cfg.demo ? 'Demoläge: 0 kr' : null)),
+      h('div', { class: 'cc-grid' },
+        card('Budget denna månad',
+          (() => { const i = h('i'); i.style.width = pct + '%'; return h('div', { class: 'bar' + (b.stopped ? ' stop' : b.warning ? ' warn' : ''), role: 'img', 'aria-label': `${pct} procent av budgeten använd` }, i); })(),
+          h('p', null, `${kr(b.spentSek)} av ${kr(b.monthlySek)} (${pct} %)`, b.hardStop ? ' · hårt stopp på' : ' · inget hårt stopp'),
+          b.paused ? h('p', { class: 'notice' }, 'Ny kostsam AI-körning är pausad.') : null,
+          h('a', { href: '#ekonomi', class: 'btn small' }, 'Ändra budget eller pausa')),
+        card('Teamet just nu',
+          h('p', null, working.length ? 'Arbetar: ' + working.join(', ') : 'Ingen arbetar just nu.'),
+          h('a', { href: '#team', class: 'btn small' }, 'Öppna organisationsschemat')),
+        card('Drift och säkerhet',
+          h('ul', { class: 'checks' },
+            h('li', { class: 'ok' }, 'Servern är igång'),
+            h('li', { class: o.health.paused ? 'info' : 'ok' }, o.health.paused ? 'AI-körning pausad' : 'AI-körning tillåten'),
+            h('li', { class: o.health.budget === 'ok' ? 'ok' : 'bad' }, 'Budget: ' + o.health.budget),
+            h('li', { class: o.health.incidents ? 'bad' : 'ok' }, `Incidenter: ${o.health.incidents}`)),
+          h('a', { href: '#drift', class: 'btn small' }, 'Visa detaljer'))),
+      card('Verksamheten', example('Medlemmar, intäkter, Daily Card och support kopplas in när konton och betalningar finns.'),
+        h('div', { class: 'kpis' }, o.business.kpis.map((k) => kpi(k.label, k.value, k.note)))));
+  }
+
+  /* ---------- Uppdrag & leveranser ---------- */
+  async function register() {
+    const h = DT.h;
+    const { missions } = await DT.api('/api/control/register');
+    return page('Uppdrag & leveranser', 'Alla uppdrag, deluppdrag per medarbetare och leveransernas versioner.',
+      card(null, table(['Uppdrag', 'Status', 'Deluppdrag', 'Leverans', 'Kostnad', 'Skapat'], missions.map((m) => [
+        h('button', { class: 'btn link', type: 'button', onclick: () => DT.select(m.id) }, m.title),
+        MST[m.status] || m.status,
+        h('ul', { class: 'plain' }, m.tasks.map((t) => h('li', null, `${DT.agentName(t.agent)}: ${STATUS[t.status] || t.status}${t.sources ? ` · ${t.sources} källa(or)` : ''}`))),
+        m.versions ? `${m.versions} version(er)${m.approvedVersion ? `, v${m.approvedVersion} godkänd` : ''}` : '–',
+        kr(m.costSek) + (m.mode === 'demo' ? ' (demo)' : ''),
+        dt(m.createdAt),
+      ]))));
+  }
+
+  /* ---------- Behörigheter ---------- */
+  async function roller() {
+    const h = DT.h;
+    const { roles, policy } = await DT.api('/api/control/roles');
+    return page('Behörigheter per roll', 'Vad varje medarbetare får se och använda. Servern kontrollerar detta för varje källa och varje begäran, även från en riktig Freebuff.',
+      h('div', { class: 'cc-grid' },
+        card('Aldrig tillgängligt för någon agent', h('ul', { class: 'checks' }, policy.forbidden.map((f) => h('li', { class: 'bad' }, f)))),
+        card('Kräver alltid ditt godkännande', h('ul', { class: 'checks' }, policy.needsFounder.map((f) => h('li', { class: 'info' }, f))))),
+      h('div', { class: 'roles' }, roles.map((r) => {
+        const err = h('p', { class: 'err', role: 'alert' });
+        const limit = h('input', { type: 'number', min: '0', step: '5', value: String(r.costLimitSek), 'aria-label': 'Kostnadstak i kronor per månad' });
+        const save = (scopes) => act(() => DT.api('/api/control/roles/' + r.id, { method: 'PUT', body: { scopes, costLimitSek: Number(limit.value) } }), err);
+        const boxes = Object.entries(policy.scopes).map(([k, label]) => {
+          const cb = h('input', { type: 'checkbox', checked: r.scopes.includes(k) });
+          cb.addEventListener('change', () => {
+            const next = Object.keys(policy.scopes).filter((s) => (s === k ? cb.checked : r.scopes.includes(s)));
+            save(next);
+          });
+          return h('label', { class: 'chk' }, cb, label);
+        });
+        return h('article', { class: 'card role' },
+          h('div', { class: 'detail-head' }, DT.sym(r.id), h('div', null, h('p', { class: 'eyebrow' }, r.chief ? 'Chief of Staff' : 'Specialist'), h('h2', null, r.name))),
+          h('p', { class: 'sub' }, 'Får se'), h('div', { class: 'chks' }, boxes),
+          h('p', { class: 'sub' }, 'Får använda'), h('ul', { class: 'plain' }, r.tools.map((t) => h('li', null, t))),
+          h('p', { class: 'sub' }, 'Får aldrig'), h('ul', { class: 'checks' }, r.never.map((t) => h('li', { class: 'bad' }, t))),
+          h('p', { class: 'sub' }, 'Kostnadstak per månad'),
+          h('div', { class: 'row' }, limit, h('span', null, 'kr'), h('button', { class: 'btn small', type: 'button', onclick: () => save(r.scopes) }, 'Spara'), h('span', { class: 'faint' }, `Använt: ${kr(r.spentSek)}`)),
+          h('p', { class: 'sub' }, 'Minne: senaste deluppdrag'),
+          r.tasks.length ? h('ul', { class: 'plain' }, r.tasks.map((t) => h('li', null, h('button', { class: 'btn link', type: 'button', onclick: () => DT.select(t.missionId) }, t.title), ` · ${STATUS[t.status] || t.status}`))) : h('p', { class: 'faint' }, 'Inga deluppdrag ännu.'),
+          err);
+      })));
+  }
+
+  /* ---------- Ekonomi ---------- */
+  async function ekonomi() {
+    const h = DT.h;
+    const f = await DT.api('/api/control/finance');
+    const b = f.budget;
+    const err = h('p', { class: 'err', role: 'alert' });
+    const monthly = h('input', { type: 'number', min: '0', step: '10', value: String(b.monthlySek), 'aria-label': 'Månadsbudget i kronor' });
+    const hard = h('input', { type: 'checkbox', checked: b.hardStop });
+    const putBudget = (body) => act(() => DT.api('/api/control/budget', { method: 'PUT', body }), err);
+    return page('Ekonomi', 'Budget, kostnad per medarbetare och uppdrag, och en knapp för att pausa ny kostsam AI-körning.',
+      h('div', { class: 'cc-grid' },
+        card('Pausa ny kostsam AI-körning',
+          h('p', null, b.paused ? 'Pausad. Nya uppdrag till en riktig Freebuff stoppas. Sparade läsningar, kalkylatorer, förberett innehåll och Daily Card fortsätter fungera.' : 'Tillåten.'),
+          h('button', { class: 'btn ' + (b.paused ? 'good' : 'warn'), type: 'button', onclick: () => putBudget({ paused: !b.paused }) }, b.paused ? 'Återuppta AI-körning' : 'Pausa AI-körning'),
+          DT.S.cfg.demo ? h('p', { class: 'hint' }, 'Demoläget kostar 0 kr och påverkas inte av pausen.') : null),
+        card('Månadsbudget för interna AI-agenter',
+          h('div', { class: 'row' }, monthly, h('span', null, 'kr')),
+          h('label', { class: 'chk' }, hard, 'Hårt stopp när budgeten är slut'),
+          h('div', { class: 'row' }, h('button', { class: 'btn primary small', type: 'button', onclick: () => putBudget({ monthlySek: Number(monthly.value), hardStop: hard.checked }) }, 'Spara budget')),
+          h('p', { class: 'hint' }, `Använt ${b.month}: ${kr(b.spentSek)}. Beloppen är illustrativa tills en leverantör är vald.`), err)),
+      card('Kostnad per medarbetare denna månad', table(['Medarbetare', 'Använt', 'Kostnadstak'], f.byAgent.map((a) => [a.name, kr(a.spentSek), kr(a.limitSek)]))),
+      card('Kostnad per uppdrag', table(['Uppdrag', 'Läge', 'Kostnad', 'Skapat'], f.byMission.map((m) => [m.title, m.mode === 'demo' ? 'Demo' : 'Riktig AI', kr(m.costSek), dt(m.createdAt)]))),
+      card('Intäkter, krediter och skattereserv', example(f.example.note), table(['Post', 'Värde'], f.example.rows.map((r) => [r.label, r.value]))));
+  }
+
+  /* ---------- Innehåll & konstverk ---------- */
+  const STEPS = [['vantar_import', 'Väntar på import'], ['importerad', 'Importerad'], ['granskning', 'Granskas'], ['godkand', 'Godkänd'], ['publicerad', 'Publicerad']];
+  async function innehall() {
+    const h = DT.h;
+    const { content } = await DT.api('/api/control/content');
+    return page('Innehåll & konstverk', 'Kortlekar och konstverk: import, granskning och publiceringsstatus. Portalen publicerar inget själv. Statusen hjälper dig att hålla ordning, och att skicka något till granskning skapar ett ärende i Director\'s Inbox.',
+      ...content.map((c) => {
+        const sel = h('select', { 'aria-label': 'Status för ' + c.title }, STEPS.map(([k, l]) => h('option', { value: k, selected: c.status === k }, l)), h('option', { value: 'avvisad', selected: c.status === 'avvisad' }, 'Avvisad'));
+        const err = h('p', { class: 'err', role: 'alert' });
+        sel.addEventListener('change', () => act(() => DT.api('/api/control/content/' + c.id, { method: 'PUT', body: { status: sel.value } }), err));
+        const idx = STEPS.findIndex(([k]) => k === c.status);
+        return card(c.title,
+          h('ol', { class: 'steps' }, STEPS.map(([k, l], i) => h('li', { class: i < idx ? 'past' : i === idx ? 'now' : '' }, l))),
+          h('p', null, c.cards ? `${c.cards} bilder (inklusive kortbaksida)` : 'Inga bilder importerade ännu.', c.tier ? ` · Nivå: ${c.tier}` : ''),
+          c.selection ? h('p', { class: 'faint' }, 'Urval: ' + Object.entries(c.selection).map(([k, n]) => `${k}: ${n}`).join(', ')) : null,
+          c.note ? h('p', { class: 'faint' }, c.note) : null,
+          h('div', { class: 'row' }, h('label', { class: 'faint' }, 'Status '), sel), err);
+      }));
+  }
+
+  /* ---------- Kunskap & lokalisering ---------- */
+  async function kunskap() {
+    const h = DT.h;
+    const { knowledge } = await DT.api('/api/control/knowledge');
+    const KST = { granskning: 'Granskas', godkand: 'Godkänd', avvisad: 'Avvisad', andring: 'Ändring begärd' };
+    return page('Kunskap & lokalisering', 'Research & Knowledge förbereder, Localization och Technology & Quality granskar och Freebuff klassar risken (INT-22). Nya metoder och tolkningar kräver ditt beslut. Beslut fattas i Director\'s Inbox.',
+      card('Kunskapsändringar', example('Ändringarna nedan är exempel tills riktiga förslag kommer från teamet.'),
+        table(['Ändring', 'Område', 'Risk', 'Status', 'Versioner', ''], knowledge.map((k) => [
+          k.title, k.area, k.risk, KST[k.status] || k.status,
+          h('details', null, h('summary', null, `${k.versions.length} st`), h('ul', { class: 'plain' }, k.versions.map((v) => h('li', null, `v${v.v}${v.rollbackOf ? ` (återställd från v${v.rollbackOf})` : ''}: ${v.text}`)))),
+          k.versions.length > 1 ? h('button', { class: 'btn small', type: 'button', onclick: () => act(() => DT.api(`/api/control/knowledge/${k.id}/rollback`, { method: 'POST', body: {} })) }, 'Återställ föregående') : '',
+        ]))),
+      card('Språk på sajten', example('Status per språk kopplas in senare.'),
+        table(['Språk', 'Terminologi', 'Granskning'], [['Engelska', '—', '—'], ['Thailändska', '—', '—'], ['Kinesiska (förenklad)', '—', '—'], ['Kinesiska (traditionell)', '—', '—']])));
+  }
+
+  /* ---------- Marknad ---------- */
+  async function marknad() {
+    const h = DT.h;
+    const { items } = await DT.api('/api/control/marketing');
+    return page('Marknadsföringskö', 'Utkast från Marketing & Creative. Inga betalda annonser och inget publiceras utan ditt godkännande. Godkända uppdrag där Marketing deltog hamnar här automatiskt.',
+      card(null, table(['Utkast', 'Kanal', 'Status', ''], items.map((m) => [m.title, m.channel, m.status, m.example ? tag('Exempeldata') : (m.missionId ? h('button', { class: 'btn link', type: 'button', onclick: () => DT.select(m.missionId) }, 'Öppna') : '')]))));
+  }
+
+  /* ---------- Kunder & support ---------- */
+  async function kunder() {
+    const h = DT.h;
+    return page('Kunder & support', 'Medlemmar, uppsägningar, krediter, återbetalningar och supportärenden.',
+      card('Inte kopplat ännu',
+        h('p', null, 'Kunddata finns i Supabase-projektet. För att visa den här behövs en serverkoppling med en hemlig nyckel som bara ligger på servern. Det görs först när du godkänner det.'),
+        h('ul', { class: 'checks' },
+          h('li', { class: 'ok' }, 'Customer Support ser bara avidentifierade ärenden'),
+          h('li', { class: 'ok' }, 'Marketing & Creative ser inga privata kunduppgifter'),
+          h('li', { class: 'bad' }, 'Ingen agent ser privata läsningar eller födelsedata'),
+          h('li', { class: 'info' }, 'Återbetalningar och integritetsärenden eskaleras alltid till dig'))),
+      card('Nyckeltal', example(), h('div', { class: 'kpis' }, kpi('Medlemmar', '—'), kpi('Uppsägningar', '—'), kpi('Kreditsaldo', '—'), kpi('Öppna ärenden', '—'))));
+  }
+
+  /* ---------- Drift & säkerhet ---------- */
+  async function drift() {
+    const h = DT.h;
+    const x = await DT.api('/api/control/health');
+    return page('Drift & säkerhet', null,
+      h('div', { class: 'cc-grid' },
+        card('Systemhälsa', table(['', ''], [
+          ['Server', 'Igång sedan ' + dt(x.startedAt)],
+          ['Läge', x.mode === 'demo' ? 'Demoläge – simulerade agenter' : 'Extern Freebuff-process'],
+          ['AI-körning', x.paused ? 'Pausad' : 'Tillåten'],
+          ['Budget', x.budget],
+          ['Node', x.node],
+          ['Datafil', x.dataFileKb + ' kB, ' + x.events + ' händelser'],
+          ['Senaste händelse', dt(x.lastEventAt)],
+          ['Planunderlag', `${x.planFiles} filer i ${x.planDirs.filter((d) => d.exists).length} mapp(ar)`],
+          ['Sajtens kortlek', x.siteDir ? 'Hittad' : 'Inte hittad'],
+        ])),
+        card('Säkerhet och åtkomst', table(['', ''], [
+          ['Öppen registrering', x.security.openSignup ? 'På' : 'Avstängd'],
+          ['Ägarkonto', x.security.owner ? 'Finns' : 'Saknas'],
+          ['Anhöriga med åtkomst', String(x.security.relatives)],
+          ['Aktiva inbjudningar', String(x.security.activeInvites)],
+          ['Inloggade sessioner', String(x.sessions)],
+          ['Freebuffs anslutningspunkt', x.security.runtimeEndpoint],
+        ]))),
+      card('Incidenter', x.incidentsList.length ? table(['Tid', 'Händelse'], x.incidentsList.map((i) => [dt(i.ts), i.msg])) : h('p', { class: 'muted' }, 'Inga incidenter.')));
+  }
+
+  /* ---------- Logg ---------- */
+  async function logg() {
+    const { entries } = await DT.api('/api/control/audit');
+    return page('Granskningslogg', 'Inloggningar, beslut, delningar, behörigheter och budgetändringar.',
+      card(null, table(['Tid', 'Vem', 'Åtgärd', 'Gäller'], entries.map((e) => [dt(e.ts), e.actorName, e.action, e.target || '']))));
+  }
+
+  window.DTControl = { init, refresh };
+})();

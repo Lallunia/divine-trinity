@@ -15,6 +15,12 @@ const EMPTY = () => ({
   shares: [],
   comments: [],
   approvals: [],
+  inbox: [],
+  audit: [],
+  settings: {},
+  content: [],
+  knowledge: [],
+  marketing: [],
 });
 
 class Store {

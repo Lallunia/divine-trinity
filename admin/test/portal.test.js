@@ -253,3 +253,55 @@ test('ägarkonto som skapas medan servern redan kör kan logga in direkt', async
   assert.equal(JSON.parse(fs.readFileSync(path.join(dataDir, 'portal.json'), 'utf8')).users.length, 1);
   await s.stop();
 });
+
+test('kontrollcenter: inbox-beslut, rollbehörighet på servern, paus och bara för ägaren', async () => {
+  const dataDir = tmp('dt-admin-');
+  const planDir = tmp('dt-plan-');
+  fs.writeFileSync(path.join(planDir, 'plan.md'), '- guest Who I Am retained on registration\n');
+  const s = await start({ dataDir, planDirs: [planDir] });
+  s.portal.auth.createOwner({ email: 'bow@example.test', name: 'Bow', password: PW });
+  const o = client(s.base);
+  await o.req('POST', '/api/login', { email: 'bow@example.test', password: PW });
+  const src = (await o.req('GET', '/api/sources')).json.sources[0];
+  const id = (await o.req('POST', '/api/missions', { prompt: SAMPLE_PROMPT, sourceIds: [src.id] })).json.mission.id;
+  await waitFor(async () => (await o.req('GET', '/api/missions/' + id)).json.state.agents.freebuff.status === 'done');
+  const items = (await o.req('GET', '/api/control/inbox')).json.items;
+  const mi = items.find((i) => i.kind === 'mission');
+  assert.ok(mi.checks[0].ok);
+  assert.ok(!mi.workDone.some((w) => /working/.test(w)));
+  assert.equal(items.filter((i) => i.kind === 'knowledge').length, 3);
+  // revise kräver kommentar, defer behåller ärendet, reject avslutar uppdraget
+  assert.equal((await o.req('POST', '/api/control/inbox/' + mi.id, { decision: 'revise' })).status, 400);
+  assert.equal((await o.req('POST', '/api/control/inbox/' + mi.id, { decision: 'defer' })).json.item.status, 'deferred');
+  assert.equal((await o.req('POST', '/api/control/inbox/' + mi.id, { decision: 'reject', note: 'Nej' })).status, 200);
+  assert.equal((await o.req('GET', '/api/missions/' + id)).json.state.status, 'rejected');
+  // Utan behörighet till planunderlag nekas Research att använda källan
+  assert.equal((await o.req('PUT', '/api/control/roles/research', { scopes: ['kunskap'] })).status, 200);
+  assert.throws(() => s.portal.missions.emitEvent(id, { type: 'agent.source', agent: 'research', data: { source: { scope: 'planunderlag', path: 'x', lines: '1' } } }), /behörighet/);
+  // Paus och budget sparas och loggas
+  assert.equal((await o.req('PUT', '/api/control/budget', { paused: true })).json.budget.paused, true);
+  const audit = (await o.req('GET', '/api/control/audit')).json.entries.map((e) => e.action);
+  assert.ok(audit.includes('ai.pausad') && audit.includes('roll.ändrad') && audit.includes('inbox.reject'));
+  // Anhörig når inte kontrollcentret
+  const inv = await o.req('POST', '/api/invites', { label: 'Mamma', hours: 24 });
+  const rel = client(s.base);
+  await rel.req('POST', '/api/invite/accept', { token: inv.json.link.split('#')[1], name: 'Mamma', email: 'm@example.test', password: PW });
+  for (const p of ['/api/control/inbox', '/api/control/overview', '/api/control/roles', '/api/control/audit', '/api/control/health']) assert.equal((await rel.req('GET', p)).status, 403, p);
+  await s.stop();
+});
+
+test('pausad AI stoppar nya uppdrag och agentstarter i externt läge', async () => {
+  const KEY = 'test-nyckel-som-ar-lang-nog-1234567890';
+  const s = await start({ dataDir: tmp('dt-admin-'), planDirs: [], mode: 'external', runtimeToken: KEY });
+  s.portal.auth.createOwner({ email: 'bow@example.test', name: 'Bow', password: PW });
+  const o = client(s.base);
+  await o.req('POST', '/api/login', { email: 'bow@example.test', password: PW });
+  const id = (await o.req('POST', '/api/missions', { prompt: 'Skriv ett kort nyhetsbrev.' })).json.mission.id;
+  await o.req('PUT', '/api/control/budget', { paused: true });
+  assert.equal((await o.req('POST', '/api/missions', { prompt: 'Ett till uppdrag.' })).status, 409);
+  const r = await fetch(s.base + `/api/runtime/missions/${id}/events`, { method: 'POST', headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json', 'x-dt-admin': '1' }, body: JSON.stringify({ type: 'agent.started', agent: 'marketing', data: {} }) });
+  assert.equal(r.status, 400);
+  const ctx = await fetch(s.base + '/api/runtime/agents/marketing/context/ekonomi', { headers: { authorization: 'Bearer ' + KEY } });
+  assert.equal(ctx.status, 403);
+  await s.stop();
+});

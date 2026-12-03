@@ -175,7 +175,7 @@ function buildScript(mission, st, sources, round) {
       phase.forEach((id, i) => add(T(i ? 500 : 600), 'agent.started', id, { subtask: SUBTASKS[id](mission) }));
       if (phase.includes('research')) {
         if (ctx.research.cites.length) ctx.research.cites.forEach((c) => add(T(1100), 'agent.source', 'research', { source: c }));
-        else add(T(1400), 'agent.source', 'research', { source: { label: 'Källa behöver bifogas', found: false, path: null, lines: null, excerpt: ctx.research.chosen.length ? 'Valt underlag nämner inte ämnet.' : 'Inget planunderlag valt eller hittat i admin/planunderlag/.' } });
+        else add(T(1400), 'agent.source', 'research', { source: { label: 'Källa behöver bifogas', found: false, scope: 'planunderlag', path: null, lines: null, excerpt: ctx.research.chosen.length ? 'Valt underlag nämner inte ämnet.' : 'Inget planunderlag valt eller hittat i admin/planunderlag/.' } });
       }
       phase.forEach((id, i) => {
         results[id] = specialistResult(id, mission, ctx);

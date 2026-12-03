@@ -22,6 +22,21 @@ npm start                # startar portalen
 
 Servern lyssnar bara på din egen dator (127.0.0.1). All data sparas i `admin/data/portal.json`, som aldrig checkas in i git.
 
+## Founder Control Center
+
+Menyn högst upp leder till:
+
+- **AI-teamet**: organisationsschemat, uppdrag och Freebuffs svar.
+- **Director's Inbox**: varje ärende visar förhandsvisning, utfört arbete, kontroller och vilket beslut som behövs. Du kan välja Godkänn, Begär ändring, Avvisa eller Skjut upp.
+- **Översikt**: sammanfattning för idag eller de senaste 7 dagarna, budget, teamstatus och drift.
+- **Uppdrag & leveranser**: register över alla uppdrag, deluppdrag och versioner.
+- **Behörigheter**: vad varje roll får se och använda, vad den aldrig får göra, kostnadstak och minne. Servern kontrollerar detta.
+- **Ekonomi**: månadsbudget, hårt stopp, kostnad per medarbetare och uppdrag, och en knapp som pausar ny kostsam AI-körning.
+- **Innehåll & konstverk**: kortlekarnas status, från import till publicerad. Celestial Genesis läses från sajtens `deck/web-deck.json`.
+- **Kunskap & lokalisering**, **Marknad**, **Kunder & support**, **Drift & säkerhet** och **Logg**.
+
+Det som ännu saknar riktig data är märkt **Exempeldata** eller **Ej kopplat**. Kraven kommer från planmappen, se `Decisions/Current/01_Senaste_krav_for_Claude.md` och `Planning/Original_Handoff/00_CLAUDE_BUILD_HANDOFF.md`.
+
 ## Demoläge – simulerade agenter (0 kr)
 
 Som standard kör portalen i demoläge. Ingen AI anropas, inget konto eller API-nyckel behövs och kostnaden är 0 kr. Alla texter i svaren är **förskrivna mallar** och märks så i gränssnittet. En lokal simulator skickar uppdragets händelser genom samma mekanism som en verklig Freebuff ska använda (se [docs/FREEBUFF-ANSLUTNING.md](docs/FREEBUFF-ANSLUTNING.md)).
@@ -31,7 +46,7 @@ Freebuff tar emot och lyser → Research & Knowledge lyser → Customer Support 
 
 ## Planunderlag och källor
 
-Lägg planfiler i `admin/planunderlag/` (md, txt, html, json eller csv). Då kan du välja dem som underlag och Research & Knowledge citerar fil och radnummer. Finns ingen fil, eller nämner den inte ämnet, visas **”Källa behöver bifogas”**. Planfilerna följer inte med i git.
+Mapparna `Planning/` och `Decisions/` bredvid `admin/` läses in automatiskt. Du kan också lägga planfiler i `admin/planunderlag/` (md, txt, html, json eller csv). Då kan du välja dem som underlag och Research & Knowledge citerar fil och radnummer. Finns ingen fil, eller nämner den inte ämnet, visas **”Källa behöver bifogas”**. Planfilerna följer inte med i git.
 
 ## Åtkomst
 

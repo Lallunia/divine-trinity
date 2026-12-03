@@ -56,8 +56,8 @@ class Sources {
         const from = i;
         let to = i;
         while (to + 1 < lines.length && lines[to + 1].trim() && to - from < 3) to++;
-        const excerpt = lines.slice(from, to + 1).join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600);
-        hits.push({ label: source.name, path: path.join(source.dir, source.name), lines: from === to ? `${from + 1}` : `${from + 1}–${to + 1}`, excerpt, found: true });
+        const excerpt = lines.slice(from, to + 1).join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().replace(/^([-*•]|\d+\.)\s+/, '').slice(0, 600);
+        hits.push({ label: source.name, path: path.join(source.dir, source.name), lines: from === to ? `${from + 1}` : `${from + 1}–${to + 1}`, excerpt, found: true, scope: 'planunderlag' });
         i = to;
       }
     }

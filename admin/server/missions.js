@@ -22,9 +22,10 @@ const EVENT_TYPES = new Set([
   'mission.change_requested',
   'mission.cancelled',
   'mission.failed',
+  'mission.rejected',  // ägaren avvisade svaret
 ]);
 
-const TERMINAL = new Set(['awaiting_review', 'approved', 'cancelled', 'failed']);
+const TERMINAL = new Set(['awaiting_review', 'approved', 'cancelled', 'failed', 'rejected']);
 
 class Missions extends EventEmitter {
   constructor(store) {
@@ -92,6 +93,7 @@ class Missions extends EventEmitter {
     if (type === 'agent.waiting' && agent !== CHIEF.id) throw new Error('Bara Freebuff väntar på specialister.');
     if (type === 'mission.answer' && agent !== CHIEF.id) throw new Error('Bara Freebuff lämnar slutsvaret.');
     if (!this.get(missionId)) throw new Error('Uppdraget finns inte.');
+    if (this.guard) this.guard({ missionId, type, agent, data: data || {} });
     const ev = this.store.tx((d) => {
       const e = { seq: this.store.nextSeq(), missionId, ts: new Date().toISOString(), type, agent: agent || null, data: data || {} };
       d.events.push(e);
@@ -183,6 +185,9 @@ class Missions extends EventEmitter {
         case 'mission.failed':
           status = 'failed';
           break;
+        case 'mission.rejected':
+          status = 'rejected';
+          break;
         default:
           break;
       }
@@ -244,6 +249,20 @@ class Missions extends EventEmitter {
     if (Number(version) !== latest.version) return { error: 'Den versionen är inte den senaste.', status: 409 };
     const ev = this.emitEvent(missionId, { type: 'mission.change_requested', agent: null, data: { version: latest.version, note: String(note || '').trim().slice(0, 2000) } });
     return { event: ev };
+  }
+
+  reject(missionId, version, note) {
+    const st = this.state(missionId);
+    const latest = st.versions[st.versions.length - 1];
+    if (!latest || st.status !== 'awaiting_review') return { error: 'Bara ett svar som väntar på granskning kan avvisas.', status: 409 };
+    if (Number(version) !== latest.version) return { error: 'Den versionen är inte den senaste.', status: 409 };
+    this.emitEvent(missionId, { type: 'mission.rejected', agent: null, data: { version: latest.version, note: String(note || '').trim().slice(0, 2000) } });
+    return { ok: true };
+  }
+
+  /* Kostnad i kronor för ett uppdrag: summan av costSek som rapporterats i händelserna. */
+  cost(missionId) {
+    return this.events(missionId).reduce((sum, e) => sum + (Number(e.data && e.data.costSek) || 0), 0);
   }
 
   cancel(missionId) {

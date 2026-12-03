@@ -5,7 +5,7 @@
   'use strict';
 
   const STATUS = { idle: 'Ledig', working: 'Arbetar', waiting: 'Väntar', done: 'Klar', error: 'Fel' };
-  const MSTATUS = { running: 'Pågår', awaiting_review: 'Väntar på din granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel' };
+  const MSTATUS = { running: 'Pågår', awaiting_review: 'Väntar på din granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat' };
 
   const S = { cfg: null, me: null, missions: [], selected: null, detail: null, agent: 'freebuff', sources: [], denied: false };
   const $ = (id) => document.getElementById(id);
@@ -68,12 +68,14 @@
     await loadMissions();
     const first = m ? m[1] : (S.missions[0] && S.missions[0].id);
     if (first) {
-      if (!m) history.replaceState(null, '', '/uppdrag/' + first);
+      if (!m) history.replaceState(null, '', '/uppdrag/' + first + location.hash);
       await select(first, { push: false });
     }
     else render();
     stream();
     wire();
+    window.DT = { api, h, sym, agentName, isOwner, S, select };
+    if (window.DTControl) window.DTControl.init();
   }
 
   async function loadSources() {
@@ -120,10 +122,11 @@
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(async () => {
         if (d.missionId === S.selected) await loadDetail();
+        if (window.DTControl) window.DTControl.refresh();
         if (['mission.created', 'mission.answer', 'mission.approved', 'mission.change_requested', 'mission.cancelled', 'mission.failed'].includes(d.type) || !S.missions.some((m) => m.id === d.missionId)) await loadMissions();
       }, 60);
     });
-    es.addEventListener('access', async () => { await loadMissions(); await loadDetail(); });
+    es.addEventListener('access', async () => { await loadMissions(); await loadDetail(); if (window.DTControl) window.DTControl.refresh(); });
     es.addEventListener('revoked', () => { es.close(); location.href = '/login'; });
   }
 
@@ -293,6 +296,7 @@
       case 'mission.approved': return `Version ${d.version} godkändes och sparades.`;
       case 'mission.change_requested': return `Ändring begärd: ”${d.note}”`;
       case 'mission.cancelled': return 'Uppdraget avbröts.';
+      case 'mission.rejected': return `Version ${d.version} avvisades.`;
       case 'mission.failed': return `Uppdraget misslyckades: ${d.error || ''}`;
       default: return e.type;
     }

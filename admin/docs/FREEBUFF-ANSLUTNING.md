@@ -19,6 +19,8 @@ All status i portalen räknas fram ur uppdragets händelser på servern (`server
 | `mission.answer` `{version, content}` | **bara Freebuff** | slutsvaret visas med Godkänn / Begär ändring |
 | `mission.failed` `{error}` | – | uppdraget markeras som fel |
 
+Varje `agent.source` måste ange `source.scope`, och den måste ingå i agentens behörigheter. När AI-körning är pausad, budgeten har tagit slut med hårt stopp eller agentens kostnadstak är nått, nekas `agent.started`. Rapportera kostnad per steg med `data.costSek`.
+
 Godkännande, ändringsbegäran, avbrott och delning görs bara av ägaren i portalen och kan inte skickas av Freebuff.
 
 ## Slå på det senare
@@ -31,6 +33,7 @@ Godkännande, ändringsbegäran, avbrott och delning görs bara av ägaren i por
    Märkningen ”Demoläge” byts då mot ”Verklig Freebuff (extern process)” och nya uppdrag köas.
 3. Freebuff körs som en separat process på samma dator eller server och:
    - hämtar uppdrag: `GET /api/runtime/missions` (svar: uppdrag, prompt, valt planunderlag, eventuell ändringsbegäran, teamet),
+   - hämtar det en agent får se: `GET /api/runtime/agents/<agent>/context/<område>` (t.ex. `research`/`planunderlag`). Servern nekar med 403 om rollen saknar behörighet (se sidan Behörigheter),
    - rapporterar status: `POST /api/runtime/missions/<id>/events` med `{ "type", "agent", "data" }`,
    - skickar huvudena `Authorization: Bearer <nyckeln>`, `Content-Type: application/json` och `X-DT-Admin: 1`.
 4. Freebuff-processen anropar den AI-leverantör du väljer, delegerar till underagenterna (som egna anrop eller egna processer) och rapporterar varje steg tillbaka. Specialisterna rapporterar till Freebuff, och bara Freebuff lämnar `mission.answer`.
