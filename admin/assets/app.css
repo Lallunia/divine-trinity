@@ -358,3 +358,12 @@ details.plan-upload .row{margin-top:6px}
 .token-box p{flex-basis:100%;margin:0}
 .token-box input{flex:1 1 260px;min-width:0;font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit}
 .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Projekt som samtal */
+.conv{margin:0 0 12px;display:grid;gap:8px}
+.conv .msg-bow{margin:0;padding:8px 12px;border-radius:12px;background:rgba(168,184,255,.08);border:1px solid rgba(168,184,255,.22)}
+.next-box{margin-top:14px;display:grid;gap:8px}
+.next-box textarea{width:100%;box-sizing:border-box}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-btn{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid rgba(168,184,255,.35);background:rgba(168,184,255,.06);color:inherit;cursor:pointer;text-align:left}
+.chip-btn:hover,.chip-btn:focus-visible{background:rgba(168,184,255,.16)}

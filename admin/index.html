@@ -72,6 +72,7 @@
         <h2 id="answerTitle">Freebuffs svar</h2>
         <span id="answerTags"></span>
       </div>
+      <div id="conversation" class="conv" hidden></div>
       <div id="answerBody"><p class="muted">När Freebuff har sammanställt specialisternas arbete visas svaret här.</p></div>
       <div class="actions" id="answerActions" hidden>
         <button class="btn good" id="approveBtn" type="button">Godkänn</button>
@@ -82,6 +83,15 @@
         <label for="changeNote" class="faint">Vad ska Freebuff ändra?</label>
         <textarea id="changeNote" rows="3" placeholder="T.ex. Gör svaret kortare och varmare."></textarea>
         <div class="row end"><button class="btn small" type="button" id="changeCancel">Avbryt</button><button class="btn primary small" type="submit">Skicka ändringsbegäran</button></div>
+      </form>
+      <form class="next-box" id="nextForm" hidden>
+        <label for="nextText" class="sub">Nästa steg i projektet</label>
+        <div class="chips" id="nextChips"></div>
+        <textarea id="nextText" rows="3" maxlength="4000" placeholder="Skriv till Freebuff, t.ex. Fortsätt med nästa steg."></textarea>
+        <div class="row end">
+          <button class="btn small" type="button" id="closeBtn">Avsluta projektet</button>
+          <button class="btn primary small" type="submit" id="nextBtn">Skicka till Freebuff</button>
+        </div>
       </form>
       <div id="approvedList"></div>
       <p class="err" id="answerErr" role="alert"></p>

@@ -293,6 +293,8 @@
       if (sub === '/reject') { await rpc('adm_reject', { p_mission: id, p_version: Number(body.version), p_note: body.note || '' }); return viewOf(id); }
       if (sub === '/cancel') { await rpc('adm_cancel', { p_mission: id }); return viewOf(id); }
       if (sub === '/request-change') { await requestChange(id, body.version, body.note); return viewOf(id); }
+      if (sub === '/message') { await sendMessage(id, body.text); return viewOf(id); }
+      if (sub === '/close') { await rpc('adm_close_mission', { p_mission: id }); return viewOf(id); }
       if (sub === '/shares' && method === 'POST') {
         await q(sb.from('adm_shares').insert({ mission_id: id, user_id: String(body.userId || '') }));
         return viewOf(id);
@@ -352,6 +354,19 @@
     const docs = await docsWithContent(mm.source_ids || []);
     const steps = L.buildScript({ prompt: mm.prompt, title: mm.title, isSample: mm.is_sample }, next, docs, st.round + 1);
     await rpc('adm_request_change', { p_mission: id, p_version: Number(version), p_note: String(note), p_steps: steps });
+  }
+
+  // Nästa steg i projektet. I demoläget byggs ett förskrivet manus, i Freebuff-läget hämtar appen meddelandet.
+  async function sendMessage(id, text) {
+    if (!String(text || '').trim()) throw new HttpError(400, 'Skriv vad Freebuff ska göra härnäst.');
+    const s = await load(true);
+    const mm = s.missions.find((x) => x.id === id);
+    if (!mm) throw new HttpError(404, 'Projektet finns inte.');
+    const st = stateOf(s, id);
+    const next = { ...st, lastChange: { kind: 'message', version: st.versions.length, note: String(text).trim() } };
+    const docs = mm.mode === 'demo' ? await docsWithContent(mm.source_ids || []) : [];
+    const steps = mm.mode === 'demo' ? L.buildScript({ prompt: mm.prompt, title: mm.title, isSample: mm.is_sample }, next, docs, st.round + 1) : [];
+    await rpc('adm_send_message', { p_mission: id, p_text: String(text), p_steps: steps });
   }
 
   async function control(p, method, body, url) {

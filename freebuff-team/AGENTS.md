@@ -45,9 +45,28 @@ Byt `ID` mot uppdragets id.
 
 Längre JSON kan du spara i en fil och skicka som `@fil.json` i stället för text.
 
-### Ändringsbegäran
+### Varje uppdrag är ett projekt som fortsätter
 
-Har uppdraget `changeRequest` (och `round` större än 1) har Bow skickat tillbaka ditt förra svar (`previousAnswer`). Gör om flödet, men fokusera på det Bow bad om. Svaret får automatiskt nästa versionsnummer.
+Bow arbetar med dig som i ett samtal. Ett projekt tar slut först när Bow avslutar det.
+
+- `conversation` är hela projektets historik i ordning: uppdraget, Bows meddelanden och ändringsbegäran, dina tidigare svar och vad Bow har godkänt. Läs den alltid först och bygg vidare på det som redan är godkänt. Upprepa inte det som redan är gjort.
+- Är `round` större än 1 har Bow skrivit något nytt. Det senaste står i `changeRequest`:
+  - Är det senaste i `conversation` av typen `ändring`: gör om ditt förra svar (`previousAnswer`) enligt det Bow bad om.
+  - Är det av typen `meddelande`: det är nästa steg i projektet. Gör det steget, med hjälp av de specialister som behövs.
+- Svaret får automatiskt nästa versionsnummer.
+
+### Avsluta varje svar med förslag
+
+Avsluta alltid ditt svar med 2–3 konkreta förslag på vad teamet kan göra härnäst, exakt i den här formen (portalen visar dem som knappar Bow kan klicka på):
+
+```
+Förslag på nästa steg:
+- <kort förslag 1>
+- <kort förslag 2>
+- <kort förslag 3>
+```
+
+Förslag som kräver Bows beslut (publicera, spendera pengar, ändra priser, ny kunskap till Trinorya) ska sägas tydligt som förslag, aldrig göras.
 
 ## Teamet
 

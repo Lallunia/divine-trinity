@@ -8,7 +8,7 @@
   const kr = (n) => `${Math.round(Number(n) || 0).toLocaleString('sv-SE')} kr`;
   const dt = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }) : '–');
   const STATUS = { idle: 'Ledig', working: 'Arbetar', waiting: 'Väntar', done: 'Klar', error: 'Fel' };
-  const MST = { running: 'Pågår', awaiting_review: 'Väntar på granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat' };
+  const MST = { running: 'Pågår', awaiting_review: 'Väntar på granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat', closed: 'Avslutat' };
   const VIEWS = ['team', 'inbox', 'oversikt', 'register', 'roller', 'ekonomi', 'innehall', 'kunskap', 'marknad', 'kunder', 'drift', 'logg'];
 
   function init() {

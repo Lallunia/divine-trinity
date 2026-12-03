@@ -44,7 +44,7 @@
   };
 
   /* ---------- uppdragets läge, härlett ur de händelser databasen visar ---------- */
-  const TERMINAL = new Set(['awaiting_review', 'approved', 'cancelled', 'failed', 'rejected']);
+  const TERMINAL = new Set(['awaiting_review', 'approved', 'cancelled', 'failed', 'rejected', 'closed']);
 
   function state(events) {
     const agents = {};
@@ -81,7 +81,14 @@
           status = 'awaiting_review';
           break;
         case 'mission.approved': status = 'approved'; approvedVersion = d.version; break;
-        case 'mission.change_requested': status = 'running'; lastChange = { version: d.version, note: d.note, at: e.ts }; round += 1; break;
+        case 'mission.change_requested':
+        case 'mission.message':
+          // Ny runda i projektet: ändringsbegäran eller nästa meddelande från ägaren.
+          status = 'running'; round += 1;
+          lastChange = e.type === 'mission.message' ? { kind: 'message', version: d.afterVersion, note: d.text, at: e.ts } : { kind: 'change', version: d.version, note: d.note, at: e.ts };
+          for (const x of Object.values(agents)) { if (x.status !== 'idle') x.status = 'idle'; x.waitingFor = []; }
+          break;
+        case 'mission.closed': status = 'closed'; break;
         case 'mission.cancelled':
           status = 'cancelled';
           for (const x of Object.values(agents)) if (x.status === 'working' || x.status === 'waiting') { x.status = 'idle'; x.cancelled = true; x.waitingFor = []; x.endedAt = e.ts; }
@@ -113,6 +120,20 @@
 
   /* ---------- demoläget: förskrivna steg, 0 kr ---------- */
   const PREWRITTEN = 'Förskrivet demosvar – ingen AI har körts. Kostnad: 0 kr.';
+  // Freebuff avslutar varje svar med förslag; portalen visar raderna under rubriken som knappar.
+  const NEXT_HEADING = 'Förslag på nästa steg:';
+  function nextSteps(content) {
+    const lines = String(content || '').split(/\r?\n/);
+    const i = lines.findIndex((l) => /^\s*(#+\s*)?\**\s*förslag på nästa steg/i.test(l));
+    if (i < 0) return [];
+    const out = [];
+    for (const l of lines.slice(i + 1)) {
+      const m = /^\s*(?:[-*•]|\d+[.)])\s+(.+?)\s*$/.exec(l);
+      if (m) out.push(m[1].replace(/\*\*/g, '').slice(0, 300));
+      else if (l.trim() && out.length) break;
+    }
+    return out.slice(0, 5);
+  }
   const SAMPLE_PROMPT = 'Ta fram ett svenskt supportsvar om vad som händer med gästens ‘Who I am’-kort vid registrering. Utgå från vår plan.';
   const ROUTES = [
     ['research', /(källa|källor|research|undersök|plan|underlag|fakta|kunskap|granska)/i],
@@ -197,14 +218,17 @@
 
   function finalAnswer(mission, ctx, results, version, change) {
     const parts = [];
-    if (change) parts.push(`Version ${version}, efter din ändringsbegäran: ”${change.note || '(ingen kommentar)'}”.`, '');
+    if (change && change.kind === 'message') parts.push(`Version ${version}, nästa steg i projektet: ”${change.note || ''}”.`, '');
+    else if (change) parts.push(`Version ${version}, efter din ändringsbegäran: ”${change.note || '(ingen kommentar)'}”.`, '');
     if (mission.isSample) {
       parts.push('Här är supportsvaret på svenska:', '', results.support, '');
     } else {
       parts.push(`Sammanställning av uppdraget ”${mission.title}”:`, '');
       for (const [id, text] of Object.entries(results)) parts.push(`${NAME[id]}: ${text}`, '');
     }
-    parts.push('Underlag:', ctx.research.cites.length ? quote(ctx.research.cites) : 'Källa behöver bifogas.', '', PREWRITTEN);
+    parts.push('Underlag:', ctx.research.cites.length ? quote(ctx.research.cites) : 'Källa behöver bifogas.', '');
+    parts.push(NEXT_HEADING, '- Gör en kortare version', '- Översätt till engelska och thailändska', '- Ta fram ett inlägg till Instagram', '');
+    parts.push(PREWRITTEN);
     return parts.join('\n');
   }
 
@@ -241,13 +265,14 @@
       const version = st.versions.length + 1;
       const prev = Object.entries(st.agents).filter(([id, a]) => id !== 'freebuff' && a.participated).map(([id]) => id);
       const writer = prev.includes('support') ? 'support' : prev[prev.length - 1] || 'research';
-      const subtask = `Revidera resultatet enligt ändringsbegäran: ”${change.note || '(ingen kommentar)'}”.`;
-      add(400, 'agent.started', 'freebuff', { subtask: 'Ta emot ändringsbegäran och delegera revideringen.', note: 'Tar emot ändringsbegäran.' });
+      const isMsg = change.kind === 'message';
+      const subtask = isMsg ? `Nästa steg i projektet: ”${change.note || ''}”.` : `Revidera resultatet enligt ändringsbegäran: ”${change.note || '(ingen kommentar)'}”.`;
+      add(400, 'agent.started', 'freebuff', isMsg ? { subtask: 'Ta emot nästa steg och delegera det.', note: 'Tar emot ditt meddelande.' } : { subtask: 'Ta emot ändringsbegäran och delegera revideringen.', note: 'Tar emot ändringsbegäran.' });
       add(1800, 'agent.delegated', 'freebuff', { to: writer, subtask });
       add(300, 'agent.waiting', 'freebuff', { on: [writer] });
       add(600, 'agent.started', writer, { subtask });
       const base = specialistResult(writer, mission, ctx);
-      const revised = `${base}\n\n[Reviderad i version ${version} enligt: ”${change.note || '(ingen kommentar)'}”. Förskriven demorevidering.]`;
+      const revised = `${base}\n\n[${isMsg ? 'Fortsatt' : 'Reviderad'} i version ${version} enligt: ”${change.note || '(ingen kommentar)'}”. Förskriven demo.]`;
       add(3400, 'agent.completed', writer, { result: revised });
       const results = {};
       for (const id of prev) results[id] = id === writer ? revised : (st.agents[id].result || specialistResult(id, mission, ctx));
@@ -263,7 +288,7 @@
     return s.length > 70 ? s.slice(0, 67).replace(/\s+\S*$/, '') + '…' : s || 'Nytt uppdrag';
   }
 
-  const api = { CHIEF, SPECIALISTS, AGENT_IDS, NAME, SCOPES, FORBIDDEN, NEEDS_FOUNDER, DEFAULT_ROLES, TERMINAL, state, cite, SAMPLE_PROMPT, isSamplePrompt, plan, buildScript, researchFindings, deriveTitle, PREWRITTEN };
+  const api = { CHIEF, SPECIALISTS, AGENT_IDS, NAME, SCOPES, FORBIDDEN, NEEDS_FOUNDER, DEFAULT_ROLES, TERMINAL, state, cite, SAMPLE_PROMPT, isSamplePrompt, plan, buildScript, researchFindings, deriveTitle, PREWRITTEN, NEXT_HEADING, nextSteps };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DTLogic = api;
 })(typeof self !== 'undefined' ? self : this);
