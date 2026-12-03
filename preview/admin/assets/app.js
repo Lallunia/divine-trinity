@@ -5,7 +5,7 @@
   'use strict';
 
   const STATUS = { idle: 'Ledig', working: 'Arbetar', waiting: 'Väntar', done: 'Klar', error: 'Fel' };
-  const MSTATUS = { running: 'Pågår', awaiting_review: 'Väntar på din granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat' };
+  const MSTATUS = { running: 'Pågår', awaiting_review: 'Väntar på din granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat', closed: 'Avslutat' };
 
   const S = { cfg: null, me: null, missions: [], selected: null, detail: null, agent: 'freebuff', sources: [], denied: false };
   const $ = (id) => document.getElementById(id);
@@ -305,7 +305,7 @@
     $('answerErr').textContent = '';
     tags.replaceChildren();
     $('approvedList').replaceChildren();
-    if (!S.detail) { body.replaceChildren(h('p', { class: 'muted' }, 'När Freebuff har sammanställt specialisternas arbete visas svaret här.')); actions.hidden = true; $('changeForm').hidden = true; return; }
+    if (!S.detail) { body.replaceChildren(h('p', { class: 'muted' }, 'När Freebuff har sammanställt specialisternas arbete visas svaret här.')); actions.hidden = true; $('changeForm').hidden = true; $('nextForm').hidden = true; $('conversation').hidden = true; return; }
     const st = S.detail.state;
     const latest = st.versions[st.versions.length - 1];
     const owner = S.detail.permissions.manage;
@@ -317,7 +317,14 @@
     } else {
       body.replaceChildren(h('p', { class: 'muted' }, st.status === 'running' ? 'Freebuff och specialisterna arbetar. Svaret visas här när det är klart.' : 'Inget svar lämnades.'));
     }
-    if (st.status === 'running' && st.versions.length) body.prepend(h('p', { class: 'faint' }, 'En ny version tas fram efter din ändringsbegäran. Senaste version visas under tiden.'));
+    if (st.status === 'running' && st.versions.length) body.prepend(h('p', { class: 'faint' }, st.lastChange && st.lastChange.kind === 'message' ? `Teamet arbetar med nästa steg: ”${st.lastChange.note}”. Senaste svaret visas under tiden.` : 'En ny version tas fram efter din ändringsbegäran. Senaste version visas under tiden.'));
+    renderConversation(latest);
+    // Projektet fortsätter: efter ett svar eller ett godkännande skriver ägaren nästa steg.
+    const canContinue = owner && ['awaiting_review', 'approved', 'rejected'].includes(st.status);
+    $('nextForm').hidden = !canContinue;
+    $('nextBtn').textContent = st.status === 'awaiting_review' ? 'Godkänn och fortsätt' : 'Skicka till Freebuff';
+    const chips = canContinue && latest ? window.DTLogic.nextSteps(latest.content) : [];
+    $('nextChips').replaceChildren(...chips.map((c) => h('button', { type: 'button', class: 'chip-btn', onclick: () => { $('nextText').value = c; $('nextText').focus(); } }, c)));
     actions.hidden = !owner;
     $('approveBtn').hidden = $('changeBtn').hidden = !(owner && st.status === 'awaiting_review');
     $('cancelBtn').hidden = !(owner && st.status === 'running');
@@ -330,6 +337,25 @@
           h('summary', null, `Version ${ap.version} · godkänd ${dateTime(ap.approvedAt)}`),
           h('pre', { class: 'out' }, ap.content))));
     }
+  }
+
+  /* Tidigare rundor i projektet: Bows meddelanden och Freebuffs äldre svar, i ordning. Det senaste svaret visas under. */
+  function renderConversation(latest) {
+    const box = $('conversation');
+    const items = [];
+    for (const e of S.detail.timeline) {
+      const d = e.data || {};
+      if (e.type === 'mission.answer' && (!latest || d.version !== latest.version)) {
+        items.push(h('details', { class: 'ver' }, h('summary', null, `Freebuff · version ${d.version} · ${dateTime(e.ts)}`), h('pre', { class: 'out' }, d.content)));
+      } else if (e.type === 'mission.message' || e.type === 'mission.change_requested') {
+        items.push(h('p', { class: 'msg-bow' }, h('b', null, e.type === 'mission.message' ? 'Du: ' : 'Du bad om ändring: '), d.text || d.note || ''));
+      } else if (e.type === 'mission.approved') {
+        items.push(h('p', { class: 'faint' }, `Version ${d.version} godkänd ${dateTime(e.ts)}.`));
+      }
+    }
+    // Visa bara samtalet när projektet har mer än ett svar eller ett meddelande.
+    box.hidden = items.length === 0 || (S.detail.state.versions.length < 2 && !S.detail.timeline.some((e) => e.type === 'mission.message'));
+    box.replaceChildren(h('p', { class: 'sub' }, 'Projektets samtal'), ...items);
   }
 
   function describe(e) {
@@ -350,6 +376,8 @@
       case 'mission.change_requested': return `Ändring begärd: ”${d.note}”`;
       case 'mission.cancelled': return 'Uppdraget avbröts.';
       case 'mission.rejected': return `Version ${d.version} avvisades.`;
+      case 'mission.message': return `Du skrev nästa steg: ”${d.text}”`;
+      case 'mission.closed': return 'Projektet avslutades.';
       case 'mission.failed': return `Uppdraget misslyckades: ${d.error || ''}`;
       default: return e.type;
     }
@@ -488,6 +516,27 @@
         $('changeForm').hidden = true;
         render();
       } catch (err) { $('answerErr').textContent = err.message; }
+    });
+    $('nextForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = $('nextText').value.trim() || 'Fortsätt med nästa steg.';
+      const st = S.detail.state;
+      $('nextBtn').disabled = true;
+      try {
+        if (st.status === 'awaiting_review') {
+          const v = st.versions[st.versions.length - 1];
+          await api(`/api/missions/${S.selected}/approve`, { method: 'POST', body: { version: v.version } });
+        }
+        S.detail = await api(`/api/missions/${S.selected}/message`, { method: 'POST', body: { text } });
+        $('nextText').value = '';
+        render();
+        await loadMissions();
+      } catch (err) { $('answerErr').textContent = err.message; }
+      finally { $('nextBtn').disabled = false; }
+    });
+    $('closeBtn').addEventListener('click', async () => {
+      if (!confirm('Avsluta projektet? Det sparas, men Freebuff tar inte emot fler meddelanden i det.')) return;
+      try { S.detail = await api(`/api/missions/${S.selected}/close`, { method: 'POST', body: {} }); render(); await loadMissions(); } catch (e) { $('answerErr').textContent = e.message; }
     });
     $('cancelBtn').addEventListener('click', async () => {
       if (!confirm('Avbryta uppdraget? Ljuset slocknar för alla som arbetar.')) return;
