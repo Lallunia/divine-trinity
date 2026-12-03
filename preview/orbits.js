@@ -10,9 +10,9 @@
   const mk = (tag, a, parent) => { const n = document.createElementNS(NS, tag); for(const k in a) n.setAttribute(k, a[k]); if(parent) parent.appendChild(n); return n; };
 
   const RINGS = [
-    { k:1.30, flat:.24, tilt:-17, w:1.6, c1:"#DCD5FF", c2:"#A8B8FF", speed:.16,
-      moons:[{ph:0, r:6.5, col:"#F3F6FA", glow:"#A8B8FF", trail:18}], dust:34 },
-    { k:1.46, flat:.30, tilt:21,  w:1.1, c1:"#E8B4EE", c2:"#8EDFE8", speed:-.10,
+    { k:1.16, flat:.24, tilt:-17, w:1.6, c1:"#DCD5FF", c2:"#A8B8FF", speed:.16,
+      moons:[{ph:0, r:7, col:"#F3F6FA", glow:"#A8B8FF", trail:18}], dust:34 },
+    { k:1.62, flat:.28, tilt:21,  w:1.3, c1:"#E8B4EE", c2:"#8EDFE8", speed:-.10,
       moons:[{ph:2.2, r:5, col:"#FFF5FC", glow:"#E8B4EE", trail:14}, {ph:5.0, r:3.6, col:"#E8F3FF", glow:"#8EDFE8", trail:10}], dust:46 }
   ];
 
@@ -35,9 +35,15 @@
     const back = layer(host, false), front = layer(host, true);
     const id = "dto" + (++uid);
     const defs = mk("defs", {}, back), defsF = mk("defs", {}, front);
-    const glowF = '<filter id="' + id + 'g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    const glowF = '<filter id="' + id + 'g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
     defs.innerHTML = glowF; defsF.innerHTML = glowF.replace(id + "g", id + "gf");
 
+    // soft nebula halo behind the chart
+    const hid = id + "h";
+    const hg = mk("radialGradient", {id:hid, cx:"50%", cy:"50%", r:"50%"}, defs);
+    [["0","#A8B8FF",".0"],[".55","#9786BD",".22"],[".72","#E8B4EE",".16"],[".86","#8EDFE8",".06"],["1","#8EDFE8","0"]]
+      .forEach(([o, c, a]) => mk("stop", {offset:o, "stop-color":c, "stop-opacity":a}, hg));
+    mk("circle", {cx:C, cy:C, r:chartR * 1.42, fill:"url(#" + hid + ")", class:"dt-halo"}, back);
     const anim = [];
     RINGS.forEach((R, i) => {
       const rx = chartR * R.k, ry = rx * R.flat;
@@ -57,7 +63,14 @@
       const halfF = "M" + (C + rx) + " " + C + " A" + rx + " " + ry + " 0 0 1 " + (C - rx) + " " + C;
       mk("path", {d:halfB, fill:"none", stroke:"url(#" + gid + "0)", "stroke-width":R.w * 5, "stroke-opacity":".08", "stroke-linecap":"round"}, gb);
       mk("path", {d:halfB, fill:"none", stroke:"url(#" + gid + "0)", "stroke-width":R.w, "stroke-linecap":"round"}, gb);
-      mk("path", {d:halfF, fill:"none", stroke:"url(#" + gid + "1)", "stroke-width":R.w * 6, "stroke-opacity":".10", "stroke-linecap":"round"}, gf);
+      mk("path", {d:halfF, fill:"none", stroke:R.c1, "stroke-width":R.w * 16, "stroke-opacity":".07", "stroke-linecap":"round", class:"dt-bloom"}, gf);
+      mk("path", {d:halfF, fill:"none", stroke:"url(#" + gid + "1)", "stroke-width":R.w * 6, "stroke-opacity":".14", "stroke-linecap":"round"}, gf);
+      // star flare at the point nearest the viewer
+      const [fx, fy] = [C, C + ry];
+      const fl = mk("g", {class:"dt-flare", transform:"translate(" + fx + " " + fy + ")"}, gf);
+      mk("circle", {r:R.w * 9, fill:R.c1, "fill-opacity":".18", filter:"url(#" + id + "gf)"}, fl);
+      mk("path", {d:"M-" + (R.w * 22) + " 0 L" + (R.w * 22) + " 0 M0 -" + (R.w * 9) + " L0 " + (R.w * 9), stroke:"#F3F6FA", "stroke-width":".9", "stroke-opacity":".75", "stroke-linecap":"round"}, fl);
+      mk("circle", {r:R.w * 1.8, fill:"#FFFFFF"}, fl);
       mk("path", {d:halfF, fill:"none", stroke:"url(#" + gid + "1)", "stroke-width":R.w * 1.2, "stroke-linecap":"round", filter:"url(#" + id + "gf)"}, gf);
       // stardust along the ring
       for(let n = 0; n < R.dust; n++){
@@ -110,7 +123,13 @@
     ".dt-orbits svg{width:100%;height:100%;overflow:visible;display:block}" +
     ".dt-twinkle{animation:dtTw 3.4s ease-in-out infinite}" +
     "@keyframes dtTw{0%,100%{opacity:.15}50%{opacity:.9}}" +
-    "@media (prefers-reduced-motion:reduce){.dt-twinkle{animation:none;opacity:.5}}";
+    ".dt-halo{transform-origin:50% 50%;transform-box:fill-box;animation:dtHalo 7s ease-in-out infinite}" +
+    "@keyframes dtHalo{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}" +
+    ".dt-bloom{animation:dtBloom 5s ease-in-out infinite}" +
+    "@keyframes dtBloom{0%,100%{stroke-opacity:.05}50%{stroke-opacity:.12}}" +
+    ".dt-flare{animation:dtFlare 4.2s ease-in-out infinite}" +
+    "@keyframes dtFlare{0%,100%{opacity:.55}50%{opacity:1}}" +
+    "@media (prefers-reduced-motion:reduce){.dt-twinkle,.dt-halo,.dt-bloom,.dt-flare{animation:none}.dt-twinkle{opacity:.5}}";
   document.head.appendChild(css);
 
   window.DTOrbits = { attach };
