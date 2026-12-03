@@ -364,6 +364,7 @@ function createPortal(opts = {}) {
   /* ---------- sidor ---------- */
   async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
+    store.refresh();
     const tokenValue = cookies(req)[COOKIE];
     const user = auth.userForToken(tokenValue);
     try {

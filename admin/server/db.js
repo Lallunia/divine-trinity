@@ -28,16 +28,34 @@ class Store {
       this.data = EMPTY();
       this.save();
     }
+    this.stamp = this.fileStamp();
+  }
+
+  fileStamp() {
+    try { const st = fs.statSync(this.file); return st.mtimeMs + ':' + st.size; } catch (e) { return null; }
+  }
+
+  /* Läs om filen om någon annan har ändrat den, t.ex. npm run create-owner
+     medan servern redan är igång. Annars skulle servern inte känna till kontot
+     och kunna skriva över det vid nästa sparning. */
+  refresh() {
+    const now = this.fileStamp();
+    if (now && now !== this.stamp) {
+      this.data = Object.assign(EMPTY(), JSON.parse(fs.readFileSync(this.file, 'utf8')));
+      this.stamp = now;
+    }
   }
 
   save() {
     const tmp = this.file + '.' + process.pid + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(this.data, null, 1), { mode: 0o600 });
     fs.renameSync(tmp, this.file);
+    this.stamp = this.fileStamp();
   }
 
   /* Kör en ändring och spara. */
   tx(fn) {
+    this.refresh();
     const out = fn(this.data);
     this.save();
     return out;

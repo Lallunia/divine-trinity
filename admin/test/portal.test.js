@@ -238,3 +238,18 @@ test('Freebuffs anslutningspunkt: avstängd i demoläget, kräver nyckel och til
   assert.equal(st.agents.marketing.subtask, 'Skriv');
   await s.stop();
 });
+
+test('ägarkonto som skapas medan servern redan kör kan logga in direkt', async () => {
+  const dataDir = tmp('dt-admin-');
+  const s = await start({ dataDir, planDirs: [] });
+  // som npm run create-owner: en separat process skriver filen
+  const { Store } = require('../server/db');
+  const { Auth } = require('../server/auth');
+  new Auth(new Store(dataDir)).createOwner({ email: 'bow@example.test', name: 'Bow', password: PW });
+  const o = client(s.base);
+  assert.equal((await o.req('POST', '/api/login', { email: 'bow@example.test', password: PW })).status, 200);
+  const id = (await o.req('POST', '/api/missions', { prompt: 'Skriv ett nyhetsbrev.' })).json.mission.id;
+  assert.ok(id);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dataDir, 'portal.json'), 'utf8')).users.length, 1);
+  await s.stop();
+});
