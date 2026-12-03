@@ -46,6 +46,20 @@ switch (cmd) {
     console.log(JSON.stringify(await rpc('adm_runtime_missions', {}), null, 2));
     break;
   }
+  case 'vänta':
+  case 'vanta': { // vänta [minuter]: väntar tills ett nytt uppdrag finns (kollar var 5:e sekund)
+    const minutes = Math.min(Math.max(Number(a[0]) || 8, 1), 30);
+    const until = Date.now() + minutes * 60000;
+    console.log(`Väntar på nya uppdrag i upp till ${minutes} minuter…`);
+    for (;;) {
+      const r = await rpc('adm_runtime_missions', {});
+      const fresh = r.missions.filter((m) => !m.alreadyStarted);
+      if (fresh.length) { console.log('NYTT UPPDRAG:'); console.log(JSON.stringify({ ...r, missions: fresh }, null, 2)); break; }
+      if (Date.now() > until) { console.log('Inga nya uppdrag än. Kör "node dt.mjs vänta" igen för att fortsätta vänta.'); break; }
+      await new Promise((res) => setTimeout(res, 5000));
+    }
+    break;
+  }
   case 'fil': { // fil <uppdrag> <agent> <fil-id>: planunderlag med radnummer
     const d = await rpc('adm_runtime_doc', { p_mission: uuid(a[0], 'uppdrag'), p_agent: agent(a[1]), p_doc: uuid(a[2], 'fil-id') });
     console.log(`# ${d.path} (område: ${d.scope})`);
@@ -73,6 +87,7 @@ switch (cmd) {
   default:
     console.log(`Användning:
   node dt.mjs uppdrag                                   visa uppdrag som väntar
+  node dt.mjs vänta [minuter]                           vänta tills ett nytt uppdrag kommer
   node dt.mjs fil <uppdrag> <agent> <fil-id>            läs planunderlag (med radnummer)
   node dt.mjs steg <uppdrag> <typ> <agent> '<json>'     rapportera ett steg (eller @fil.json)
   node dt.mjs svar <uppdrag> svar.md                    lämna Freebuffs slutsvar

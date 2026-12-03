@@ -11,6 +11,15 @@ Allt du gör syns live i portalen: varje steg du rapporterar tänder eller släc
 2. Ta ett uppdrag i taget, äldst först. Hoppa över uppdrag där `alreadyStarted` är `true`, säg bara till Bow att det redan har påbörjats.
 3. Arbeta enligt flödet nedan. Använd uppdragets `id` i alla kommandon.
 
+## När Bow skriver ”bevaka uppdrag” (eller ”håll utkik”)
+
+Då ska du ta nya uppdrag direkt när Bow skickar dem, utan att Bow behöver skriva något mer:
+
+1. Kör `node dt.mjs vänta`. Kommandot väntar tills ett nytt uppdrag finns (högst 8 minuter) och skriver då ut det.
+2. Kommer ett uppdrag: gör det enligt flödet nedan.
+3. Skriver kommandot ”Inga nya uppdrag än”: kör `node dt.mjs vänta` igen.
+4. Fortsätt så tills Bow säger stopp. Säg kort till Bow varje gång du har lämnat ett svar.
+
 ## Flödet för ett uppdrag
 
 Byt `ID` mot uppdragets id.

@@ -12,7 +12,7 @@ Den här mappen gör Freebuff-appen till Divine Trinitys riktiga AI-team i admin
 2. I portalen: **Drift & säkerhet → Freebuff-appen → Skapa Freebuff-nyckel**. Kopiera nyckeln.
 3. Spara nyckeln i filen `.dt-freebuff-nyckel` i mappen (bara nyckeln, en rad).
 4. Välj **Freebuff-appen** i samma ruta. Nya uppdrag väntar då på Freebuff i stället för demoläget.
-5. Öppna mappen som projekt i Freebuff-appen och skriv **”hämta uppdrag”**.
+5. Öppna mappen som projekt i Freebuff-appen och skriv **”hämta uppdrag”** (en gång) eller **”bevaka uppdrag”** (Freebuff tar nya uppdrag direkt tills du säger stopp).
 
 Testa kopplingen utan Freebuff: `node dt.mjs uppdrag` ska visa en lista (kanske tom).
 
