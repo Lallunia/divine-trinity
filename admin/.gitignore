@@ -1,6 +1,0 @@
-# Lokal data (konton, sessioner, uppdrag). Checka aldrig in.
-data/
-.env
-# Planunderlag kan vara privat: bara README följer med i git.
-planunderlag/*
-!planunderlag/README.md

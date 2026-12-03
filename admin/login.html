@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://pozlnugqmxtuybhanqtz.supabase.co wss://pozlnugqmxtuybhanqtz.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Logga in · Divine Trinity admin</title>
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
 <main class="auth">
@@ -17,15 +19,21 @@
     </div>
     <h1>Logga in</h1>
     <p class="lead">Bara ägaren och inbjudna anhöriga har åtkomst.</p>
-    <p class="notice" id="noOwner" hidden>Inget ägarkonto finns ännu. Kör <code>npm run create-owner</code> i mappen <code>admin</code> och ladda sedan om sidan.</p>
+    <p class="notice" id="notice" hidden role="alert"></p>
     <form id="f">
       <label>E-post<input type="email" id="email" autocomplete="username" required></label>
       <label>Lösenord<input type="password" id="password" autocomplete="current-password" required></label>
       <button class="btn primary" type="submit">Logga in</button>
       <p class="err" id="err" role="alert"></p>
     </form>
+    <button class="btn small" type="button" id="signOut" hidden>Logga ut från det här kontot</button>
+    <p class="alt">Du loggar in med samma konto som på sajten. Första gången: skapa kontot på <a href="../login.html">sajtens inloggningssida</a> med ägarens e-post, bekräfta e-posten och logga sedan in här. Glömt lösenordet? Byt det på <a href="../login.html">sajtens inloggningssida</a>.</p>
   </section>
 </main>
-<script src="/assets/login.js"></script>
+<script src="vendor/supabase-2.45.4.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/logic.js"></script>
+<script src="assets/backend.js"></script>
+<script src="assets/login.js"></script>
 </body>
 </html>

@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://pozlnugqmxtuybhanqtz.supabase.co wss://pozlnugqmxtuybhanqtz.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Adminportal · Divine Trinity</title>
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" aria-label="Divine Trinity adminportal, startsida">
+  <a class="brand" href="./" aria-label="Divine Trinity adminportal, startsida">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M12 3.5 13.6 10.4 20.5 12 13.6 13.6 12 20.5 10.4 13.6 3.5 12 10.4 10.4Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
     <span><b>DIVINE TRINITY</b><small>Adminportal · privat</small></span>
   </a>
@@ -97,6 +99,17 @@
         <label for="source">Planunderlag</label>
         <select id="source"><option value="">Inget underlag</option></select>
         <p class="hint" id="sourceHint"></p>
+        <details class="plan-upload" id="planUpload">
+          <summary>Ladda upp planunderlag</summary>
+          <p class="hint">Välj planmappen (t.ex. Planning eller Decisions) eller enstaka filer. Bara textfiler (md, txt, html, json, csv) laddas upp till ditt privata Supabase-projekt, och bara du kan läsa dem. En fil med samma sökväg ersätts.</p>
+          <div class="row">
+            <button class="btn small" type="button" id="planDirBtn">Välj mapp</button>
+            <button class="btn small" type="button" id="planFilesBtn">Välj filer</button>
+            <input type="file" id="planDir" webkitdirectory multiple hidden>
+            <input type="file" id="planFiles" multiple accept=".md,.markdown,.txt,.html,.json,.csv" hidden>
+          </div>
+          <p class="hint" id="planMsg" role="status"></p>
+        </details>
         <div class="row">
           <button class="btn small" type="button" id="sampleBtn">Fyll i provuppdraget</button>
           <span class="grow"></span>
@@ -154,8 +167,12 @@
   <p class="err" id="accessErr" role="alert"></p>
 </dialog>
 
-<script src="/assets/symbols.js"></script>
-<script src="/assets/app.js"></script>
-<script src="/assets/control.js"></script>
+<script src="vendor/supabase-2.45.4.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/logic.js"></script>
+<script src="assets/backend.js"></script>
+<script src="assets/symbols.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/control.js"></script>
 </body>
 </html>

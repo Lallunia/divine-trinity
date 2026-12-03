@@ -347,3 +347,8 @@ a.btn{display:inline-block;text-decoration:none;width:fit-content}
   .tbl td[data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--faint)}
   .roles{grid-template-columns:1fr}
 }
+details.plan-upload{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:4px 0 10px}
+details.plan-upload summary{cursor:pointer;color:var(--done);font-size:13.5px}
+details.plan-upload .row{margin-top:6px}
+.auth .alt{margin-top:14px;font-size:13.5px}
+.auth .alt a{color:var(--done)}

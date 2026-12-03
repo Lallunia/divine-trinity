@@ -1,6 +1,6 @@
 /* Divine Trinity · Adminportal (klient).
-   All status kommer från servern. Klienten visar bara det servern räknat fram ur
-   uppdragets händelser och hämtar om när händelseströmmen säger att något hänt. */
+   Data och behörighet kommer från Supabase (se backend.js). Agenternas status räknas
+   fram ur uppdragets händelser, som databasen släpper fram i tur och ordning. */
 (function () {
   'use strict';
 
@@ -31,17 +31,21 @@
     return h('span', { class: 'sym' }, s);
   }
   async function api(path, opts = {}) {
-    const res = await fetch(path, {
-      method: opts.method || 'GET',
-      credentials: 'same-origin',
-      headers: opts.body !== undefined || opts.method ? { 'Content-Type': 'application/json', 'X-DT-Admin': '1' } : {},
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    });
-    if (res.status === 401) { location.href = '/login'; throw new Error('Inte inloggad.'); }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error(data.error || 'Något gick fel.'), { status: res.status });
-    return data;
+    try {
+      return await window.DTBackend.api(path, opts);
+    } catch (e) {
+      if (e.status === 401) toLogin();
+      throw e;
+    }
   }
+  function toLogin(reason) {
+    const next = location.search + location.hash;
+    location.href = 'login.html' + (reason ? '?nekad=' + encodeURIComponent(reason) : next ? '?next=' + encodeURIComponent(next) : '');
+  }
+  const missionParam = () => {
+    const id = new URLSearchParams(location.search).get('uppdrag');
+    return id && /^[0-9a-f-]{36}$/.test(id) ? id : null;
+  };
   const time = (iso) => (iso ? new Date(iso).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '');
   const dateTime = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const agentName = (id) => {
@@ -54,7 +58,14 @@
 
   /* ---------- start ---------- */
   async function init() {
-    const [cfg, me] = await Promise.all([api('/api/config'), api('/api/me')]);
+    let cfg, me;
+    try {
+      me = await api('/api/me');
+      cfg = await api('/api/config');
+    } catch (e) {
+      if (e.status === 403) { toLogin(e.message); return; }
+      throw e;
+    }
     S.cfg = cfg; S.me = me.user;
     $('modeText').textContent = cfg.demo ? 'Demoläge – simulerade agenter · 0 kr' : cfg.modeLabel;
     $('mode').classList.toggle('live', !cfg.demo);
@@ -64,11 +75,11 @@
     $('composeCard').hidden = !isOwner();
     if (isOwner()) await loadSources();
 
-    const m = /^\/uppdrag\/([0-9a-f-]{36})$/.exec(location.pathname);
+    const wanted = missionParam();
     await loadMissions();
-    const first = m ? m[1] : (S.missions[0] && S.missions[0].id);
+    const first = wanted || (S.missions[0] && S.missions[0].id);
     if (first) {
-      if (!m) history.replaceState(null, '', '/uppdrag/' + first + location.hash);
+      if (!wanted) history.replaceState(null, '', '?uppdrag=' + first + location.hash);
       await select(first, { push: false });
     }
     else render();
@@ -84,8 +95,9 @@
     const sel = $('source');
     sel.replaceChildren(h('option', { value: '' }, 'Inget underlag'), ...r.sources.map((s) => h('option', { value: s.id }, s.name)));
     $('sourceHint').textContent = r.sources.length
-      ? `${r.sources.length} fil(er) i ${r.folder}`
-      : `Inget planunderlag hittades. Lägg planfiler i ${r.folder} så kan Research & Knowledge citera dem.`;
+      ? `${r.sources.length} fil(er) i planunderlaget.`
+      : 'Inget planunderlag uppladdat ännu. Ladda upp planmappen nedan så kan Research & Knowledge citera fil och rad.';
+    $('planUpload').open = !r.sources.length;
   }
 
   async function loadMissions() {
@@ -96,7 +108,7 @@
 
   async function select(id, { push = true } = {}) {
     S.selected = id;
-    if (push) history.pushState(null, '', '/uppdrag/' + id);
+    if (push) history.pushState(null, '', '?uppdrag=' + id);
     await loadDetail();
   }
 
@@ -113,21 +125,51 @@
     render();
   }
 
-  /* ---------- händelseström: servern säger till, klienten hämtar om ---------- */
-  let es, reloadTimer;
-  function stream() {
-    es = new EventSource('/api/stream');
-    es.addEventListener('mission', (ev) => {
-      const d = JSON.parse(ev.data);
-      clearTimeout(reloadTimer);
-      reloadTimer = setTimeout(async () => {
-        if (d.missionId === S.selected) await loadDetail();
+  /* ---------- förändringar: frågar databasen med jämna mellanrum ----------
+     Snabbare medan ett uppdrag pågår, långsammare annars och när fliken är dold. */
+  let lastSig = null;
+  async function poll() {
+    let wait = 4000;
+    try {
+      if (!document.hidden) {
+        const r = await window.DTBackend.signature();
+        if (r.revoked) { toLogin(r.reason); return; }
+        if (lastSig !== null && r.sig !== lastSig) {
+          window.DTBackend.invalidate();
+          await loadMissions();
+          await loadDetail();
+          if (window.DTControl) window.DTControl.refresh();
+        }
+        lastSig = r.sig;
+        const running = S.missions.some((m) => m.status === 'running');
+        wait = running ? 1200 : 4000;
+      }
+    } catch (e) {
+      if (e.status === 401) { toLogin(); return; }
+      wait = 8000;
+    }
+    setTimeout(poll, wait);
+  }
+  // Utgångsläget hämtas direkt, så att en flik som legat i bakgrunden ändå märker ändringar när den visas igen.
+  async function stream() {
+    try { const r = await window.DTBackend.signature(); if (!r.revoked) lastSig = r.sig; } catch (e) { /* poll försöker igen */ }
+    setTimeout(poll, 1200);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) lastPollKick(); });
+  let kickAt = 0;
+  function lastPollKick() { if (Date.now() - kickAt > 1000) { kickAt = Date.now(); quickCheck(); } }
+  async function quickCheck() {
+    try {
+      const r = await window.DTBackend.signature();
+      if (r.revoked) { toLogin(r.reason); return; }
+      if (lastSig !== null && r.sig !== lastSig) {
+        lastSig = r.sig;
+        window.DTBackend.invalidate();
+        await loadMissions();
+        await loadDetail();
         if (window.DTControl) window.DTControl.refresh();
-        if (['mission.created', 'mission.answer', 'mission.approved', 'mission.change_requested', 'mission.cancelled', 'mission.failed'].includes(d.type) || !S.missions.some((m) => m.id === d.missionId)) await loadMissions();
-      }, 60);
-    });
-    es.addEventListener('access', async () => { await loadMissions(); await loadDetail(); if (window.DTControl) window.DTControl.refresh(); });
-    es.addEventListener('revoked', () => { es.close(); location.href = '/login'; });
+      }
+    } catch (e) { /* nästa vanliga kontroll tar det */ }
   }
 
   /* ---------- rendering ---------- */
@@ -374,12 +416,27 @@
   function wire() {
     $('missionSelect').addEventListener('change', (e) => { if (e.target.value) select(e.target.value); });
     window.addEventListener('popstate', () => {
-      const m = /^\/uppdrag\/([0-9a-f-]{36})$/.exec(location.pathname);
-      if (m) select(m[1], { push: false });
+      const id = missionParam();
+      if (id) select(id, { push: false });
     });
-    $('logoutBtn').addEventListener('click', async () => { await api('/api/logout', { method: 'POST', body: {} }).catch(() => {}); location.href = '/login'; });
+    $('logoutBtn').addEventListener('click', async () => { await api('/api/logout', { method: 'POST', body: {} }).catch(() => {}); location.href = 'login.html'; });
     $('accessBtn').addEventListener('click', () => openAccess().catch((e) => alert(e.message)));
     $('accessClose').addEventListener('click', () => $('accessDlg').close());
+
+    const upload = async (input) => {
+      if (!input.files || !input.files.length) return;
+      $('planMsg').textContent = 'Laddar upp…';
+      try {
+        const r = await window.DTBackend.uploadPlanFiles(input.files);
+        $('planMsg').textContent = `${r.uploaded} fil(er) uppladdade.` + (r.ignored ? ` ${r.ignored} hoppades över (inte textfiler).` : '') + (r.skipped.length ? ' För stora: ' + r.skipped.join(', ') + '.' : '');
+        await loadSources();
+      } catch (e) { $('planMsg').textContent = e.message; }
+      input.value = '';
+    };
+    $('planDirBtn').addEventListener('click', () => $('planDir').click());
+    $('planFilesBtn').addEventListener('click', () => $('planFiles').click());
+    $('planDir').addEventListener('change', (e) => upload(e.target));
+    $('planFiles').addEventListener('change', (e) => upload(e.target));
 
     $('sampleBtn').addEventListener('click', () => {
       $('prompt').value = S.cfg.samplePrompt;
@@ -451,5 +508,5 @@
     });
   }
 
-  init().catch((e) => { console.error(e); });
+  init().catch((e) => { if (e.status !== 401) console.error(e); });
 })();

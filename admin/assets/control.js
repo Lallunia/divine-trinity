@@ -1,5 +1,5 @@
 /* Founder Control Center (klient): sidorna utöver AI-teamet.
-   Bara ägaren ser dem. All data hämtas från servern och kontrolleras där. */
+   Bara ägaren ser dem. All data kommer från Supabase och behörigheten kontrolleras i databasen. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -152,7 +152,7 @@
           h('a', { href: '#team', class: 'btn small' }, 'Öppna organisationsschemat')),
         card('Drift och säkerhet',
           h('ul', { class: 'checks' },
-            h('li', { class: 'ok' }, 'Servern är igång'),
+            h('li', { class: 'ok' }, 'Databasen svarar'),
             h('li', { class: o.health.paused ? 'info' : 'ok' }, o.health.paused ? 'AI-körning pausad' : 'AI-körning tillåten'),
             h('li', { class: o.health.budget === 'ok' ? 'ok' : 'bad' }, 'Budget: ' + o.health.budget),
             h('li', { class: o.health.incidents ? 'bad' : 'ok' }, `Incidenter: ${o.health.incidents}`)),
@@ -180,7 +180,7 @@
   async function roller() {
     const h = DT.h;
     const { roles, policy } = await DT.api('/api/control/roles');
-    return page('Behörigheter per roll', 'Vad varje medarbetare får se och använda. Servern kontrollerar detta för varje källa och varje begäran, även från en riktig Freebuff.',
+    return page('Behörigheter per roll', 'Vad varje medarbetare får se och använda. Databasen kontrollerar detta för varje källa en agent använder, även från en riktig Freebuff.',
       h('div', { class: 'cc-grid' },
         card('Aldrig tillgängligt för någon agent', h('ul', { class: 'checks' }, policy.forbidden.map((f) => h('li', { class: 'bad' }, f)))),
         card('Kräver alltid ditt godkännande', h('ul', { class: 'checks' }, policy.needsFounder.map((f) => h('li', { class: 'info' }, f))))),
@@ -283,7 +283,7 @@
     const h = DT.h;
     return page('Kunder & support', 'Medlemmar, uppsägningar, krediter, återbetalningar och supportärenden.',
       card('Inte kopplat ännu',
-        h('p', null, 'Kunddata finns i Supabase-projektet. För att visa den här behövs en serverkoppling med en hemlig nyckel som bara ligger på servern. Det görs först när du godkänner det.'),
+        h('p', null, 'Kundkonton finns i Supabase-projektet men kopplas in här först när du godkänner det. Ingen agent ser kunddata tills dess.'),
         h('ul', { class: 'checks' },
           h('li', { class: 'ok' }, 'Customer Support ser bara avidentifierade ärenden'),
           h('li', { class: 'ok' }, 'Marketing & Creative ser inga privata kunduppgifter'),
@@ -299,22 +299,20 @@
     return page('Drift & säkerhet', null,
       h('div', { class: 'cc-grid' },
         card('Systemhälsa', table(['', ''], [
-          ['Server', 'Igång sedan ' + dt(x.startedAt)],
+          ['Databas', x.database + ', svarar'],
           ['Läge', x.mode === 'demo' ? 'Demoläge – simulerade agenter' : 'Extern Freebuff-process'],
           ['AI-körning', x.paused ? 'Pausad' : 'Tillåten'],
           ['Budget', x.budget],
-          ['Node', x.node],
-          ['Datafil', x.dataFileKb + ' kB, ' + x.events + ' händelser'],
+          ['Händelser', String(x.events)],
           ['Senaste händelse', dt(x.lastEventAt)],
-          ['Planunderlag', `${x.planFiles} filer i ${x.planDirs.filter((d) => d.exists).length} mapp(ar)`],
-          ['Sajtens kortlek', x.siteDir ? 'Hittad' : 'Inte hittad'],
+          ['Planunderlag', `${x.planFiles} uppladdade filer`],
+          ['Din inloggning gäller till', dt(x.sessionExpiresAt) + ' (förnyas automatiskt)'],
         ])),
         card('Säkerhet och åtkomst', table(['', ''], [
-          ['Öppen registrering', x.security.openSignup ? 'På' : 'Avstängd'],
+          ['Åtkomst till portalen', 'Bara ägaren och inbjudna anhöriga (kontrolleras i databasen)'],
           ['Ägarkonto', x.security.owner ? 'Finns' : 'Saknas'],
           ['Anhöriga med åtkomst', String(x.security.relatives)],
           ['Aktiva inbjudningar', String(x.security.activeInvites)],
-          ['Inloggade sessioner', String(x.sessions)],
           ['Freebuffs anslutningspunkt', x.security.runtimeEndpoint],
         ]))),
       card('Incidenter', x.incidentsList.length ? table(['Tid', 'Händelse'], x.incidentsList.map((i) => [dt(i.ts), i.msg])) : h('p', { class: 'muted' }, 'Inga incidenter.')));
