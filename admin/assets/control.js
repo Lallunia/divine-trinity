@@ -9,7 +9,7 @@
   const dt = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }) : '–');
   const STATUS = { idle: 'Ledig', working: 'Arbetar', waiting: 'Väntar', done: 'Klar', error: 'Fel' };
   const MST = { running: 'Pågår', awaiting_review: 'Väntar på granskning', approved: 'Godkänt', cancelled: 'Avbrutet', failed: 'Fel', rejected: 'Avvisat', closed: 'Avslutat' };
-  const VIEWS = ['team', 'inbox', 'oversikt', 'register', 'roller', 'ekonomi', 'innehall', 'kunskap', 'marknad', 'kunder', 'drift', 'logg'];
+  const VIEWS = ['team', 'inbox', 'oversikt', 'register', 'roller', 'ekonomi', 'innehall', 'kunskap', 'marknad', 'kunder', 'trinorya', 'drift', 'logg'];
 
   function init() {
     DT = window.DT;
@@ -53,7 +53,7 @@
   async function render() {
     const cc = $('cc');
     try {
-      const fn = { inbox, oversikt, register, roller, ekonomi, innehall, kunskap, marknad, kunder, drift, logg }[view];
+      const fn = { inbox, oversikt, register, roller, ekonomi, innehall, kunskap, marknad, kunder, trinorya, drift, logg }[view];
       const node = await fn();
       if (view !== currentFor(node)) return;
       cc.replaceChildren(node);
@@ -290,6 +290,89 @@
           h('li', { class: 'bad' }, 'Ingen agent ser privata läsningar eller födelsedata'),
           h('li', { class: 'info' }, 'Återbetalningar och integritetsärenden eskaleras alltid till dig'))),
       card('Nyckeltal', example(), h('div', { class: 'kpis' }, kpi('Medlemmar', '—'), kpi('Uppsägningar', '—'), kpi('Kreditsaldo', '—'), kpi('Öppna ärenden', '—'))));
+  }
+
+  /* ---------- Trinorya (kundernas assistent) ----------
+     Separat från teamet (DT-041). Här syns bara avidentifierad statistik: aldrig frågor, svar eller födelsedata. */
+  async function trinorya() {
+    const h = DT.h;
+    const x = await DT.api('/api/control/trinorya');
+    const s = x.settings || {};
+    const cap = Number(s.monthlyCapSek) || 0;
+    const used = Number(x.monthCostSek) || 0;
+    const pct = cap ? Math.min(100, Math.round(used / cap * 100)) : 100;
+    const save = async (patch, msgEl) => {
+      try { await DT.api('/api/control/trinorya', { method: 'PUT', body: patch }); render(); }
+      catch (e) { if (msgEl) { msgEl.textContent = e.message; msgEl.hidden = false; } else alert(e.message); }
+    };
+    const on = !!s.enabled;
+    const capHit = cap > 0 && used >= cap;
+    const status = on ? (capHit ? ['Månadstaket nått', 'warn'] : ['Svarar kunder', 'ok']) : ['Pausad', 'warn'];
+    const sek = (n) => (Number(n) || 0).toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr';
+
+    const err = h('p', { class: 'err', hidden: '' });
+    const inp = (name, val, attrs) => h('input', Object.assign({ name, value: val == null ? '' : String(val), class: 'inp' }, attrs || {}));
+    const form = h('form', { class: 'trn-form', onsubmit: (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      save({
+        monthlyCapSek: Number(f.get('monthlyCapSek')), dailyCredits: Number(f.get('dailyCredits')),
+        model: String(f.get('model')).trim(), maxOutputTokens: Number(f.get('maxOutputTokens')),
+        priceInUsd: Number(f.get('priceInUsd')), priceOutUsd: Number(f.get('priceOutUsd')), usdSek: Number(f.get('usdSek')),
+      }, err);
+    } },
+      h('label', null, 'Månadstak (kr)', inp('monthlyCapSek', s.monthlyCapSek, { type: 'number', min: '0', max: '5000', step: '1' })),
+      h('label', null, 'Gratiskrediter per kund och dag', inp('dailyCredits', s.dailyCredits, { type: 'number', min: '0', max: '200', step: '1' })),
+      h('details', null, h('summary', null, 'Avancerat (modell och priser)'),
+        h('label', null, 'OpenAI-modell', inp('model', s.model, { type: 'text', maxlength: '60', autocomplete: 'off' })),
+        h('label', null, 'Max svarslängd (tokens)', inp('maxOutputTokens', s.maxOutputTokens, { type: 'number', min: '200', max: '4000', step: '50' })),
+        h('label', null, 'Pris in, USD per miljon tokens', inp('priceInUsd', s.priceInUsd, { type: 'number', min: '0', step: '0.01' })),
+        h('label', null, 'Pris ut, USD per miljon tokens', inp('priceOutUsd', s.priceOutUsd, { type: 'number', min: '0', step: '0.01' })),
+        h('label', null, 'Växelkurs (kr per USD)', inp('usdSek', s.usdSek, { type: 'number', min: '0.01', step: '0.01' })),
+        h('p', { class: 'muted' }, 'Kolla modellnamn och pris på platform.openai.com. Kostnaden här är en uppskattning; OpenAI:s faktura gäller.')),
+      err,
+      h('button', { type: 'submit', class: 'btn small' }, 'Spara'));
+
+    const days = x.days || [];
+    const max = Math.max(1, ...days.map((d) => d.questions));
+    const methods = Object.entries(x.methods || {}).sort((a, b) => b[1] - a[1]);
+    const MN = { western: 'Västerländsk', bazi: 'BaZi', thai: 'Thailändsk (7/9)', vedic: 'Vedisk', tarot: 'Tarot', numerology: 'Numerologi', fengshui: 'Feng Shui' };
+
+    const pg = page('Trinorya', 'Kundernas assistent på sajten. Teamet ser aldrig kundernas samtal, bara avidentifierad statistik.',
+      h('div', { class: 'cc-grid' },
+        card('Läge',
+          h('p', null, tag(status[0], status[1]), ' ', on ? 'Inloggade kunder får riktiga svar från OpenAI.' : 'Kunderna ser provsvar. Inga anrop till OpenAI görs.'),
+          h('div', { class: 'row-actions' },
+            on ? h('button', { type: 'button', class: 'btn small warn', id: 'trnToggle', onclick: () => save({ enabled: false }) }, 'Pausa Trinorya')
+               : h('button', { type: 'button', class: 'btn small', id: 'trnToggle', onclick: () => { if (confirm('Slå på Trinorya? Inloggade kunder får då riktiga AI-svar och det kostar pengar, upp till månadstaket.')) save({ enabled: true }); } }, 'Slå på Trinorya')),
+          h('p', { class: 'muted' }, 'OpenAI-nyckeln ligger bara som hemlighet i Supabase och syns aldrig här eller på sajten.')),
+        card('Kostnad denna månad',
+          h('div', { class: 'kpis' }, kpi('Använt', sek(used)), kpi('Månadstak', kr(cap)), kpi('I dag', sek(x.today && x.today.costSek))),
+          h('div', { class: 'meter', role: 'img', 'aria-label': `${pct} procent av månadstaket` }, h('span', { 'data-w': String(pct) })),
+          h('p', { class: 'muted' }, capHit ? 'Taket är nått. Trinorya visar provsvar tills nästa månad eller tills du höjer taket.' : 'När taket nås pausas riktiga svar automatiskt.'))),
+      h('div', { class: 'cc-grid' },
+        card('Användning',
+          h('div', { class: 'kpis' },
+            kpi('Frågor i dag', String((x.today && x.today.questions) || 0)),
+            kpi('Frågor i månaden', String((x.month && x.month.questions) || 0)),
+            kpi('Kunder i dag', String(x.activeUsersToday || 0)),
+            kpi('Fel i månaden', String((x.month && x.month.errors) || 0), null, (x.month && x.month.errors) ? 'warn' : '')),
+          days.length ? h('div', { class: 'bars', 'aria-label': 'Frågor per dag, senaste 14 dagarna' },
+            days.map((d) => h('div', { class: 'bar', title: `${d.day}: ${d.questions} frågor, ${sek(d.costSek)}` }, h('span', { 'data-h': String(Math.round(d.questions / max * 100)) }), h('small', null, d.day.slice(8))))) :
+            h('p', { class: 'muted' }, 'Inga frågor ännu.')),
+        card('Metoder denna månad',
+          methods.length ? table(['Metod', 'Frågor'], methods.map(([m, n]) => [MN[m] || m, String(n)])) : h('p', { class: 'muted' }, 'Inga frågor ännu.'))),
+      card('Inställningar', form),
+      card('Integritet',
+        h('ul', { class: 'checks' },
+          h('li', { class: 'ok' }, 'Frågor, svar och födelsedata sparas aldrig av Divine Trinity'),
+          h('li', { class: 'ok' }, 'Statistiken här är avidentifierad: dag, metoder, längd och kostnad'),
+          h('li', { class: 'ok' }, 'AI-teamet (Freebuff) ser inte Trinoryas samtal'),
+          h('li', { class: 'info' }, 'Frågan och, om kunden väljer det, födelsedata skickas till OpenAI för att skapa svaret. Nämn det i integritetspolicyn före lansering'))));
+    // Sidans säkerhetspolicy tillåter inte style-attribut, så mätare och staplar sätts via CSSOM.
+    for (const el of pg.querySelectorAll('[data-w]')) el.style.width = el.dataset.w + '%';
+    for (const el of pg.querySelectorAll('[data-h]')) el.style.height = el.dataset.h + '%';
+    return pg;
   }
 
   /* ---------- Drift & säkerhet ---------- */
