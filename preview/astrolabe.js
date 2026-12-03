@@ -29,7 +29,7 @@
       '<g class="dta-spin dta-o1"><circle cx="300" cy="190" r="5" fill="#EEF2F7"/><circle cx="300" cy="190" r="11" fill="none" stroke="rgba(238,242,247,.35)"/></g>' +
       '<g class="dta-spin dta-o2"><circle cx="300" cy="150" r="4" fill="#E3C0DF"/></g>' +
       '<g class="dta-spin dta-o3"><circle cx="300" cy="120" r="3.5" fill="#8EDFE8"/></g>' +
-      '<image href="' + (base || "") + 'brand/prism-symbol.png" x="250" y="250" width="100" height="100" mask="url(#' + id + 'pm)" opacity=".95"/>';
+      '<image href="' + (base || "") + 'brand/prism-symbol.webp" x="250" y="250" width="100" height="100" mask="url(#' + id + 'pm)" opacity=".95"/>';
     const Z = svg.querySelector(".dta-a"), TK = svg.querySelector(".dta-b"), AS = svg.querySelector(".dta-asp");
     const signs = ["♈︎","♉︎","♊︎","♋︎","♌︎","♍︎","♎︎","♏︎","♐︎","♑︎","♒︎","♓︎"];
     mk("circle", {cx:C, cy:C, r:268, fill:"none", stroke:"#6E5FA6", "stroke-width":2.4}, Z);
