@@ -2711,22 +2711,39 @@ function scopeCard(q){
   row.append(ok, ed); c.appendChild(row); th.appendChild(c);
   $("#ask-q").value = ""; c.scrollIntoView({block:"nearest", behavior:S.reduced ? "auto" : "smooth"});
 }
-function answer(q, ms){
-  crystal("done"); // nothing is processed in the preview, so no waiting animation is shown
-  ASKS.convs.push({q, ms, at:Date.now()}); saveASK(); renderAskControls();
-  const th = $("#ask-thread"); const r = el("article", "ask-reading");
+/* Real answers from Trinorya (trinorya.js → Supabase function → OpenAI) when signed in and switched on; otherwise the labelled sample. */
+function askCredits(){ const st = window.DTTrinorya ? DTTrinorya.status : null; const live = !!(st && st.live);
+  const c = $(".ask-credit"); if(!c) return; $("#ask-cred").textContent = live ? Math.max(0, st.limit - st.used) : 10;
+  const b = c.querySelector("b"); if(b && b.childNodes[1]) b.childNodes[1].textContent = " / " + (live ? st.limit : 10) + " ";
+  const tg = c.querySelector(".tag"); if(tg) tg.hidden = live; }
+async function answer(q, ms){
+  const th = $("#ask-thread"); let live = null;
+  const TR = window.DTTrinorya;
+  if(TR && TR.status.live){
+    crystal("thinking"); const wait = el("p", "ask-prev", TR.msg("thinking", S.lang)); th.appendChild(wait);
+    const hist = ASKS.convs.slice(-3).filter(c => c.a).map(c => ({q:c.q, a:c.a}));
+    live = await TR.ask({q, methods:ms, depth:ASKS.depth, lang:S.lang, useProfile:$("#ask-ctx").checked, history:hist});
+    wait.remove(); askCredits();
+    if(live.fallback){ toast(TR.msg(live.fallback, S.lang)); live = null; }
+  }
+  const A = live && live.answer;
+  crystal("done");
+  ASKS.convs.push(A ? {q, ms, at:Date.now(), a:(A.overview || "").slice(0, 600)} : {q, ms, at:Date.now()}); saveASK(); renderAskControls();
+  const r = el("article", "ask-reading");
   r.append(el("div", "h-eyebrow", t("askConsult")), el("h3", null, q));
   const mt = el("div", "ask-tags"); ms.forEach(k => { const m = ASK_M.find(x => x.k === k); const s = el("span", "ask-tag", m.g + " " + m.n); s.style.setProperty("--acc", m.acc); mt.appendChild(s); }); r.appendChild(mt);
   const tabs = el("div", "ask-rtabs"); const body = el("div", "ask-rbody");
   const show = k => { tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k ? "true" : "false")); body.textContent = "";
-    if(k === "ov"){ body.append(el("h4", null, t("askSampleHead")), el("p", null, t("askSampleT")));
-      const g = el("div", "ask-two"); const a = el("div"); a.append(el("b", null, t("askShared")), el("p", null, t("askSharedT"))); const b = el("div"); b.append(el("b", null, t("askDiff")), el("p", null, t("askDiffT"))); g.append(a, b); body.appendChild(g); }
-    else { const m = ASK_M.find(x => x.k === k); const h = el("h4", null, m.g + " " + m.n); h.style.color = m.acc; body.append(h, el("p", null, tf("askMethodT", {m:m.n}))); }
-    body.appendChild(el("p", "ask-prev", t("askPreview"))); };
+    const paras = (txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => body.appendChild(el("p", null, x.trim())));
+    if(k === "ov"){ if(A){ paras(A.overview); } else body.append(el("h4", null, t("askSampleHead")), el("p", null, t("askSampleT")));
+      const g = el("div", "ask-two"); const a = el("div"); a.append(el("b", null, t("askShared")), el("p", null, A ? A.shared || "—" : t("askSharedT"))); const b = el("div"); b.append(el("b", null, t("askDiff")), el("p", null, A ? A.different || "—" : t("askDiffT"))); g.append(a, b); body.appendChild(g); }
+    else { const m = ASK_M.find(x => x.k === k); const h = el("h4", null, m.g + " " + m.n); h.style.color = m.acc; body.appendChild(h); if(A) paras(A.methods && A.methods[k]); else body.appendChild(el("p", null, tf("askMethodT", {m:m.n}))); }
+    body.appendChild(el("p", "ask-prev", A ? TR.msg("note", S.lang) + (live.usedProfile ? " " + TR.msg("profile", S.lang) : "") : t("askPreview"))); };
   [["ov", t("askOverview")], ...ms.map(k => [k, ASK_M.find(x => x.k === k).n.split(" · ")[0]])].forEach(([k, l]) => { const b = el("button", null, l); b.type = "button"; b.dataset.k = k; b.setAttribute("role","tab"); b.onclick = () => show(k); tabs.appendChild(b); });
   r.append(tabs, body); show("ov");
   const fu = el("div", "ask-fu"); fu.appendChild(el("div", "h-eyebrow", t("askContinue")));
-  ["fu1","fu2","fu3"].forEach(k => { const b = el("button", "ask-fub", t(k)); b.type = "button"; b.onclick = () => { $("#ask-q").value = t(k); $("#ask-q").focus(); toast(t("askFollowNote")); }; fu.appendChild(b); });
+  const fus = A && A.followups && A.followups.length ? A.followups : ["fu1","fu2","fu3"].map(k => t(k));
+  fus.forEach(txt => { const b = el("button", "ask-fub", txt); b.type = "button"; b.onclick = () => { $("#ask-q").value = txt; $("#ask-q").focus(); if(!A) toast(t("askFollowNote")); }; fu.appendChild(b); });
   fu.appendChild(el("p", "note", t("askOwn"))); r.appendChild(fu);
   th.appendChild(r); r.scrollIntoView({block:"start", behavior:S.reduced ? "auto" : "smooth"});
 }
@@ -2747,7 +2764,8 @@ function askFrame(now){
   w.style.setProperty("--cx", CR.x.toFixed(2)); w.style.setProperty("--cy", CR.y.toFixed(2));
 }
 $("#v-ask").addEventListener("pointermove", e => { if(e.pointerType !== "mouse") return; const r = $("#v-ask").getBoundingClientRect(); window.__askPtr = {x:(e.clientX - r.left)/r.width - .5, y:(e.clientY - r.top)/r.height - .5}; });
-function askInit(){ renderAskControls(); crystal("idle"); if(matchMedia("(min-width:900px)").matches) $("#ask-sel").open = true; }
+function askInit(){ renderAskControls(); crystal("idle"); if(matchMedia("(min-width:900px)").matches) $("#ask-sel").open = true;
+  if(window.DTTrinorya) DTTrinorya.refresh().then(askCredits).catch(() => {}); }
 
 /* ================= MANIFEST (main-branch 175–179, 204–205, UX-06/07/24) =================
    Daily Card: one reveal per day, weighted toward cards not yet collected, duplicates still possible,
@@ -4222,6 +4240,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
 <script src="vendor/supabase-2.45.4.min.js" defer></script>
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
+<script src="trinorya.js" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
 <script defer>

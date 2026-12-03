@@ -517,6 +517,8 @@
       invalidate();
       return { ok: true };
     }
+    if (p === '/trinorya' && method === 'GET') return rpc('adm_trinorya_stats');
+    if (p === '/trinorya' && method === 'PUT') { await rpc('adm_trinorya_set', { p: body || {} }); return rpc('adm_trinorya_stats'); }
     if (p === '/audit') {
       const s = await load(true);
       return { entries: s.audit.map((a) => ({ id: a.id, ts: a.at, actorName: a.actor_name || 'System', action: a.action, target: a.target, details: a.details })) };
