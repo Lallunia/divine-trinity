@@ -352,3 +352,9 @@ details.plan-upload summary{cursor:pointer;color:var(--done);font-size:13.5px}
 details.plan-upload .row{margin-top:6px}
 .auth .alt{margin-top:14px;font-size:13.5px}
 .auth .alt a{color:var(--done)}
+
+/* Freebuff-nyckel i Drift & säkerhet */
+.token-box{margin:12px 0;padding:12px;border:1px solid rgba(168,184,255,.35);border-radius:12px;background:rgba(168,184,255,.06);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.token-box p{flex-basis:100%;margin:0}
+.token-box input{flex:1 1 260px;min-width:0;font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:inherit}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

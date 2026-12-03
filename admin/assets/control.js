@@ -300,7 +300,7 @@
       h('div', { class: 'cc-grid' },
         card('Systemhälsa', table(['', ''], [
           ['Databas', x.database + ', svarar'],
-          ['Läge', x.mode === 'demo' ? 'Demoläge – simulerade agenter' : 'Extern Freebuff-process'],
+          ['Läge', x.mode === 'demo' ? 'Demoläge – simulerade agenter' : 'Freebuff-appen på din Mac'],
           ['AI-körning', x.paused ? 'Pausad' : 'Tillåten'],
           ['Budget', x.budget],
           ['Händelser', String(x.events)],
@@ -315,7 +315,36 @@
           ['Aktiva inbjudningar', String(x.security.activeInvites)],
           ['Freebuffs anslutningspunkt', x.security.runtimeEndpoint],
         ]))),
+      freebuffCard(x),
       card('Incidenter', x.incidentsList.length ? table(['Tid', 'Händelse'], x.incidentsList.map((i) => [dt(i.ts), i.msg])) : h('p', { class: 'muted' }, 'Inga incidenter.')));
+  }
+
+  /* Freebuff-appen som riktigt AI-team: läge och hemlig nyckel. Nyckeln visas bara en gång. */
+  let newToken = null;
+  function freebuffCard(x) {
+    const h = DT.h;
+    const act = async (fn) => { try { await fn(); } catch (e) { alert(e.message); } render(); DT.refreshConfig && DT.refreshConfig(); };
+    const setMode = (m) => act(() => DT.api('/api/control/mode', { method: 'PUT', body: { mode: m } }));
+    const ext = x.mode === 'external';
+    const rt = x.runtime;
+    const online = rt && rt.lastSeen && Date.now() - new Date(rt.lastSeen).getTime() < 10 * 60 * 1000;
+    return card('Freebuff-appen (ditt AI-team)',
+      h('p', null, 'I läget Freebuff-appen väntar nya uppdrag på att Freebuff på din Mac hämtar dem. Freebuff delar ut arbetet till specialisterna och lämnar svaret här för ditt godkännande.'),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Läge' },
+        h('button', { type: 'button', class: 'btn small', 'aria-selected': String(!ext), onclick: () => setMode('demo') }, 'Demoläge (0 kr)'),
+        h('button', { type: 'button', class: 'btn small', 'aria-selected': String(ext), onclick: () => setMode('external') }, 'Freebuff-appen')),
+      table(['', ''], [
+        ['Freebuff-nyckel', rt ? 'Skapad ' + dt(rt.createdAt) : 'Ingen nyckel ännu'],
+        ['Senast hörd från Freebuff', rt && rt.lastSeen ? dt(rt.lastSeen) + (online ? ' (ansluten)' : '') : 'Aldrig'],
+      ]),
+      newToken ? h('div', { class: 'token-box' },
+        h('p', null, h('b', null, 'Din nya Freebuff-nyckel. '), 'Kopiera den nu, den visas bara en gång. Lägg den i filen .dt-freebuff-nyckel i Freebuffs projektmapp. Dela den inte i chatt eller e-post.'),
+        h('input', { type: 'text', readonly: '', value: newToken, 'aria-label': 'Freebuff-nyckel', onfocus: (e) => e.target.select() }),
+        h('button', { type: 'button', class: 'btn small', onclick: async (e) => { try { await navigator.clipboard.writeText(newToken); e.target.textContent = 'Kopierad'; } catch (err) { /* markera och kopiera själv */ } } }, 'Kopiera'),
+        h('button', { type: 'button', class: 'btn small link', onclick: () => { newToken = null; render(); } }, 'Klar, dölj')) : null,
+      h('div', { class: 'row-actions' },
+        h('button', { type: 'button', class: 'btn small', onclick: () => act(async () => { newToken = (await DT.api('/api/control/runtime-token', { method: 'POST' })).token; }) }, rt ? 'Skapa ny nyckel (ersätter den gamla)' : 'Skapa Freebuff-nyckel'),
+        rt ? h('button', { type: 'button', class: 'btn small warn', onclick: () => { if (confirm('Stänga av Freebuffs nyckel? Freebuff kan då inte hämta uppdrag förrän du skapar en ny.')) act(() => DT.api('/api/control/runtime-token', { method: 'DELETE' })); } }, 'Stäng av nyckeln') : null));
   }
 
   /* ---------- Logg ---------- */

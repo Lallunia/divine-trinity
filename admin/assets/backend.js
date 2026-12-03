@@ -251,7 +251,7 @@
       const s = await load();
       return {
         mode: mode(s), demo: mode(s) === 'demo',
-        modeLabel: mode(s) === 'demo' ? 'Demoläge – simulerade agenter' : 'Verklig Freebuff (extern process)',
+        modeLabel: mode(s) === 'demo' ? 'Demoläge – simulerade agenter' : 'Freebuff-appen – ditt riktiga AI-team',
         team: { chief: L.CHIEF, specialists: L.SPECIALISTS },
         samplePrompt: L.SAMPLE_PROMPT,
         budgetPaused: !!(s.settings.budget && s.settings.budget.paused),
@@ -484,7 +484,23 @@
           activeInvites: s.invites.filter((i) => inviteState(i) === 'aktiv').length,
           runtimeEndpoint: mode(s) === 'external' ? 'på' : 'av',
         },
+        runtime: s.settings.runtime ? { createdAt: s.settings.runtime.createdAt, lastSeen: s.settings.runtime.lastSeen } : null,
       };
+    }
+    if (p === '/mode' && method === 'PUT') {
+      await rpc('adm_set_mode', { p_mode: body.mode === 'external' ? 'external' : 'demo' });
+      invalidate();
+      return { ok: true };
+    }
+    if (p === '/runtime-token' && method === 'POST') {
+      const token = await rpc('adm_create_runtime_token');
+      invalidate();
+      return { token };
+    }
+    if (p === '/runtime-token' && method === 'DELETE') {
+      await rpc('adm_revoke_runtime_token');
+      invalidate();
+      return { ok: true };
     }
     if (p === '/audit') {
       const s = await load(true);
