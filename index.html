@@ -299,6 +299,15 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <link rel="stylesheet" href="home.css?v=30">
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
+<style>/* Chart tone: thicker, deeper-lavender wheel lines and muted signs (matches the login astrolabe) */
+.sky .lay-mid>line[stroke="rgba(200,209,220,.35)"]{stroke:#6E5FA6;stroke-width:1.5}
+.sky .lay-mid>line[stroke="rgba(200,209,220,.18)"]{stroke:#5E5296;stroke-width:1.6}
+.sky .lay-mid>circle[stroke="rgba(200,209,220,.16)"]{stroke:#5E5296;stroke-width:1.8}
+.sky .lay-mid>circle[stroke="rgba(200,209,220,.32)"]{stroke:#6E5FA6;stroke-width:2.4}
+.sky .lay-mid>circle[stroke^="url("]{stroke-width:4}
+.sky .lay-near>g>text:not([fill]){fill:#A99BDA;font-weight:600;paint-order:stroke;stroke:#0B0A16;stroke-width:3px}
+.sky .asp-ln{stroke-width:1.7}
+</style>
 <script>/* login.html "Continue as visitor" → open Home in Visitor mode */
 if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.home")||"{}")||{};h.persona="visitor";localStorage.setItem("dt.home",JSON.stringify(h));}catch(e){}history.replaceState(null,"",location.pathname+location.search);}</script>
 </head>
