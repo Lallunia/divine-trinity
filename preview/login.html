@@ -70,9 +70,10 @@ main{display:grid;align-items:center;justify-items:center;gap:clamp(8px,3vw,56px
 @media (min-width:900px){main{grid-template-columns:1.05fr .95fr}}
 
 /* astrolabe */
-.astro{position:relative;width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.astro svg{width:min(78vw,480px);height:auto;overflow:visible;display:block}
-@media (max-width:899px){.astro svg{width:min(64vw,300px)}.astro .pitch{display:none}}
+.astro{position:relative;width:min(100%,560px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.orbit-host{width:min(78vw,480px)}
+.astro svg{width:100%;height:auto;overflow:visible;display:block}
+@media (max-width:899px){.orbit-host{width:min(60vw,290px);margin:14px 0}.astro .pitch{display:none}}
 .ring-a{transform-origin:300px 300px;animation:spin 140s linear infinite}
 .ring-b{transform-origin:300px 300px;animation:spin 90s linear infinite reverse}
 .ring-c{transform-origin:300px 300px;animation:spin 46s linear infinite}
@@ -171,6 +172,7 @@ form{display:flex;flex-direction:column;gap:14px}
 
   <main>
     <section class="astro" aria-hidden="true">
+      <div class="orbit-host" id="astroHost">
       <svg viewBox="0 0 600 600" role="presentation">
         <defs>
           <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#DCD5FF" stop-opacity=".9"/><stop offset=".35" stop-color="#A8B8FF" stop-opacity=".35"/><stop offset="1" stop-color="#A8B8FF" stop-opacity="0"/></radialGradient>
@@ -192,6 +194,7 @@ form{display:flex;flex-direction:column;gap:14px}
         <g class="orbit o3"><circle cx="300" cy="120" r="3.5" fill="#8EDFE8"/></g>
         <image href="brand/prism-symbol.png" x="250" y="250" width="100" height="100" mask="url(#pm)" opacity=".95"/>
       </svg>
+      </div>
       <div class="eyebrow" data-i18n="eyebrow">Your cosmic account</div>
       <p class="pitch" data-i18n="pitch">Keep your birth chart, readings and Divine Trinity cards in one place, on every device.</p>
       <ul class="perks"><li data-i18n="p1">Saved birth chart</li><li data-i18n="p2">Reading history</li><li data-i18n="p3">Your three cards</li></ul>
@@ -271,6 +274,7 @@ form{display:flex;flex-direction:column;gap:14px}
 <script src="vendor/supabase-2.45.4.min.js"></script>
 <script src="auth-config.js"></script>
 <script src="auth.js"></script>
+<script src="orbits.js"></script>
 <script>
 (function(){
 const $ = s => document.querySelector(s);
@@ -470,6 +474,8 @@ $("#notConn").hidden = DTAuth.configured;
   pairs.forEach(([a, b, c], i) => { const l = mk("line", {x1:pts[a][0], y1:pts[a][1], x2:pts[b][0], y2:pts[b][1], stroke:c, "stroke-opacity":".45", class:"pulse"}); l.style.animationDelay = (i * .7) + "s"; AS.appendChild(l); });
   pts.forEach(([x, y]) => AS.appendChild(mk("circle", {cx:x, cy:y, r:2.4, fill:"#EEF2F7"})));
 })();
+
+DTOrbits.attach(document.getElementById("astroHost"), {chart:.9});
 
 /* ---------- star dust ---------- */
 (function(){

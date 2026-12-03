@@ -298,7 +298,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 
 <link rel="stylesheet" href="home.css?v=30">
-<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}</style>
+<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
 <script>/* login.html "Continue as visitor" → open Home in Visitor mode */
 if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.home")||"{}")||{};h.persona="visitor";localStorage.setItem("dt.home",JSON.stringify(h));}catch(e){}history.replaceState(null,"",location.pathname+location.search);}</script>
 </head>
@@ -4213,6 +4213,8 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
 <script src="vendor/supabase-2.45.4.min.js" defer></script>
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
+<script src="orbits.js" defer></script>
+<script defer>addEventListener("DOMContentLoaded",()=>{const s=document.getElementById("h-skysvg");if(s&&window.DTOrbits)DTOrbits.attach(s.parentElement,{chart:.95});});</script>
 <script defer>
 /* Account chip: shows the signed-in initial, otherwise links to login.html. Guest mode never depends on it. */
 addEventListener("DOMContentLoaded", async () => {
