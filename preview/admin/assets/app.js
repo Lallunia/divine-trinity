@@ -66,9 +66,8 @@
       if (e.status === 403) { toLogin(e.message); return; }
       throw e;
     }
-    S.cfg = cfg; S.me = me.user;
-    $('modeText').textContent = cfg.demo ? 'Demoläge – simulerade agenter · 0 kr' : cfg.modeLabel;
-    $('mode').classList.toggle('live', !cfg.demo);
+    S.me = me.user;
+    showConfig(cfg);
     $('me').textContent = S.me.name;
     $('role').textContent = isOwner() ? 'Ägare' : 'Anhörig';
     $('accessBtn').hidden = !isOwner();
@@ -85,8 +84,18 @@
     else render();
     stream();
     wire();
-    window.DT = { api, h, sym, agentName, isOwner, S, select };
+    window.DT = { api, h, sym, agentName, isOwner, S, select, refreshConfig };
     if (window.DTControl) window.DTControl.init();
+  }
+
+  function showConfig(cfg) {
+    S.cfg = cfg;
+    $('modeText').textContent = cfg.demo ? 'Demoläge – simulerade agenter · 0 kr' : cfg.modeLabel;
+    $('mode').classList.toggle('live', !cfg.demo);
+  }
+  async function refreshConfig() {
+    window.DTBackend.invalidate();
+    showConfig(await api('/api/config'));
   }
 
   async function loadSources() {
@@ -235,7 +244,9 @@
       if (st) {
         pill.hidden = false;
         pill.className = 'pill st-' + st.status;
-        pill.replaceChildren(h('i'), MSTATUS[st.status] || st.status);
+        // I Freebuff-läget: ingen agent har börjat än, alltså väntar uppdraget på att Freebuff-appen hämtar det.
+        const queued = S.detail.mission.mode === 'external' && st.status === 'running' && Object.values(st.agents || {}).every((a) => a.status === 'idle');
+        pill.replaceChildren(h('i'), queued ? 'Väntar på att Freebuff hämtar uppdraget' : (MSTATUS[st.status] || st.status));
         $('missionLine').replaceChildren(h('b', null, 'Uppdrag: '), S.detail.mission.prompt);
       } else {
         pill.hidden = true;
