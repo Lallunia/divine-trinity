@@ -1,0 +1,15 @@
+{
+  "name": "divine-trinity-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Privat adminportal för Divine Trinity: Freebuff (Chief of Staff) och sex specialister. Körs lokalt, inga beroenden.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "create-owner": "node server/cli/create-owner.js",
+    "test": "node --test test/portal.test.js"
+  }
+}
