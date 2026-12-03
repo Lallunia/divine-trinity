@@ -317,7 +317,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 <div class="sweep" aria-hidden="true"></div>
 
 <div class="boot" id="boot" role="status" aria-live="polite">
-  <div class="boot-mark"><img src="brand/prism-symbol.png" alt=""><i class="boot-sheen"></i></div>
+  <div class="boot-mark"><img src="brand/prism-symbol.webp" alt=""><i class="boot-sheen"></i></div>
   <div class="boot-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="boot-txt">Opening the sky…</div>
 </div>
@@ -705,7 +705,8 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 (() => {
 "use strict";
 /* ================= DATA ================= */
-const ART = { temperance: "art/temperance.png", magician: "art/magician.png", empress: "art/empress.png" };
+// Light WebP copies for the screen (same 1024 × 1536 size); the PNG originals in art/ stay untouched.
+const ART = { temperance: "art/web/temperance.webp", magician: "art/web/magician.webp", empress: "art/web/empress.webp" };
 // Opaque bounds of the two padded 1024 × 1536 founder display images.
 const FOUNDER_ART_BOUNDS = { magician: {left:25, width:973}, empress: {left:24, width:976} };
 
@@ -907,7 +908,7 @@ function makeCard(ci, opts={}){
         <div class="l scan"></div>
         <div class="l edge"></div>
       </div>
-      <div class="face back"><img src="deck/cards/BACK.png" alt="Celestial Eclipse" draggable="false"></div>
+      <div class="face back"><img src="deck/cards/web/BACK.webp" alt="Celestial Eclipse" draggable="false"></div>
     </div></div></div>`;
   const img = slot.querySelector(".art");
   showLegacyArt(img, c.id);
@@ -1524,6 +1525,7 @@ function drawHomeBlur(ctx, Wd, Hd, render){
 
 const pv = $("#pv"), pvc = pv.getContext("2d");
 function drawPreview(){
+  if(currentView !== "studio") return; // full-size card art is only fetched inside Wallpaper Studio
   enforceStudioAccess();
   const [Wd, Hd] = dims();
   const col = $(".preview-col"); const availW = Math.min(col.clientWidth - 12, 380);
@@ -2100,9 +2102,24 @@ const TOPICS = ["love","career","abundance","growth"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const isVisitor = () => H.persona === "visitor";
 function defaultView(){ return isVisitor() ? "now" : "transits"; }
+/* ---- who may use which preview state (guest → Visitor only · signed in → Member · owner → Founder too) ----
+   Guests see the guest birth form and Visitor mode only. The three personal cards need an account and the
+   Founder Control Center needs the owner account (adm_is_owner in Supabase). Checked again once auth.js has loaded. */
+const ACCESS = {signedIn:false, owner:false, founderWanted:H.persona === "founder"};
+try{ const a = JSON.parse(localStorage.getItem("dt.auth") || "null"); ACCESS.signedIn = !!(a && a.refresh_token && a.user); }catch(e){}
+const allowedPersonas = () => ACCESS.signedIn ? (ACCESS.owner ? ["member","visitor","founder"] : ["member","visitor"]) : ["visitor"];
+function clampPersona(){
+  if(allowedPersonas().includes(H.persona)) return false;
+  H.persona = ACCESS.signedIn ? "member" : "visitor";
+  if(!ACCESS.signedIn) saveH(); // a remembered founder choice is kept only while an owner may be signed in
+  return true;
+}
+clampPersona();
 function curView(){ const v = H.view[H.persona]; if(isVisitor() && v && v !== "now") return "now"; return v || defaultView(); }
 function cardInfo(id){ return DECK.byId[id] || {id, title:id, preview:null}; }
-function cardImg(id){ const card = DECK.byId[id]; return card ? card.preview : LEGACY[id] != null ? "deck/cards/" + id + ".png" : ""; }
+function cardImg(id){ const card = DECK.byId[id]; return card ? card.preview : LEGACY[id] != null ? "deck/cards/web/" + id + ".webp" : ""; }
+// Full-size PNG original: only loaded when Wallpaper Studio draws or exports a card.
+function cardFull(id){ const card = DECK.byId[id]; return card ? (card.full || card.preview) : LEGACY[id] != null ? "deck/cards/" + id + ".png" : ""; }
 // Printed frame bounds on a 720 × 1080 reference grid, proportional to the 1024 × 1536 PNGs.
 const PRINTED_FACE = {
   MA01: {x: 3, y: 0, width: 679, height: 1080, radius: 36},
@@ -2371,10 +2388,35 @@ $$("[data-go]").forEach(b => b.addEventListener("click", () => {
 $("#h-dailyFab").addEventListener("click", () => { MF.tab = "today"; saveMF(); renderMF(); showView("manifest"); });
 
 /* ---------- persona switch (preview only) ---------- */
-function renderPersona(){ $$("#h-persona button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v===H.persona?"true":"false")); }
+function renderPersona(){
+  const ok = allowedPersonas();
+  $$("#h-persona button").forEach(b => { b.hidden = !ok.includes(b.dataset.v); b.setAttribute("aria-pressed", b.dataset.v===H.persona?"true":"false"); });
+  $("#h-persona").hidden = ok.length < 2;
+}
+function applyPersona(){
+  renderPersona(); if(!homeSky) return;
+  renderViewTabs(); homeSky.set({view:curView(), sel:null}); renderSkyCap(); renderTopics(); buildCards(); renderAff(); updateWallButtons();
+  if(currentView === "founder" && !isFounder()) showView("home");
+  if(currentView === "universe") renderUniverse();
+  if(currentView === "studio"){ renderWallLib(); changed(); }
+}
 $$("#h-persona button").forEach(b => b.addEventListener("click", () => {
-  H.persona = b.dataset.v; saveH(); renderPersona(); renderViewTabs(); homeSky.set({view:curView(), sel:null}); renderSkyCap(); renderTopics(); buildCards(); renderAff(); updateWallButtons();
+  if(!allowedPersonas().includes(b.dataset.v)) return;
+  H.persona = b.dataset.v; ACCESS.founderWanted = H.persona === "founder"; saveH(); applyPersona();
 }));
+/* Called by the account script below once Supabase has answered (and on every sign-in / sign-out). */
+window.DTAccess = {
+  set(signedIn, owner){
+    const before = H.persona;
+    ACCESS.signedIn = !!signedIn; ACCESS.owner = !!(signedIn && owner);
+    if(ACCESS.owner && ACCESS.founderWanted && H.persona !== "founder") H.persona = "founder";
+    else if(!ACCESS.signedIn && H.persona !== "visitor"){ H.persona = "visitor"; saveH(); }
+    else clampPersona();
+    applyPersona();
+    if(before !== H.persona) document.dispatchEvent(new Event("dt-persona"));
+    if(ACCESS.owner && location.hash === "#founder" && currentView !== "founder") showView("founder");
+  }
+};
 
 /* ---------- graphics presets (VIS-04) mapped onto the existing sliders ---------- */
 const PRESETS = {light:{holo:.2, particles:0, anim:.2, float:false}, bal:{holo:.65, particles:.35, anim:.5, float:true}, imm:{holo:1, particles:.85, anim:.85, float:true}};
@@ -3786,7 +3828,7 @@ function deckImg(id){
   const im = new Image(); im.decoding = "async"; DIMG[id] = im;
   im.onload = () => { const f = PRINTED_FACE[id], s = im.naturalWidth / 720;
     im.cx = f ? f.x * s : 0; im.cy = f ? f.y * s : 0; im.cw = f ? f.width * s : im.naturalWidth; im.ch = f ? f.height * s : im.naturalHeight; im.ready = true; changed(); };
-  im.src = cardImg(id); return null;
+  im.src = cardFull(id); return null;
 }
 function wallIds(){ // deck ids per slot for Celestial Genesis mode
   return {single:W.cardId, trio:H.trio};
@@ -4164,6 +4206,7 @@ function enforceStudioAccess(){
 function wallNeeds(){ if(W.src !== "gen") return []; return W.layout.length === 1 || W.frame === "full" ? [W.layout.length === 1 ? W.cardId : H.trio[1]] : H.trio.slice(); }
 function wallReady(){
   if(isVisitor() && !ownedIds().length) return false;
+  if(currentView !== "studio") return false;
   if(W.src !== "gen") return CARDS.every(c => IMG[c.id] && IMG[c.id].artWidth);
   return wallNeeds().every(id => { deckImg(id); return DIMG[id] && DIMG[id].ready; });
 }
@@ -4262,6 +4305,7 @@ addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", () => setTimeout(check, 80), true);
   document.addEventListener("submit", () => setTimeout(check, 80), true);
   addEventListener("storage", check);
+  document.addEventListener("dt-persona", check);
 });
 </script>
 <script defer>addEventListener("DOMContentLoaded",()=>{const s=document.getElementById("h-skysvg");if(s&&window.DTOrbits)DTOrbits.attach(s.parentElement,{chart:.95});});</script>
@@ -4273,6 +4317,15 @@ addEventListener("DOMContentLoaded", async () => {
     if(u){ const n = (u.user_metadata && u.user_metadata.display_name) || u.email || "✦"; i.textContent = n.trim().charAt(0).toUpperCase(); i.hidden = false; b.setAttribute("aria-label", "Account: " + (u.email || "")); }
     else { i.hidden = true; b.setAttribute("aria-label", "Sign in"); } };
   try{ paint(await DTAuth.user()); DTAuth.onChange((e, s) => paint(s && s.user)); }catch(e){}
+});
+/* Access: guests stay in Visitor mode; personal cards need an account; Founder needs the owner account. */
+addEventListener("DOMContentLoaded", async () => {
+  if(!window.DTAccess) return;
+  const owner = async () => { try{ const r = await DTAuth.client.rpc("adm_is_owner"); return r.data === true; }catch(e){ return false; } };
+  const check = async s => { const u = s && s.user; window.DTAccess.set(!!u, u ? await owner() : false); };
+  if(!window.DTAuth || !DTAuth.configured){ window.DTAccess.set(false, false); return; }
+  try{ await check(await DTAuth.session()); DTAuth.onChange((ev, s) => { if(ev !== "TOKEN_REFRESHED") setTimeout(() => check(s), 0); }); }
+  catch(e){ window.DTAccess.set(false, false); }
 });
 </script>
 </body>
