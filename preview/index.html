@@ -298,6 +298,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 
 <link rel="stylesheet" href="home.css?v=30">
+<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}</style>
+<script>/* login.html "Continue as visitor" → open Home in Visitor mode */
+if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.home")||"{}")||{};h.persona="visitor";localStorage.setItem("dt.home",JSON.stringify(h));}catch(e){}history.replaceState(null,"",location.pathname+location.search);}</script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -325,6 +328,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="tools">
       <button class="chip" id="motionBtn" type="button" aria-pressed="false" aria-label="Enable Motion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg><span data-i18n="enableMotion">Enable Motion</span></button>
       <button class="chip" id="langBtn" type="button" aria-label="Language">ไทย</button>
+      <a class="chip acct" id="acctBtn" href="login.html" aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><b class="acct-i" hidden></b></a>
       <button class="chip" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2.5l2.2 4.6 5 .7-3.6 3.5.9 5L12 13.9l-4.5 2.4.9-5L4.8 7.8l5-.7z"/><circle cx="12" cy="19.5" r="1.4"/></svg></button>
     </div>
   </header>
@@ -4206,5 +4210,18 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
 
 <script>setTimeout(()=>{const b=document.getElementById('boot');if(b){b.classList.add('done');setTimeout(()=>b.remove(),700);}},8000);</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+<script src="vendor/supabase-2.45.4.min.js" defer></script>
+<script src="auth-config.js" defer></script>
+<script src="auth.js" defer></script>
+<script defer>
+/* Account chip: shows the signed-in initial, otherwise links to login.html. Guest mode never depends on it. */
+addEventListener("DOMContentLoaded", async () => {
+  const b = document.getElementById("acctBtn"); if(!b || !window.DTAuth) return;
+  const paint = u => { const i = b.querySelector(".acct-i"); b.classList.toggle("in", !!u);
+    if(u){ const n = (u.user_metadata && u.user_metadata.display_name) || u.email || "✦"; i.textContent = n.trim().charAt(0).toUpperCase(); i.hidden = false; b.setAttribute("aria-label", "Account: " + (u.email || "")); }
+    else { i.hidden = true; b.setAttribute("aria-label", "Sign in"); } };
+  try{ paint(await DTAuth.user()); DTAuth.onChange((e, s) => paint(s && s.user)); }catch(e){}
+});
+</script>
 </body>
 </html>
