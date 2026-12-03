@@ -1,0 +1,626 @@
+[
+  {
+    "name": "The Fool",
+    "suit": "Major Arcana",
+    "number": 0,
+    "upright": "Curiosity has carried you to the edge of something you have never tried. Take a first step small enough to learn from, even if you cannot see the whole route.",
+    "reversed": "A leap may look especially attractive because it skips an awkward question. Pause long enough to tell the difference between an adventure you want and a situation you want to escape.",
+    "question": "What is the smallest real step I could take into the unknown?"
+  },
+  {
+    "name": "The Magician",
+    "suit": "Major Arcana",
+    "number": 1,
+    "upright": "An idea can take form with the tools already on your table. Choose what you want to make and bring your attention, skill and words to that one task.",
+    "reversed": "A polished pitch may be running ahead of the work, or a useful skill may be sitting idle. Make one piece of the idea tangible and see whether the promise holds up.",
+    "question": "What could I demonstrate today with what I already have?"
+  },
+  {
+    "name": "The High Priestess",
+    "suit": "Major Arcana",
+    "number": 2,
+    "upright": "Something quiet has caught your attention. Give an impression, a dream or an unanswered question a little room before deciding what it means.",
+    "reversed": "Silence may have become a place to hide from a direct question. Write down what you sense, what you know and what only another person can tell you.",
+    "question": "Which part of this impression can I check?"
+  },
+  {
+    "name": "The Empress",
+    "suit": "Major Arcana",
+    "number": 3,
+    "upright": "Something grows more freely when it has enough room, attention and pleasure. Make the conditions welcoming, then allow the work or relationship to find its own pace.",
+    "reversed": "Care can turn into constant tending. You may need some of the time, nourishment or creative freedom you have been giving away.",
+    "question": "What would make my own days more nourishing?"
+  },
+  {
+    "name": "The Emperor",
+    "suit": "Major Arcana",
+    "number": 4,
+    "upright": "A clear agreement, a dependable routine or a boundary can make a space feel safer. Use authority in a way that lets others know what they can count on.",
+    "reversed": "A rule may have outlived the reason for making it. Listen to the people who live with its consequences and decide what still deserves protecting.",
+    "question": "Which boundary serves a real need, and who gets a say in it?"
+  },
+  {
+    "name": "The Hierophant",
+    "suit": "Major Arcana",
+    "number": 5,
+    "upright": "There is something to learn from a teacher, a tradition or a practice that others have kept alive. Ask for the story behind the method as you learn it.",
+    "reversed": "An inherited answer may sit uneasily beside your own experience. Understanding where the rule came from can help you decide how to carry it forward.",
+    "question": "Which teaching have I tested for myself?"
+  },
+  {
+    "name": "The Lovers",
+    "suit": "Major Arcana",
+    "number": 6,
+    "upright": "A meaningful bond or choice asks you to name what you value. Speak honestly enough that everyone involved can choose with a clear understanding.",
+    "reversed": "An easy agreement may conceal different hopes. Give each person room to say what they want, especially where affection makes disagreement difficult.",
+    "question": "What would I choose if I could speak freely and hear the other answer?"
+  },
+  {
+    "name": "The Chariot",
+    "suit": "Major Arcana",
+    "number": 7,
+    "upright": "You can move while two parts of you still want different things. Set a direction you can commit to and give your competing impulses a job in getting there.",
+    "reversed": "Effort is taking you somewhere faster than you have time to steer. Slow down and check who chose the destination before pushing harder.",
+    "question": "What would tell me I am moving in the direction I chose?"
+  },
+  {
+    "name": "Strength",
+    "suit": "Major Arcana",
+    "number": 8,
+    "upright": "Gentleness can hold steady in the presence of a strong feeling. Give fear or anger a name, then choose a response you can stand behind.",
+    "reversed": "Keeping a calm face may be taking more effort than anyone sees. Notice where you need support, rest or a firm limit to act with patience again.",
+    "question": "What feeling needs my care before I respond?"
+  },
+  {
+    "name": "The Hermit",
+    "suit": "Major Arcana",
+    "number": 9,
+    "upright": "Step away from other people's answers long enough to hear your own question. A little solitude can clarify which advice actually belongs in your life.",
+    "reversed": "A retreat may have lasted beyond its purpose. Try sharing one thought with someone thoughtful and notice what becomes clearer in conversation.",
+    "question": "What am I ready to bring back from my time alone?"
+  },
+  {
+    "name": "Wheel of Fortune",
+    "suit": "Major Arcana",
+    "number": 10,
+    "upright": "Circumstances are turning, and yesterday's approach may suddenly have a different effect. Notice what has become possible and prepare to act when an opening appears.",
+    "reversed": "A familiar situation keeps returning. Separate the circumstances you cannot set from the one response you can change the next time it happens.",
+    "question": "Where in this recurring pattern do I still have a choice?"
+  },
+  {
+    "name": "Justice",
+    "suit": "Major Arcana",
+    "number": 11,
+    "upright": "A fair decision depends on what happened, who was affected and which standard you apply. Hear the relevant accounts and take responsibility for your part.",
+    "reversed": "A tidy explanation may leave someone's experience out. Revisit the evidence and ask whether the same rule would feel fair if the positions were exchanged.",
+    "question": "Whose account could change my understanding of this decision?"
+  },
+  {
+    "name": "The Hanged Man",
+    "suit": "Major Arcana",
+    "number": 12,
+    "upright": "A pause gives you a chance to see what effort alone could never reveal. Loosen your grip on one preferred outcome and look at the question from the other side.",
+    "reversed": "Waiting may have become a costly habit. Ask what this sacrifice was meant to make possible and whether continuing it still serves that purpose.",
+    "question": "What would make this pause worthwhile, and when will I reassess it?"
+  },
+  {
+    "name": "Death",
+    "suit": "Major Arcana",
+    "number": 13,
+    "upright": "A role, season or way of living has reached an ending. Let yourself name what mattered about it as you make room for what follows.",
+    "reversed": "You may be renewing an arrangement whose purpose has already ended. Acknowledging a loss can free you to choose what you want to carry forward.",
+    "question": "What am I keeping alive out of habit, and what deserves a farewell?"
+  },
+  {
+    "name": "Temperance",
+    "suit": "Major Arcana",
+    "number": 14,
+    "upright": "Different needs can coexist when you adjust the proportions with care. Try one small change, give it time and notice how the whole arrangement feels.",
+    "reversed": "Repeated swings between extremes may be hiding an unsustainable rhythm. Find the point at which you usually overcorrect and try a gentler adjustment there.",
+    "question": "What small change in pace or proportion could I live with?"
+  },
+  {
+    "name": "The Devil",
+    "suit": "Major Arcana",
+    "number": 15,
+    "upright": "A habit, bargain or attachment may give you something you genuinely want at a price you seldom name. Looking at both sides makes the hold it has easier to understand.",
+    "reversed": "You are beginning to recognize a pattern you once accepted as inevitable. Protect that recognition with one concrete change or a conversation with someone you trust.",
+    "question": "What does this bargain give me, and what does it ask me to give up?"
+  },
+  {
+    "name": "The Tower",
+    "suit": "Major Arcana",
+    "number": 16,
+    "upright": "A belief or arrangement can fall apart quickly when an overlooked truth becomes visible. Attend to the immediate disruption, then examine what was holding the old structure up.",
+    "reversed": "You may already hear the strain in a situation that still looks intact. An honest adjustment now can give you more choice over whatever changes next.",
+    "question": "What have I been holding together, and what would be safe to set down?"
+  },
+  {
+    "name": "The Star",
+    "suit": "Major Arcana",
+    "number": 17,
+    "upright": "Hope can return quietly after an exhausting stretch. Follow one sign of renewal and give it the time and attention that fragile things need.",
+    "reversed": "Encouragement may feel distant or hard to trust. Let hope be modest enough to believe today, perhaps a routine, a person or one good hour.",
+    "question": "What small experience has made the future feel possible again?"
+  },
+  {
+    "name": "The Moon",
+    "suit": "Major Arcana",
+    "number": 18,
+    "upright": "Uncertainty lends shadows a life of their own. Take your impressions seriously while leaving room for more than one explanation.",
+    "reversed": "A fear that was hard to name may finally have a shape. Check the story against what you can observe, and give yourself permission to revise it.",
+    "question": "Which part of this story comes from evidence, and which part from fear?"
+  },
+  {
+    "name": "The Sun",
+    "suit": "Major Arcana",
+    "number": 19,
+    "upright": "Clarity makes it easier to share enthusiasm openly. Recognize what is going well and invite someone to enjoy it with you.",
+    "reversed": "A good experience may feel muted by pressure to seem delighted. Let pleasure take the shape it actually has, even if it is quiet or mixed with other feelings.",
+    "question": "What gives me uncomplicated pleasure when nobody is watching?"
+  },
+  {
+    "name": "Judgment",
+    "suit": "Major Arcana",
+    "number": 20,
+    "upright": "A clear-eyed look at the past can change how you answer a present calling. Own what was yours to do and decide what you are willing to do differently now.",
+    "reversed": "You may be waiting for permission to begin again or replaying a mistake long after learning from it. Identify the repair still within reach and give it a definite next step.",
+    "question": "What would taking responsibility allow me to begin?"
+  },
+  {
+    "name": "The World",
+    "suit": "Major Arcana",
+    "number": 21,
+    "upright": "A long effort has come together. Mark what you have learned, acknowledge who helped and enjoy the experience of having arrived.",
+    "reversed": "A chapter feels nearly complete, yet one loose end keeps bringing you back. Decide whether it calls for action, gratitude or permission to leave it unfinished.",
+    "question": "What would give this chapter a fitting close?"
+  },
+  {
+    "name": "Ace of Cups",
+    "suit": "Cups",
+    "number": 1,
+    "upright": "A feeling is beginning to flow where there was little room for it before. Welcome a moment of affection, creative tenderness or openness without rushing to define the relationship it might become.",
+    "reversed": "There may be plenty of feeling beneath a quiet surface. Give it a private outlet, such as a few written lines, before deciding whether to share it.",
+    "question": "What feeling would I welcome if it asked nothing more of me today?"
+  },
+  {
+    "name": "Two of Cups",
+    "suit": "Cups",
+    "number": 2,
+    "upright": "Two people are meeting each other with mutual interest or respect. Notice the small exchanges of attention that make it safe for each to offer something sincere.",
+    "reversed": "A connection may feel warm while one person does most of the reaching. Name what mutual care would look like in ordinary, observable terms.",
+    "question": "Where do I feel met, and where am I doing the meeting for both of us?"
+  },
+  {
+    "name": "Three of Cups",
+    "suit": "Cups",
+    "number": 3,
+    "upright": "Joy grows when friends make room for one another's good news. Gather your people, name the occasion and let the celebration belong to everyone there.",
+    "reversed": "A gathering can leave someone at the edge, including you. Choose a smaller exchange or extend an invitation that makes genuine connection possible.",
+    "question": "Who could I celebrate or invite in more deliberately?"
+  },
+  {
+    "name": "Four of Cups",
+    "suit": "Cups",
+    "number": 4,
+    "upright": "You may need a quiet interval before you can tell what you want. Look again at the offer in front of you and notice whether your first response came from discernment or fatigue.",
+    "reversed": "A period of disinterest may be loosening. Something you previously passed over deserves a fresh look now that your appetite for it has changed.",
+    "question": "What would I reconsider if I encountered it for the first time today?"
+  },
+  {
+    "name": "Five of Cups",
+    "suit": "Cups",
+    "number": 5,
+    "upright": "A real loss can occupy most of your field of vision. Give the disappointment its due, then look for the relationship, resource or route that remains within reach.",
+    "reversed": "You may be ready to turn toward what survived. Accepting a small pleasure or a helping hand can sit alongside your grief.",
+    "question": "What is still here that I have the capacity to receive?"
+  },
+  {
+    "name": "Six of Cups",
+    "suit": "Cups",
+    "number": 6,
+    "upright": "A familiar song, place or small kindness may reconnect you with an earlier version of yourself. Bring forward the quality you miss and give it a place in your life now.",
+    "reversed": "A cherished memory can polish away the parts that were difficult. Let your present self decide which traditions to keep and which to lay aside.",
+    "question": "What do I actually miss about that time?"
+  },
+  {
+    "name": "Seven of Cups",
+    "suit": "Cups",
+    "number": 7,
+    "upright": "Several possibilities appeal to different parts of you. Take one out of imagination and ask what it would require on an ordinary Tuesday.",
+    "reversed": "The field of options may be narrowing enough for a choice. Choose one direction for a trial period and see whether it still appeals at close range.",
+    "question": "Which possibility would I enjoy living as much as imagining?"
+  },
+  {
+    "name": "Eight of Cups",
+    "suit": "Cups",
+    "number": 8,
+    "upright": "Something can have value and still feel complete for you. Walking away may be the honest response when continued investment no longer serves what matters.",
+    "reversed": "A departure may be delayed by one conversation, or it may be tempting because that conversation feels hard. Identify what you still need to say before deciding.",
+    "question": "What remains unsaid about staying or leaving?"
+  },
+  {
+    "name": "Nine of Cups",
+    "suit": "Cups",
+    "number": 9,
+    "upright": "A wish fulfilled deserves a moment of enjoyment. Name the pleasure specifically so you can recognize what satisfaction feels like on your own terms.",
+    "reversed": "You may have received what you asked for and still feel hungry for something else. Look beneath the achievement to the experience you hoped it would give you.",
+    "question": "When have I felt genuinely satisfied, and what made it enough?"
+  },
+  {
+    "name": "Ten of Cups",
+    "suit": "Cups",
+    "number": 10,
+    "upright": "Belonging is visible in the everyday rhythms people create together. Appreciate the shared meal, ritual or welcome that helps each person feel at home.",
+    "reversed": "An ideal picture of happiness may leave little room for honest difference. Invite each person to describe what makes this shared life feel like home to them.",
+    "question": "Which ordinary ritual helps the people I love feel included?"
+  },
+  {
+    "name": "Page of Cups",
+    "suit": "Cups",
+    "number": 11,
+    "upright": "An unusual idea, affection or apology may arrive in tentative form. Meet the first attempt with curiosity and give it a gentle way to unfold.",
+    "reversed": "A delicate feeling may be disappearing behind jokes, fantasy or embarrassment. Try expressing a small, plain version of what you mean.",
+    "question": "What could I say simply while the feeling is still new?"
+  },
+  {
+    "name": "Knight of Cups",
+    "suit": "Cups",
+    "number": 12,
+    "upright": "An invitation or creative gesture can carry genuine feeling into the world. Give your promise a time and a place so someone can meet you there.",
+    "reversed": "A beautiful gesture may promise more than its maker can sustain. Notice which actions continue after the music, mood or excitement fades.",
+    "question": "What follow-through would give this gesture weight?"
+  },
+  {
+    "name": "Queen of Cups",
+    "suit": "Cups",
+    "number": 13,
+    "upright": "Patient listening can help someone hear their own feelings more clearly. Offer attention while keeping room for your own inner response.",
+    "reversed": "Other people's moods may be setting the temperature of your entire day. Step away briefly and ask which feelings were yours before the conversation began.",
+    "question": "How can I care for someone while staying in touch with myself?"
+  },
+  {
+    "name": "King of Cups",
+    "suit": "Cups",
+    "number": 14,
+    "upright": "Strong feeling and steady judgment can share the same seat. Let emotion inform a response while you choose the tone and timing of the conversation.",
+    "reversed": "Composure may have become hard for others to read, or feelings may be steering you in indirect ways. Say plainly what matters to you and listen to the reply.",
+    "question": "What feeling would help others understand the decision I am making?"
+  },
+  {
+    "name": "Ace of Wands",
+    "suit": "Wands",
+    "number": 1,
+    "upright": "A flash of interest is worth giving a real outlet. Make the sketch, send the invitation or try the first rehearsal while the idea still feels alive.",
+    "reversed": "The desire to begin may be buried beneath pressure to make the idea impressive. Set aside the audience and find the part you would try for sheer interest.",
+    "question": "What would I make first if the first attempt belonged only to me?"
+  },
+  {
+    "name": "Two of Wands",
+    "suit": "Wands",
+    "number": 2,
+    "upright": "A wider possibility has come into view. Compare it with the life you already know and choose one concrete way to learn more about it.",
+    "reversed": "You may be refining a plan because the first outward move would make the choice feel real. Arrange a small experiment that lets experience answer one question.",
+    "question": "Which question about the future could I test this week?"
+  },
+  {
+    "name": "Three of Wands",
+    "suit": "Wands",
+    "number": 3,
+    "upright": "Something you have put in motion is starting to reach beyond your immediate circle. Watch for the response and prepare what you will need if interest grows.",
+    "reversed": "An expected reply or opportunity may be slow to arrive. Recheck the route, the timing and the assumptions you made when you sent the work out.",
+    "question": "Which part of this delay can I actually investigate?"
+  },
+  {
+    "name": "Four of Wands",
+    "suit": "Wands",
+    "number": 4,
+    "upright": "A shared milestone gives people a reason to gather. Mark the progress in a way that thanks the people whose invisible work made the occasion possible.",
+    "reversed": "The public celebration may be out of step with how secure or welcome people feel. Make one practical change that lets the gathering fit the people attending.",
+    "question": "What would help the people in this room feel they belong here?"
+  },
+  {
+    "name": "Five of Wands",
+    "suit": "Wands",
+    "number": 5,
+    "upright": "Competing ideas can sharpen a group's work when the terms are fair. Agree on what you are trying to learn and give everyone a turn to contribute.",
+    "reversed": "A group may be tired of arguing or only pretending to agree. Bring the one unresolved disagreement into a conversation small enough to handle it well.",
+    "question": "Is the disagreement helping us discover anything new?"
+  },
+  {
+    "name": "Six of Wands",
+    "suit": "Wands",
+    "number": 6,
+    "upright": "Your work is receiving recognition. Allow yourself to enjoy the credit, and be specific about the people and choices that helped you earn it.",
+    "reversed": "An audience's response can make it hard to judge your own work. Return to the measure of success you would still value in an empty room.",
+    "question": "What achievement would I take pride in even without applause?"
+  },
+  {
+    "name": "Seven of Wands",
+    "suit": "Wands",
+    "number": 7,
+    "upright": "A position you worked for now calls for a clear defense. Identify the principle worth standing up for and save your energy for the challenge that touches it.",
+    "reversed": "Feeling challenged from all sides can turn every remark into a fight. Choose which boundary needs a response and where you can let the matter pass.",
+    "question": "Which challenge actually threatens something important to me?"
+  },
+  {
+    "name": "Eight of Wands",
+    "suit": "Wands",
+    "number": 8,
+    "upright": "Messages, decisions or opportunities may be arriving close together. Move promptly on the ones that have a clear destination and confirm the details as you go.",
+    "reversed": "Too many signals at once can create crossed wires. Check what was sent, who received it and whether everyone is working to the same timing.",
+    "question": "Which one confirmation would prevent the most confusion?"
+  },
+  {
+    "name": "Nine of Wands",
+    "suit": "Wands",
+    "number": 9,
+    "upright": "Experience has taught you how to hold on through a difficult stretch. Protect your remaining energy and let past lessons inform the last part of the effort.",
+    "reversed": "After a long period of vigilance, even ordinary requests may feel like threats. Notice where conditions have changed and where someone else can take a turn.",
+    "question": "Which protection do I still need, and where can I safely rest?"
+  },
+  {
+    "name": "Ten of Wands",
+    "suit": "Wands",
+    "number": 10,
+    "upright": "Carrying the whole load may have gotten the work this far. Take stock of each responsibility and make the true cost visible before agreeing to carry more.",
+    "reversed": "A burden can start to lift once its ownership is clear. Hand over a complete task, including the decisions that go with it, if someone else can take it on.",
+    "question": "What could I hand over without continuing to manage it from a distance?"
+  },
+  {
+    "name": "Page of Wands",
+    "suit": "Wands",
+    "number": 11,
+    "upright": "A subject has caught your imagination before you know much about it. Follow the curiosity through a playful first experiment and see which questions it opens.",
+    "reversed": "A string of exciting starts may be making it hard to discover what any one idea can become. Pick one and stay for a second attempt.",
+    "question": "Which curiosity deserves a second afternoon?"
+  },
+  {
+    "name": "Knight of Wands",
+    "suit": "Wands",
+    "number": 12,
+    "upright": "Enthusiasm can carry an idea past its first obstacles. Choose a clear direction and act while there is still room to adapt along the way.",
+    "reversed": "Momentum may be leaving unfinished work or overlooked people behind. Pause long enough to repair one loose commitment before chasing the next challenge.",
+    "question": "What commitment needs my attention before I accelerate?"
+  },
+  {
+    "name": "Queen of Wands",
+    "suit": "Wands",
+    "number": 13,
+    "upright": "Confidence can make a room more welcoming. Take up the space your work needs and use your presence to make it easier for someone else to contribute.",
+    "reversed": "Performing confidence may be draining the energy that once fed your creativity. Spend time on the activity that makes you feel most like yourself.",
+    "question": "Where do I feel lively without having to prove it?"
+  },
+  {
+    "name": "King of Wands",
+    "suit": "Wands",
+    "number": 14,
+    "upright": "A clear vision can help people act with purpose. Describe what success would look like, then give others genuine room to choose how they reach it.",
+    "reversed": "A compelling vision may be drowning out practical objections. Ask the people closest to the work what the plan overlooks and be prepared to change it.",
+    "question": "Whose firsthand experience should shape the direction I set?"
+  },
+  {
+    "name": "Ace of Swords",
+    "suit": "Swords",
+    "number": 1,
+    "upright": "A precise question or newly discovered fact can cut through confusion. State the issue in one sentence before deciding what to do about it.",
+    "reversed": "A convincing phrase may be hiding a vague idea. Define the term everyone keeps using and check whether you are discussing the same thing.",
+    "question": "Which word in this conversation needs a clearer definition?"
+  },
+  {
+    "name": "Two of Swords",
+    "suit": "Swords",
+    "number": 2,
+    "upright": "Two commitments are pulling against each other, and a pause gives you time to hear them both. Identify the missing piece of information that would make a choice possible.",
+    "reversed": "Postponing a decision may now have consequences of its own. Write down the cost of waiting alongside the cost of each available option.",
+    "question": "What am I choosing by continuing to wait?"
+  },
+  {
+    "name": "Three of Swords",
+    "suit": "Swords",
+    "number": 3,
+    "upright": "A painful truth deserves to be acknowledged in plain language. Give yourself time to feel the hurt before turning it into a lesson or a decision.",
+    "reversed": "The sharpest moment may have passed while its words still echo. Choose one act of care or repair that feels possible at this stage.",
+    "question": "What do I need someone to understand about the hurt?"
+  },
+  {
+    "name": "Four of Swords",
+    "suit": "Swords",
+    "number": 4,
+    "upright": "A deliberate interval of rest gives a busy mind time to settle. Put down one demand completely and protect the space you have made.",
+    "reversed": "A pause can become uneasy when unfinished matters keep calling. Decide whether you need deeper rest or a gentle way to re-enter the work.",
+    "question": "What would tell me I am ready to return?"
+  },
+  {
+    "name": "Five of Swords",
+    "suit": "Swords",
+    "number": 5,
+    "upright": "An argument may have produced a winner while costing everyone trust. Look at what the victory secured and what the way you reached it changed.",
+    "reversed": "There may be an opening to stop repeating the fight. Offer a specific repair where you can, and respect the other person's freedom to respond in their own time.",
+    "question": "What matters more to me now than having the last word?"
+  },
+  {
+    "name": "Six of Swords",
+    "suit": "Swords",
+    "number": 6,
+    "upright": "Moving away from a difficult environment can create enough quiet to think. Accept practical help with the crossing and allow mixed feelings about what you leave.",
+    "reversed": "A change of scene may leave an old conflict travelling with you. Name what will need attention on the far side of the transition.",
+    "question": "What am I carrying into the next chapter that still needs care?"
+  },
+  {
+    "name": "Seven of Swords",
+    "suit": "Swords",
+    "number": 7,
+    "upright": "Discretion may protect a plan while it is taking shape. Be clear with yourself about what belongs in private and who needs accurate information to make their own choices.",
+    "reversed": "An omission or shortcut may be harder to maintain than the truth would be. Decide what needs correcting and who should hear it directly from you.",
+    "question": "Who is making a decision based on an incomplete picture?"
+  },
+  {
+    "name": "Eight of Swords",
+    "suit": "Swords",
+    "number": 8,
+    "upright": "A situation can feel closed in when real limits and fearful assumptions overlap. Name each limit separately and see whether one can be tested with support.",
+    "reversed": "One restriction may be loosening enough for a first choice. Practice using that freedom in a small way that makes the change visible to you.",
+    "question": "Which limit have I verified, and which could I safely test?"
+  },
+  {
+    "name": "Nine of Swords",
+    "suit": "Swords",
+    "number": 9,
+    "upright": "A worry can sound most convincing when you are alone with it at night. Put the specific fear into words and distinguish what needs attention from what keeps circling.",
+    "reversed": "Speaking a worry aloud may begin to loosen its hold, even if the practical problem remains. Let another person help you carry one part of it.",
+    "question": "Which worry would I most like to say aloud to someone I trust?"
+  },
+  {
+    "name": "Ten of Swords",
+    "suit": "Swords",
+    "number": 10,
+    "upright": "Continuing the same struggle may offer little beyond exhaustion. Recognize the ending and put your first available energy toward getting through the immediate aftermath.",
+    "reversed": "After a painful ending, recovery may consist of small ordinary actions. Notice what is possible again without asking yourself to feel finished with the experience.",
+    "question": "What is one thing I can do today that the hardest moment did not allow?"
+  },
+  {
+    "name": "Page of Swords",
+    "suit": "Swords",
+    "number": 11,
+    "upright": "A sharp observation can open a worthwhile inquiry. Ask a direct question, trace the answer to its source and stay willing to be surprised.",
+    "reversed": "A fragment of information can travel farther than its context. Check what you actually heard before sharing a conclusion about someone else.",
+    "question": "What could I verify before repeating this?"
+  },
+  {
+    "name": "Knight of Swords",
+    "suit": "Swords",
+    "number": 12,
+    "upright": "Quick thinking and a direct approach can break a deadlock. Aim your argument at the issue and make sure the people affected can keep up with the decision.",
+    "reversed": "Urgency may have turned an exchange into an ambush. Slow your response enough to hear the strongest objection before committing to a course.",
+    "question": "What might I learn if I let the other person finish?"
+  },
+  {
+    "name": "Queen of Swords",
+    "suit": "Swords",
+    "number": 13,
+    "upright": "Clear boundaries and exact language can be generous. Say what you can offer, what you need and what the other person is free to decide.",
+    "reversed": "A sharp standard can make every conversation feel like a verdict. Keep the boundary intact while reconsidering the assumptions or tone surrounding it.",
+    "question": "How can I state my limit in words the other person can act on?"
+  },
+  {
+    "name": "King of Swords",
+    "suit": "Swords",
+    "number": 14,
+    "upright": "A difficult judgment calls for consistent reasoning. Explain the evidence and the standard behind your decision so others can examine both.",
+    "reversed": "Expertise may be shielding a decision from scrutiny. Invite someone to challenge your reasoning and be specific about what evidence could change your mind.",
+    "question": "Would I accept this reasoning if it led to a different conclusion?"
+  },
+  {
+    "name": "Ace of Pentacles",
+    "suit": "Pentacles",
+    "number": 1,
+    "upright": "A tangible opportunity is small enough to hold and real enough to cultivate. Identify the first practical investment of time, care or materials it requires.",
+    "reversed": "An offer may be promising while lacking a workable foundation. Check the resources and conditions it needs before counting on what it might become.",
+    "question": "What does this opportunity need in its first week?"
+  },
+  {
+    "name": "Two of Pentacles",
+    "suit": "Pentacles",
+    "number": 2,
+    "upright": "Several responsibilities can coexist when you keep adjusting the rhythm. Give each a place in the week and leave some room for the unexpected.",
+    "reversed": "Constant rearranging may be hiding a basic lack of capacity. Decide what can move, shrink or wait so one interruption does not topple the whole arrangement.",
+    "question": "What am I rearranging repeatedly because it no longer fits?"
+  },
+  {
+    "name": "Three of Pentacles",
+    "suit": "Pentacles",
+    "number": 3,
+    "upright": "A shared piece of work benefits from different kinds of expertise. Bring the people who plan, make and use it into the same conversation.",
+    "reversed": "Rework may come from unclear roles or different ideas of quality. Agree on a concrete example of finished work before dividing the next tasks.",
+    "question": "What would let everyone recognize a job well done?"
+  },
+  {
+    "name": "Four of Pentacles",
+    "suit": "Pentacles",
+    "number": 4,
+    "upright": "Protecting what you have can create a stable base. Decide what you are saving for and how you will know when you have enough to use some of it.",
+    "reversed": "Holding too tightly may be costing you movement or connection. Try a small, deliberate release where you have enough security to do so.",
+    "question": "What am I keeping for a purpose, and what am I keeping from fear?"
+  },
+  {
+    "name": "Five of Pentacles",
+    "suit": "Pentacles",
+    "number": 5,
+    "upright": "A shortage of money, energy or belonging can make it hard to see available support. Name the most immediate need so a practical request becomes possible.",
+    "reversed": "A foothold may be appearing after a lean period. Accept one workable form of help and notice which gaps still need attention.",
+    "question": "What specific help would ease the next few days?"
+  },
+  {
+    "name": "Six of Pentacles",
+    "suit": "Pentacles",
+    "number": 6,
+    "upright": "Giving and receiving work best when the terms are clear and the receiver keeps their dignity. Ask what would help and listen to the answer.",
+    "reversed": "A gift may carry an expectation that nobody has named. Clarify whether this is a gift, a loan or an exchange before either side feels indebted.",
+    "question": "What does each person believe is owed after this exchange?"
+  },
+  {
+    "name": "Seven of Pentacles",
+    "suit": "Pentacles",
+    "number": 7,
+    "upright": "Long work often reaches a point where the results need time to show. Inspect what has grown and choose a sensible date for the next review.",
+    "reversed": "Past investment can make it hard to recognize diminishing returns. Judge the next round of effort by what it can realistically produce from here.",
+    "question": "What result would justify another season of effort?"
+  },
+  {
+    "name": "Eight of Pentacles",
+    "suit": "Pentacles",
+    "number": 8,
+    "upright": "Skill grows through close attention to repeated work. Choose one detail to improve and compare this attempt with the last while the difference is visible.",
+    "reversed": "Repetition may be polishing the wrong detail or teaching you little. Ask for feedback on one specific part before beginning another round.",
+    "question": "Which part of my practice is still producing a noticeable improvement?"
+  },
+  {
+    "name": "Nine of Pentacles",
+    "suit": "Pentacles",
+    "number": 9,
+    "upright": "Your accumulated skill and care afford a measure of independence. Enjoy something you have built and acknowledge the daily labor that keeps it available.",
+    "reversed": "Maintaining the appearance of ease may leave little time to enjoy it. Look at which comforts genuinely support you and which are becoming another obligation.",
+    "question": "What does the independence I have worked for let me do today?"
+  },
+  {
+    "name": "Ten of Pentacles",
+    "suit": "Pentacles",
+    "number": 10,
+    "upright": "Resources take on lasting value when people can learn from, share or inherit them. Consider the knowledge, traditions and practical provisions that sustain your wider circle.",
+    "reversed": "A family or group's idea of security may make sense for one generation and limit another. Open a conversation about who benefits and whose future is being planned.",
+    "question": "What do I want to pass on, and who can decide how to use it?"
+  },
+  {
+    "name": "Page of Pentacles",
+    "suit": "Pentacles",
+    "number": 11,
+    "upright": "A practical subject rewards a beginner's attention. Choose a tool, lesson or modest project that lets you handle the material and see how it behaves.",
+    "reversed": "Preparation can become a collection of supplies and intentions. Use one thing you already have to complete a small piece of work.",
+    "question": "What could I finish with the materials already in front of me?"
+  },
+  {
+    "name": "Knight of Pentacles",
+    "suit": "Pentacles",
+    "number": 12,
+    "upright": "Dependable progress comes from returning to the work when it is ordinary. Choose a pace you can repeat and keep the next promise you make.",
+    "reversed": "A reliable routine may be carrying you toward a goal you have outgrown. Inspect the route before investing another careful day in following it.",
+    "question": "Which part of my routine still earns the time I give it?"
+  },
+  {
+    "name": "Queen of Pentacles",
+    "suit": "Pentacles",
+    "number": 13,
+    "upright": "Practical care can be as simple as a warm meal, a comfortable room or time set aside to listen. Use what is on hand to make life more livable for yourself and those around you.",
+    "reversed": "Providing for everyone may have turned your own needs into an afterthought. Give one recurring act of care a place in your day that includes you.",
+    "question": "What ordinary comfort do I reliably offer others and rarely allow myself?"
+  },
+  {
+    "name": "King of Pentacles",
+    "suit": "Pentacles",
+    "number": 14,
+    "upright": "Stewardship means making resources dependable beyond the present moment. Use experience to maintain what works and give the people involved a fair share in its benefits.",
+    "reversed": "An emphasis on ownership, status or control may be narrowing your judgment. Look at how the arrangement affects the people doing the work and whether it can endure.",
+    "question": "Who benefits from the security I am building?"
+  }
+]
