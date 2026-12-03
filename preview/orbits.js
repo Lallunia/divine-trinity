@@ -41,7 +41,7 @@
     // soft nebula halo behind the chart
     const hid = id + "h";
     const hg = mk("radialGradient", {id:hid, cx:"50%", cy:"50%", r:"50%"}, defs);
-    [["0","#05060C",".55"],[".64","#05060C",".45"],[".70","#4B5BD6",".28"],[".80","#2E7FA6",".16"],[".92","#5B3C9E",".07"],["1","#5B3C9E","0"]]
+    [["0","#A8B8FF",".0"],[".55","#9786BD",".22"],[".72","#E8B4EE",".16"],[".86","#8EDFE8",".06"],["1","#8EDFE8","0"]]
       .forEach(([o, c, a]) => mk("stop", {offset:o, "stop-color":c, "stop-opacity":a}, hg));
     mk("circle", {cx:C, cy:C, r:chartR * 1.42, fill:"url(#" + hid + ")", class:"dt-halo"}, back);
     const anim = [];
@@ -63,8 +63,8 @@
       const halfF = "M" + (C + rx) + " " + C + " A" + rx + " " + ry + " 0 0 1 " + (C - rx) + " " + C;
       mk("path", {d:halfB, fill:"none", stroke:"url(#" + gid + "0)", "stroke-width":R.w * 5, "stroke-opacity":".08", "stroke-linecap":"round"}, gb);
       mk("path", {d:halfB, fill:"none", stroke:"url(#" + gid + "0)", "stroke-width":R.w, "stroke-linecap":"round"}, gb);
-      mk("path", {d:halfF, fill:"none", stroke:R.c1, "stroke-width":R.w * 9, "stroke-opacity":".05", "stroke-linecap":"round", class:"dt-bloom"}, gf);
-      mk("path", {d:halfF, fill:"none", stroke:"url(#" + gid + "1)", "stroke-width":R.w * 4, "stroke-opacity":".10", "stroke-linecap":"round"}, gf);
+      mk("path", {d:halfF, fill:"none", stroke:R.c1, "stroke-width":R.w * 16, "stroke-opacity":".07", "stroke-linecap":"round", class:"dt-bloom"}, gf);
+      mk("path", {d:halfF, fill:"none", stroke:"url(#" + gid + "1)", "stroke-width":R.w * 6, "stroke-opacity":".14", "stroke-linecap":"round"}, gf);
       // star flare at the point nearest the viewer
       const [fx, fy] = [C, C + ry];
       const fl = mk("g", {class:"dt-flare", transform:"translate(" + fx + " " + fy + ")"}, gf);
@@ -124,9 +124,9 @@
     ".dt-twinkle{animation:dtTw 3.4s ease-in-out infinite}" +
     "@keyframes dtTw{0%,100%{opacity:.15}50%{opacity:.9}}" +
     ".dt-halo{transform-origin:50% 50%;transform-box:fill-box;animation:dtHalo 7s ease-in-out infinite}" +
-    "@keyframes dtHalo{0%,100%{opacity:.8;transform:scale(.99)}50%{opacity:1;transform:scale(1.02)}}" +
+    "@keyframes dtHalo{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}" +
     ".dt-bloom{animation:dtBloom 5s ease-in-out infinite}" +
-    "@keyframes dtBloom{0%,100%{stroke-opacity:.03}50%{stroke-opacity:.07}}" +
+    "@keyframes dtBloom{0%,100%{stroke-opacity:.05}50%{stroke-opacity:.12}}" +
     ".dt-flare{animation:dtFlare 4.2s ease-in-out infinite}" +
     "@keyframes dtFlare{0%,100%{opacity:.55}50%{opacity:1}}" +
     "@media (prefers-reduced-motion:reduce){.dt-twinkle,.dt-halo,.dt-bloom,.dt-flare{animation:none}.dt-twinkle{opacity:.5}}";
