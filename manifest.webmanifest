@@ -1,7 +1,7 @@
 {
   "name": "The Divine Trinity",
   "short_name": "Divine Trinity",
-  "description": "Interactive holographic tarot collection: Temperance, The Magician and The Empress.",
+  "description": "Astrology, tarot and guidance from many traditions. Beta.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
