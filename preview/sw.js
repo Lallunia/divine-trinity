@@ -1,7 +1,7 @@
 // The Divine Trinity — offline cache.
 // DEVELOPMENT COPY: same-origin requests are network-first so edits show up immediately,
 // with the cache as offline fallback. The published original (Site/Existing_Site/sw.js) is cache-first.
-const VERSION = 'divine-trinity-dev-11-light';
+const VERSION = 'divine-trinity-dev-12-calendar';
 const CORE = ['./', './index.html', './home.css', './manifest.webmanifest', './art/web/temperance.webp', './art/web/magician.webp', './art/web/empress.webp',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './brand/prism-symbol-160.png', './brand/prism-symbol.webp', './brand/trinorya.svg', './vendor/astronomy.browser.min.js', './login.html', './auth.js', './auth-config.js', './vendor/supabase-2.45.4.min.js', './orbits.js', './astrolabe.js',
   './deck/web-deck.json', './deck/meanings.json', './deck/cards/web/BACK.webp', './deck/cards/thumb/BACK.webp', './deck/cards/web/MA14.webp', './deck/cards/web/MA01.webp', './deck/cards/web/MA03.webp'];

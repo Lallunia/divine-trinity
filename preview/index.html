@@ -297,7 +297,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=30">
+<link rel="stylesheet" href="home.css?v=31">
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
 <style>/* Chart tone: thicker, deeper-lavender wheel lines and muted signs (matches the login astrolabe) */
 .sky .lay-mid>line[stroke="rgba(200,209,220,.35)"]{stroke:#6E5FA6;stroke-width:1.5}
@@ -1276,7 +1276,7 @@ function buildStudio(){
   const lay = $("#w-layout"); lay.innerHTML = "";
   LAYOUTS.forEach(L => { const b = document.createElement("button"); b.type="button"; b.dataset.v = L.v; b.setAttribute("aria-pressed", W.layout===L.v?"true":"false");
     b.innerHTML = `<svg viewBox="0 0 38 30" fill="rgba(200,209,220,.18)" stroke="#C8D1DC" stroke-width="1">${L.icon}</svg><span></span>`; b.querySelector("span").textContent = t(L.k);
-    b.onclick = () => { W.layout = L.v; $$("#w-layout button").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false")); if("tme".includes(L.v)&&L.v.length===1){ W.affCard = "tme".indexOf(L.v); $("#w-affcard").value = W.affCard; } changed(); };
+    b.onclick = () => { W.layout = L.v; $$("#w-layout button").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false")); if(W.src !== "gen" && "tme".includes(L.v)&&L.v.length===1){ W.affCard = "tme".indexOf(L.v); $("#w-affcard").value = W.affCard; } changed(); };
     lay.appendChild(b); });
   const sl = $("#w-sliders"); sl.innerHTML = "";
   SLIDERS.forEach(s => {
@@ -3143,7 +3143,7 @@ function uniPage(k){
   }
   else if(k === "pCal"){ box.append(go(t("calEyebrow") + " ↗", () => showView("calendar"))); }
   else if(k === "pMember"){ const claimed = !!MF.claims[today()];
-    box.append(el("div", "h-eyebrow", t("memPlan")), dl([[t("memSub"), t("memSubV")], [t("memBuy"), t("memBuyV")], [t("memFree"), (claimed ? 10 : 0) + " / 10"], [t("memTarot"), TR.sessions + " / 2"]]));
+    box.append(el("div", "h-eyebrow", t("memPlan")), dl([[t("memSub"), t("memSubV")], [t("memBuy"), t("memBuyV")], [t("memFree"), (claimed ? 10 : 0) + " / 10"], [t("memTarot"), trLeft() + " / 2"]]));
     const r = el("div", "uni-act"); const a1 = go(t("memGet"), () => {}); a1.disabled = true; const a2 = go(t("memManage"), () => {}); a2.disabled = true; r.append(a1, a2); box.append(r, el("p", "note", t("memNote")), el("span", "tag soft", t("hSample")), planTable()); }
   else if(k === "pPrefs"){
     const sec = (h, d, node) => { const s3 = el("div", "uni-pref"); s3.append(el("b", null, h)); if(d) s3.append(el("p", null, d)); if(node) s3.append(node); box.appendChild(s3); };
@@ -3203,12 +3203,22 @@ const SPREADS = {
   year:{l:"spYear", p:[...MONTHS.map((m, i) => { const a = (-90 + i*30)*Math.PI/180; return [50 + 40*Math.cos(a), 50 + 40*Math.sin(a), m]; }), [50,50,"Theme of the year"]]}
 };
 const TR = Object.assign({spread:"three", rev:false, mode:"manual", sessions:2}, store.get("tarot", {}));
-const saveTR = () => store.set("tarot", {spread:TR.spread, rev:TR.rev, mode:TR.mode, sessions:TR.sessions, day:today()});
-if(store.get("tarot", {}).day !== today()) TR.sessions = 2;
+/* The daily allowance is always read from storage, so a second tab, an old tab or a tab left open past midnight
+   can never give back sessions that were already used (it could overrun before). */
+function trLeft(){ const s = store.get("tarot", {}); return s.day === today() && Number.isFinite(s.sessions) ? clamp(s.sessions, 0, 2) : 2; }
+const saveTR = (use) => { TR.sessions = Math.max(0, trLeft() - (use ? 1 : 0)); store.set("tarot", {spread:TR.spread, rev:TR.rev, mode:TR.mode, sessions:TR.sessions, day:today()}); };
+TR.sessions = trLeft();
 let TS = null; // current session {deck:[ids], drawn:[{id, rev, from}], revealed:Set}
+/* the reading in progress survives a reload, so a used session is never lost half-way */
+function persistTS(){ if(!TS){ store.set("tarotLive", null); return; }
+  store.set("tarotLive", {q:TS.q, spread:TR.spread, deck:TS.deck, drawn:TS.drawn, revealed:[...TS.revealed], taken:TS.taken ? [...TS.taken] : [], saved:!!TS.saved, histSaved:!!TS.histSaved, day:today()}); }
+(function restoreTS(){ const L = store.get("tarotLive", null); if(!L || !Array.isArray(L.deck) || !SPREADS[L.spread]) return;
+  TR.spread = L.spread; TS = {q:L.q || "", deck:L.deck, drawn:L.drawn || [], revealed:new Set(L.revealed || []), taken:new Set(L.taken || []), saved:L.saved, histSaved:L.histSaved}; })();
+addEventListener("storage", e => { if(e.key === "dt.tarot" && currentView === "tarot" && !TS) renderTarot(); });
 function cryptoShuffle(a){ for(let i = a.length - 1; i > 0; i--){ const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function renderTarot(){
   const root = $("#tr"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
+  TR.sessions = trLeft(); persistTS();
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("trEyebrow")), el("h1", null, t("trTitle")));
   const meta = el("p", null, t("trDeck") + " · " + t("trSessions") + " " + TR.sessions + " / 2 "); meta.appendChild(el("span", "tag soft", t("hSample")));
   const gx = el("button", "chip", t("gfxBtn")); gx.type = "button"; gx.onclick = openSheet; meta.appendChild(gx); head.appendChild(meta); root.appendChild(head);
@@ -3249,7 +3259,7 @@ function renderTarot(){
 }
 function tarotSetup(){
   const box = el("div", "tr-setup");
-  const ql = el("label", "tr-field"); ql.append(el("span", null, t("trQ"))); const qi = el("input"); qi.id = "tr-qi"; qi.placeholder = t("trQPh"); qi.value = TRQ; qi.oninput = () => { TRQ = qi.value; }; ql.appendChild(qi); box.appendChild(ql);
+  const ql = el("label", "tr-field"); ql.append(el("span", null, t("trQ"))); const qi = el("input"); qi.id = "tr-qi"; qi.placeholder = t("trQPh"); qi.value = TRQ || store.get("tarotQ", ""); qi.oninput = () => { TRQ = qi.value; store.set("tarotQ", TRQ); }; ql.appendChild(qi); box.appendChild(ql);
   box.appendChild(el("div", "h-eyebrow", t("trSpread")));
   const sps = el("div", "tr-spreads");
   Object.entries(SPREADS).forEach(([k, s]) => { const b = el("button", "tr-sp"); b.type = "button"; b.setAttribute("aria-pressed", TR.spread === k ? "true" : "false");
@@ -3263,7 +3273,8 @@ function tarotSetup(){
   const go = el("button", "pill", t("trStart")); go.type = "button";
   if(TR.sessions <= 0){ go.disabled = true; box.appendChild(el("p", "ask-warn", t("noSessions"))); }
   const recent = TH().slice(-3).reverse(); if(recent.length){ const hl = el("div", "tr-hist"); hl.appendChild(el("div", "h-eyebrow", t("earlier"))); recent.forEach(r => { const b2 = el("button", "uni-item rd-row"); b2.type = "button"; b2.append(el("b", null, t(SPREADS[r.spread].l) + (r.q ? " · “" + r.q + "”" : "")), el("small", null, r.drawn.map(d => (DECK.byId[d.id] || {}).title + (d.rev ? " ↺" : "")).join(", "))); b2.onclick = () => openTarotReading(r); hl.appendChild(b2); }); setTimeout(() => box.appendChild(hl), 0); }
-  go.onclick = () => { if(!DECK.cards.length || TR.sessions <= 0) return; TRQ = ""; TS = {q:qi.value.trim(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()}; TR.sessions = Math.max(0, TR.sessions - 1); saveTR(); renderTarot(); };
+  go.onclick = () => { if(!DECK.cards.length) return; if(trLeft() <= 0){ toast(t("noSessions")); renderTarot(); return; }
+    TRQ = ""; store.set("tarotQ", ""); TS = {q:qi.value.trim(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()}; saveTR(true); renderTarot(); };
   box.appendChild(go);
   return box;
 }
@@ -3317,7 +3328,7 @@ function revealAll(){
   setTimeout(renderTarot, fast ? 50 : n * 220 + 900);
 }
 function updReading(){
-  const side = $("#tr-side"); if(!side) return; side.textContent = ""; const sp = SPREADS[TR.spread];
+  const side = $("#tr-side"); if(!side) return; side.textContent = ""; const sp = SPREADS[TR.spread]; persistTS();
   if(!TS.revealed.size) return;
   side.appendChild(el("div", "h-eyebrow", t("trYour")));
   sp.p.forEach(([, , label], i) => { if(!TS.revealed.has(i)) return; const d = TS.drawn[i]; const c = DECK.byId[d.id]; const m = DECK.meanings[d.id];
@@ -3569,45 +3580,121 @@ const CAL_EV = [ // sample only: [day, tradition, title, detail]
   [21,"western","Winter Solstice · Sun enters Capricorn","The year's turning point in the northern hemisphere."],[21,"chinese","冬至 Dongzhi · Winter Solstice","Solar term and family festival."],
   [24,"western","Full Moon in Cancer","Home, family and emotional completion."],[26,"vedic","Purnima · पूर्णिमा","Full moon day in the Vedic calendar."],[30,"personal","Daily ritual streak-free reminder","Your chosen evening ritual (sample)."]];
 const CAL = Object.assign({on:["western","chinese","thai","vedic","personal"], sel:new Date().getDate(), view:"month", rem:[]}, store.get("calendar", {}));
+CAL.rem = (CAL.rem || []).filter(r => r && typeof r === "object" && r.date); // old "day|title" keys had no month, so they are dropped
+CAL.sel = new Date().getDate();
+const CALV = {y:new Date().getFullYear(), m:new Date().getMonth()}; // the month on screen
 const saveCAL = () => store.set("calendar", {on:CAL.on, view:CAL.view, rem:CAL.rem});
+const calKey = (y, m, d) => y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+const calLocale = () => S.lang==="th" ? "th-TH" : S.lang==="zh" ? "zh-CN" : S.lang==="zht" ? "zh-TW" : "en-GB";
+function calShift(n){
+  const d = new Date(CALV.y, CALV.m + n, 1), now = new Date(); CALV.y = d.getFullYear(); CALV.m = d.getMonth();
+  CAL.sel = (CALV.y === now.getFullYear() && CALV.m === now.getMonth()) ? now.getDate() : 1; renderCalendar();
+}
+function calToday(){ const now = new Date(); CALV.y = now.getFullYear(); CALV.m = now.getMonth(); CAL.sel = now.getDate(); renderCalendar(); }
+function remIndex(y, m, d, title){ const k = calKey(y, m, d); return CAL.rem.findIndex(r => r.date === k && r.title === title); }
+function toggleReminder(y, m, d, e){
+  const i = remIndex(y, m, d, e[2]);
+  if(i >= 0){ CAL.rem.splice(i, 1); saveCAL(); toast(t("calRemOff")); renderCalendar(); return; }
+  CAL.rem.push({date:calKey(y, m, d), title:e[2], detail:e[3] || "", trad:e[1], shown:null}); CAL.rem.sort((a, b) => a.date < b.date ? -1 : 1); saveCAL();
+  if("Notification" in window && Notification.permission === "default"){ try{ Notification.requestPermission().catch(()=>{}); }catch(err){} }
+  toast(t("calReminded")); renderCalendar();
+}
+/* .ics file: opens in Apple Calendar, Google Calendar or Outlook, which then remind the person even when this page is closed */
+function icsFor(list){
+  const esc = s => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const ev = list.map(r => { const d0 = r.date.replace(/-/g, ""); const n = new Date(+r.date.slice(0,4), +r.date.slice(5,7) - 1, +r.date.slice(8,10) + 1);
+    const d1 = calKey(n.getFullYear(), n.getMonth(), n.getDate()).replace(/-/g, "");
+    return ["BEGIN:VEVENT", "UID:" + d0 + "-" + hashStr(r.title) + "@divine-trinity", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d0, "DTEND;VALUE=DATE:" + d1,
+      "SUMMARY:" + esc("✦ " + r.title), "DESCRIPTION:" + esc(r.detail + "\nDivine Trinity · Cosmic Calendar"),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(r.title), "TRIGGER;RELATED=START:PT9H", "END:VALARM", "END:VEVENT"].join("\r\n"); });
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Divine Trinity//Cosmic Calendar//EN", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n");
+}
+async function exportIcs(list, name){
+  if(!list.length){ toast(t("calRemNone")); return; }
+  const blob = new Blob([icsFor(list)], {type:"text/calendar"});
+  const ok = await saveFile(blob, name);
+  if(!ok){ const u = URL.createObjectURL(blob); location.href = u; setTimeout(() => URL.revokeObjectURL(u), 8000); }
+  toast(t("calIcsDone"));
+}
+/* due reminders: shown when the site is open on that day (a notification if allowed, otherwise a message) */
+function checkReminders(){
+  const now = new Date(), k = calKey(now.getFullYear(), now.getMonth(), now.getDate()); let changed = false;
+  CAL.rem.forEach(r => { if(r.date !== k || r.shown === k) return; r.shown = k; changed = true;
+    let shown = false;
+    if("Notification" in window && Notification.permission === "granted"){ try{ new Notification("✦ " + r.title, {body:r.detail || t("calEyebrow"), icon:"icons/icon-192.png"}); shown = true; }catch(e){} }
+    if(!shown) toast("✦ " + t("calDueToday") + ": " + r.title); });
+  if(changed) saveCAL();
+}
+setTimeout(checkReminders, 4000); setInterval(() => { if(!document.hidden) checkReminders(); }, 15*60*1000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) checkReminders(); });
 function renderCalendar(){
   const root = $("#cal"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
+  const now = new Date(), Y = CALV.y, M = CALV.m, isCur = Y === now.getFullYear() && M === now.getMonth();
+  const days = new Date(Y, M + 1, 0).getDate(); if(CAL.sel > days) CAL.sel = days;
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("calEyebrow")), el("h1", null, t("calTitle")));
-  const now = new Date(); head.appendChild(el("p", null, now.toLocaleDateString(S.lang==="th" ? "th-TH" : "en-GB", {month:"long", year:"numeric"}))); head.appendChild(el("p", "cal-tz", calLabels())); root.appendChild(head);
+  const nav = el("div", "cal-nav");
+  const pv = el("button", "chip cal-arrow", "‹"); pv.type = "button"; pv.setAttribute("aria-label", t("calPrev")); pv.onclick = () => calShift(-1);
+  const nx = el("button", "chip cal-arrow", "›"); nx.type = "button"; nx.setAttribute("aria-label", t("calNext")); nx.onclick = () => calShift(1);
+  const title = el("b", "cal-month", new Date(Y, M, 1).toLocaleDateString(calLocale(), {month:"long", year:"numeric"})); title.setAttribute("aria-live", "polite");
+  nav.append(pv, title, nx);
+  if(!isCur){ const td = el("button", "chip", t("calTodayBtn")); td.type = "button"; td.onclick = calToday; nav.appendChild(td); }
+  head.append(nav, el("p", "cal-tz", calLabels())); root.appendChild(head);
   const lay = el("div", "cal-lay");
   const fl = el("div", "cal-filters"); fl.appendChild(el("div", "h-eyebrow", t("calFilters")));
   CAL_T.forEach(([k, g, acc, n]) => { const b = el("button", "cal-f"); b.type = "button"; b.style.setProperty("--acc", acc); b.setAttribute("aria-pressed", CAL.on.includes(k) ? "true" : "false");
     b.append(el("span", "ex-g", g), document.createTextNode(k === "personal" ? t("calPersonal") : n)); b.querySelector(".ex-g").style.setProperty("--acc", acc);
     b.onclick = () => { CAL.on = CAL.on.includes(k) ? CAL.on.filter(x => x !== k) : [...CAL.on, k]; saveCAL(); renderCalendar(); }; fl.appendChild(b); });
   const vs = el("div", "seg"); [["month","calMonth"],["agenda","calAgenda"]].forEach(([k, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-pressed", CAL.view === k ? "true" : "false"); b.onclick = () => { CAL.view = k; saveCAL(); renderCalendar(); }; vs.appendChild(b); });
-  fl.appendChild(vs); lay.appendChild(fl);
-  const evs = calEvents().filter(e => CAL.on.includes(e[1])).sort((x, y) => x[0] - y[0]);
+  fl.appendChild(vs);
+  /* my reminders */
+  const today0 = calKey(now.getFullYear(), now.getMonth(), now.getDate());
+  const upcoming = CAL.rem.filter(r => r.date >= today0);
+  const rb = el("div", "cal-rems" + (upcoming.length ? "" : " empty")); rb.appendChild(el("div", "h-eyebrow", t("calMyRem")));
+  if(!upcoming.length) rb.appendChild(el("p", "note", t("calRemEmpty")));
+  upcoming.slice(0, 8).forEach(r => { const row = el("div", "cal-rem");
+    const d = new Date(+r.date.slice(0,4), +r.date.slice(5,7) - 1, +r.date.slice(8,10));
+    const go2 = el("button", "cal-rem-go"); go2.type = "button"; go2.append(el("small", null, d.toLocaleDateString(calLocale(), {day:"numeric", month:"short"})), el("span", null, r.title));
+    go2.onclick = () => { CALV.y = d.getFullYear(); CALV.m = d.getMonth(); CAL.sel = d.getDate(); CAL.view = "month"; renderCalendar(); };
+    const x = el("button", "cal-rem-x", "✕"); x.type = "button"; x.setAttribute("aria-label", t("calRemOff")); x.onclick = () => { CAL.rem = CAL.rem.filter(z => z !== r); saveCAL(); renderCalendar(); };
+    row.append(go2, x); rb.appendChild(row); });
+  if(upcoming.length){ const all = el("button", "chip", "⤓ " + t("calIcsAll")); all.type = "button"; all.onclick = () => exportIcs(upcoming, "divine-trinity-reminders.ics"); rb.appendChild(all); }
+  fl.appendChild(rb);
+  lay.appendChild(fl);
+  const evs = calEvents(Y, M).filter(e => CAL.on.includes(e[1])).sort((x, y) => x[0] - y[0] || (x[5] && y[5] ? x[5] - y[5] : 0));
   const mid = el("div", "cal-mid");
   if(CAL.view === "month"){
     const grid = el("div", "cal-grid"); t("calDays").forEach(d => grid.appendChild(el("div", "cal-dh", d)));
-    const first = new Date(now.getFullYear(), now.getMonth(), 1), lead = (first.getDay() + 6) % 7, days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const lead = (new Date(Y, M, 1).getDay() + 6) % 7;
     for(let i = 0; i < lead; i++) grid.appendChild(el("div", "cal-blank"));
-    for(let d = 1; d <= days; d++){ const b = el("button", "cal-d" + (d === CAL.sel ? " sel" : "") + (d === now.getDate() ? " today" : "")); b.type = "button";
+    for(let d = 1; d <= days; d++){ const b = el("button", "cal-d" + (d === CAL.sel ? " sel" : "") + (isCur && d === now.getDate() ? " today" : "")); b.type = "button";
       b.appendChild(el("b", null, String(d))); const dots = el("span", "cal-dots");
-      evs.filter(e => e[0] === d).forEach(e => { const dot = el("i"); dot.style.background = CAL_T.find(x => x[0] === e[1])[2]; dots.appendChild(dot); });
+      [...new Set(evs.filter(e => e[0] === d).map(e => e[1]))].forEach(k => { const dot = el("i"); dot.style.background = CAL_T.find(x => x[0] === k)[2]; dots.appendChild(dot); });
+      if(CAL.rem.some(r => r.date === calKey(Y, M, d))) b.classList.add("rem");
       b.appendChild(dots); b.onclick = () => { CAL.sel = d; renderCalendar(); }; grid.appendChild(b); }
     mid.appendChild(grid);
   } else {
-    const ag = el("div", "cal-agenda"); evs.forEach(e => { const r = el("button", "cal-row"); r.type = "button"; const acc = CAL_T.find(x => x[0] === e[1])[2]; r.style.setProperty("--acc", acc);
+    const ag = el("div", "cal-agenda"); if(!evs.length) ag.appendChild(el("p", "prc-p", t("calNone")));
+    evs.forEach(e => { const r = el("button", "cal-row"); r.type = "button"; const acc = CAL_T.find(x => x[0] === e[1])[2]; r.style.setProperty("--acc", acc);
       r.append(el("b", null, String(e[0])), el("span", null, e[2])); r.onclick = () => { CAL.sel = e[0]; CAL.view = "month"; saveCAL(); renderCalendar(); }; ag.appendChild(r); }); mid.appendChild(ag);
   }
   lay.appendChild(mid);
-  const det = el("div", "cal-det"); det.appendChild(el("h3", null, new Date(now.getFullYear(), now.getMonth(), CAL.sel).toLocaleDateString(S.lang==="th" ? "th-TH" : "en-GB", {weekday:"long", day:"numeric", month:"long"})));
+  const det = el("div", "cal-det"); det.appendChild(el("h3", null, new Date(Y, M, CAL.sel).toLocaleDateString(calLocale(), {weekday:"long", day:"numeric", month:"long", year:"numeric"})));
   const dayEv = evs.filter(e => e[0] === CAL.sel);
   if(!dayEv.length) det.appendChild(el("p", "prc-p", t("calNone")));
   CAL_T.forEach(([k, g, acc, n]) => { const list = dayEv.filter(e => e[1] === k); if(!list.length) return; const sec = el("div", "cal-sec"); sec.style.setProperty("--acc", acc);
     sec.appendChild(el("div", "h-eyebrow", g + "  " + (k === "personal" ? t("calPersonal") : n)));
     list.forEach(e => { const it = el("div", "cal-item"); it.append(el("b", null, e[2]), el("p", null, e[3]));
-      const key = CAL.sel + "|" + e[2]; const rb = el("button", "chip", (CAL.rem.includes(key) ? "✓ " : "") + t("calRemind")); rb.type = "button";
-      rb.onclick = () => { if(!CAL.rem.includes(key)) CAL.rem.push(key); saveCAL(); toast(t("calReminded")); renderCalendar(); }; it.appendChild(rb); sec.appendChild(it); });
+      const on = remIndex(Y, M, CAL.sel, e[2]) >= 0;
+      const acts = el("div", "cal-acts");
+      const rb2 = el("button", "chip" + (on ? " on" : ""), on ? "✓ " + t("calRemOn") : t("calRemind")); rb2.type = "button"; rb2.setAttribute("aria-pressed", on ? "true" : "false");
+      rb2.onclick = () => toggleReminder(Y, M, CAL.sel, e);
+      const ic = el("button", "chip", "⤓ " + t("calIcs")); ic.type = "button"; ic.title = t("calIcsT");
+      ic.onclick = () => exportIcs([{date:calKey(Y, M, CAL.sel), title:e[2], detail:e[3] || ""}], "divine-trinity-" + calKey(Y, M, CAL.sel) + ".ics");
+      acts.append(rb2, ic); it.appendChild(acts); sec.appendChild(it); });
     det.appendChild(sec); });
   lay.appendChild(det); root.appendChild(lay);
-  const n = el("p", "note"); n.textContent = t("calNote") + " "; n.appendChild(el("span", "tag soft", t("hSample"))); root.appendChild(n);
+  const n = el("p", "note"); n.textContent = t(LIVE.ok ? "calNoteLive" : "calNote") + " "; n.appendChild(el("span", "tag soft", t("hSample"))); root.appendChild(n);
 }
 const AC = Object.assign({tab:0, level:0, quiz:null}, store.get("academy", {}));
 const saveAC = () => store.set("academy", AC);
@@ -3817,10 +3904,10 @@ function renderFounder(){
    sliders, PNG and clip exports are unchanged; "Original trio" keeps the exact previous behaviour. */
 Object.assign(T.en, {wArt:"ARTWORK", wSrc:"Source", wSrcOrig:"Original trio", wSrcGen:"Celestial Genesis", wCard:"Card", wComp:"Composition", wFramed:"Framed card", wFull:"Full-screen artwork",
   wBg:"Background", bgCosmic:"Cosmic", bgEclipse:"Eclipse", bgGarden:"Garden", bgPearl:"Pearl", wPair:"MATCHING PAIR", wPairDone:"Saved the Lock Screen and Home Screen pair.",
-  wGenNote:"Single layouts use the card you pick. Fan, Vertical and Overlap use your Personal Trinity. Only cards you own are offered."});
+  lSingleGen:"Single card", wGenNote:"Single layouts use the card you pick. Fan, Vertical and Overlap use your Personal Trinity. Only cards you own are offered."});
 Object.assign(T.th, {wArt:"ภาพ", wSrc:"แหล่งภาพ", wSrcOrig:"สามใบดั้งเดิม", wSrcGen:"Celestial Genesis", wCard:"ไพ่", wComp:"องค์ประกอบ", wFramed:"ไพ่มีกรอบ", wFull:"ภาพเต็มจอ",
   wBg:"พื้นหลัง", bgCosmic:"Cosmic", bgEclipse:"Eclipse", bgGarden:"Garden", bgPearl:"Pearl", wPair:"ชุดคู่", wPairDone:"บันทึกชุดหน้าจอล็อกและหน้าจอโฮมแล้ว",
-  wGenNote:"รูปแบบไพ่ใบเดียวใช้ไพ่ที่คุณเลือก แบบพัด แนวตั้ง และซ้อนกันใช้ไพ่ประจำตัวทั้งสามของคุณ แสดงเฉพาะไพ่ที่คุณมี"});
+  lSingleGen:"ไพ่ใบเดียว", wGenNote:"รูปแบบไพ่ใบเดียวใช้ไพ่ที่คุณเลือก แบบพัด แนวตั้ง และซ้อนกันใช้ไพ่ประจำตัวทั้งสามของคุณ แสดงเฉพาะไพ่ที่คุณมี"});
 W.src = W.src || "orig"; W.cardId = W.cardId || "MA14"; W.frame = W.frame || "framed"; W.bg = W.bg || "cosmic";
 const DIMG = {};
 function deckImg(id){
@@ -3884,7 +3971,23 @@ const BG_MOODS = {
   pearl:{base:["#F3EEF7","#DCD5E8","#B9B2C9"], blobs:["rgba(255,255,255,.55)","rgba(220,213,255,.5)","rgba(161,199,222,.35)","rgba(227,192,223,.35)"], star:.25, light:true}
 };
 
+/* Celestial Genesis mode draws one chosen card in every single layout, so the three "original trio" single buttons
+   collapse into one "Single card" button, and the affirmation follows the chosen card instead of the old trio slot. */
+function syncStudioLayouts(){
+  const gen = W.src === "gen";
+  if(gen && (W.layout === "t" || W.layout === "e")) W.layout = "m";
+  $$("#w-layout button").forEach(b => { const v = b.dataset.v, L = LAYOUTS.find(x => x.v === v); if(!L) return;
+    if(v === "t" || v === "e") b.hidden = gen;
+    if(v === "m") b.querySelector("span").textContent = gen ? t("lSingleGen") : t(L.k);
+    b.setAttribute("aria-pressed", W.layout === v ? "true" : "false"); });
+}
+function wallAffFollow(id){
+  const li = LEGACY[id]; if(li == null) return;
+  W.affCard = li; const ac = $("#w-affcard"); if(ac) ac.value = li;
+  const f = affFor(id); if(f) wallAff[li] = f.a;
+}
 function renderWallLib(){
+  syncStudioLayouts();
   $$("#w-src button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === W.src ? "true" : "false"));
   $$("#w-frame button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === W.frame ? "true" : "false"));
   $$("#w-bg button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.v === W.bg ? "true" : "false"); b.className = "bg-" + b.dataset.v; });
@@ -3896,12 +3999,12 @@ function renderWallLib(){
   const th = $("#w-thumbs"); th.textContent = "";
   own.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "w-th" + (id === W.cardId ? " on" : ""); b.title = DECK.byId[id].title; b.setAttribute("aria-label", DECK.byId[id].title);
     const f = document.createElement("div"); f.className = "deck-thumb-face"; const im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; f.appendChild(im); showPrintedFace(im, DECK.byId[id], DECK.byId[id].thumb); b.appendChild(f);
-    b.onclick = () => { W.cardId = id; if(W.layout.length !== 1){ W.layout = "m"; buildStudio(); } renderWallLib(); changed(); }; th.appendChild(b); });
+    b.onclick = () => { W.cardId = id; wallAffFollow(id); if(W.layout.length !== 1){ W.layout = "m"; buildStudio(); } renderWallLib(); changed(); }; th.appendChild(b); });
 }
-$$("#w-src button").forEach(b => b.addEventListener("click", () => { W.src = b.dataset.v; renderWallLib(); changed(); }));
+$$("#w-src button").forEach(b => b.addEventListener("click", () => { W.src = b.dataset.v; if(W.src === "gen") wallAffFollow(W.cardId); renderWallLib(); changed(); }));
 $$("#w-frame button").forEach(b => b.addEventListener("click", () => { W.frame = b.dataset.v; renderWallLib(); changed(); }));
 $$("#w-bg button").forEach(b => b.addEventListener("click", () => { W.bg = b.dataset.v; renderWallLib(); changed(); }));
-$("#w-card").addEventListener("change", e => { W.cardId = e.target.value; if(W.layout.length !== 1){ W.layout = "m"; buildStudio(); } renderWallLib(); changed(); });
+$("#w-card").addEventListener("change", e => { W.cardId = e.target.value; wallAffFollow(W.cardId); if(W.layout.length !== 1){ W.layout = "m"; buildStudio(); } renderWallLib(); changed(); });
 $("#exportPair").addEventListener("click", async () => {
   toast(t("rendering")); const keep = W.mode; const [Wd, Hd] = dims();
   for(const m of ["lock","home"]){ W.mode = m; const cv = await renderFull(); const blob = await new Promise(r => cv.toBlob(r, "image/png")); await saveFile(blob, `divine-trinity-${m}-${Wd}x${Hd}.png`) || showFull(URL.createObjectURL(blob), t("longPress")); }
@@ -4149,23 +4252,68 @@ function liveRefresh(){ updateLiveSky(); if(homeSky) { homeSky.rebuild(); render
 $("#o-time").addEventListener("input", e => { LIVE.offset = +e.target.value; liveRefresh(); });
 $("#o-timeback").addEventListener("click", () => { LIVE.offset = 0; liveRefresh(); });
 setInterval(() => { if(LIVE.offset === 0 && !document.hidden) liveRefresh(); }, 10*60*1000);
-/* real lunar phases and seasons for the Cosmic Calendar */
-function liveCalEvents(){
+/* real dates for the Cosmic Calendar, for any month: Moon phases and seasons (Western), the 24 solar terms (Chinese),
+   วันพระ (Thai, approximated from the Moon's phase) and Purnima / Amavasya / Ekadashi (Vedic, approximated from the tithi). */
+const SOLAR_TERMS = [[0,"春分 Chunfen · Spring Equinox"],[15,"清明 Qingming · Clear and Bright"],[30,"谷雨 Guyu · Grain Rain"],[45,"立夏 Lixia · Start of Summer"],[60,"小满 Xiaoman · Grain Buds"],[75,"芒种 Mangzhong · Grain in Ear"],
+  [90,"夏至 Xiazhi · Summer Solstice"],[105,"小暑 Xiaoshu · Minor Heat"],[120,"大暑 Dashu · Major Heat"],[135,"立秋 Liqiu · Start of Autumn"],[150,"处暑 Chushu · End of Heat"],[165,"白露 Bailu · White Dew"],
+  [180,"秋分 Qiufen · Autumn Equinox"],[195,"寒露 Hanlu · Cold Dew"],[210,"霜降 Shuangjiang · Frost's Descent"],[225,"立冬 Lidong · Start of Winter"],[240,"小雪 Xiaoxue · Minor Snow"],[255,"大雪 Daxue · Major Snow"],
+  [270,"冬至 Dongzhi · Winter Solstice"],[285,"小寒 Xiaohan · Minor Cold"],[300,"大寒 Dahan · Major Cold"],[315,"立春 Lichun · Start of Spring"],[330,"雨水 Yushui · Rain Water"],[345,"惊蛰 Jingzhe · Awakening of Insects"]];
+function moonPhaseTimes(lon, y, m){ // every moment in the month when the Moon–Sun angle equals lon
+  const end = new Date(y, m + 1, 1), out = []; let s = new Date(y, m, 1);
+  for(let k = 0; k < 3; k++){ const tm = Astronomy.SearchMoonPhase(lon, s, 32); if(!tm || tm.date >= end) break; out.push(tm.date); s = new Date(tm.date.getTime() + 5*86400000); }
+  return out;
+}
+function liveCalEvents(y, m){
   if(!LIVE.ok) return [];
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), start = new Date(y, m, 1), end = new Date(y, m + 1, 1), out = [];
+  if(y == null){ const n = new Date(); y = n.getFullYear(); m = n.getMonth(); }
+  const start = new Date(y, m, 1), end = new Date(y, m + 1, 1), out = [];
+  const ev = (d, trad, title, detail) => out.push([d.getDate(), trad, title, detail, true, d.getTime()]);
   try{
     let mq = Astronomy.SearchMoonQuarter(start);
     while(mq.time.date < end){ const d = mq.time.date; const lon = Astronomy.EclipticGeoMoon(d).lon;
-      out.push([d.getDate(), "western", t(["newMoon","firstQ","fullMoon","lastQ"][mq.quarter]) + " " + tf("inSign", {s:t("signs")[signOf(lon)]}), liveFmtDate(d) + " · " + t("calLive"), true]);
+      ev(d, "western", t(["newMoon","firstQ","fullMoon","lastQ"][mq.quarter]) + " " + tf("inSign", {s:t("signs")[signOf(lon)]}), liveFmtDate(d) + " · " + t("calLive"));
       mq = Astronomy.NextMoonQuarter(mq); }
     const se = Astronomy.Seasons(y);
-    [[se.mar_equinox,"eqMar"],[se.jun_solstice,"solJun"],[se.sep_equinox,"eqSep"],[se.dec_solstice,"solDec"]].forEach(([tm, k]) => { const d = tm.date; if(d >= start && d < end) out.push([d.getDate(), "western", t(k), liveFmtDate(d) + " · " + t("calLive"), true]); });
+    [[se.mar_equinox,"eqMar"],[se.jun_solstice,"solJun"],[se.sep_equinox,"eqSep"],[se.dec_solstice,"solDec"]].forEach(([tm, k]) => { const d = tm.date; if(d >= start && d < end) ev(d, "western", t(k), liveFmtDate(d) + " · " + t("calLive")); });
+  }catch(e){}
+  try{
+    SOLAR_TERMS.forEach(([lon, name]) => { const tm = Astronomy.SearchSunLongitude(lon, start, 32); if(tm && tm.date < end) ev(tm.date, "chinese", name, tf("calTerm", {d:lon}) + " · " + liveFmtDate(tm.date)); });
+  }catch(e){}
+  try{
+    [[90,"thW8"],[180,"thW15"],[270,"thK8"],[0,"thK15"]].forEach(([lon, k]) => moonPhaseTimes(lon, y, m).forEach(d => ev(d, "thai", t("thHoly") + " · " + t(k), t("thHolyT"))));
+  }catch(e){}
+  try{
+    [[180,"vdPurnima","vdPurnimaT"],[0,"vdAmavasya","vdAmavasyaT"],[126,"vdEkS","vdEkT"],[306,"vdEkK","vdEkT"]].forEach(([lon, k, d2]) => moonPhaseTimes(lon, y, m).forEach(d => ev(d, "vedic", t(k), t(d2) + " · " + t("calApprox"))));
   }catch(e){}
   return out;
 }
-function calEvents(){ return LIVE.ok ? [...CAL_EV.filter(e => e[1] !== "western"), ...liveCalEvents()] : CAL_EV; }
+function calEvents(y, m){
+  const now = new Date(); if(y == null){ y = now.getFullYear(); m = now.getMonth(); }
+  const cur = y === now.getFullYear() && m === now.getMonth();
+  if(!LIVE.ok) return cur ? CAL_EV : []; // without the astronomy engine only this month's samples exist
+  return [...liveCalEvents(y, m), ...(cur ? CAL_EV.filter(e => e[1] === "personal") : [])]; // personal items are still samples for the example profile
+}
 
 for(const L of ["en","th","zh","zht"]) if(LIVE.ok && T[L] && T[L].liveBar) T[L].hSampleBar = T[L].liveBar;
+/* Cosmic Calendar: month navigation, real dates and reminders (4 Dec 2026) */
+Object.assign(T.en, {calPrev:"Previous month", calNext:"Next month", calTodayBtn:"Today", calMyRem:"My reminders", calRemEmpty:"Tap “Remind me” on any event to keep it here.",
+  calRemind:"Remind me", calRemOn:"Reminder on", calRemOff:"Reminder removed.", calReminded:"Reminder saved. You'll see it here and when you open Divine Trinity that day. Add it to your phone's calendar to be alerted even when the site is closed.",
+  calIcs:"Add to calendar", calIcsT:"Downloads a calendar file for Apple Calendar, Google Calendar or Outlook, with an alert at 9:00 that day.", calIcsAll:"Add all to my calendar",
+  calIcsDone:"Calendar file ready. Open it to add the event to your calendar.", calRemNone:"No reminders yet.", calDueToday:"Today",
+  calTerm:"Solar term · Sun at {d}°", calApprox:"approximate date", thHoly:"วันพระ · Buddhist holy day", thW8:"ขึ้น ๘ ค่ำ", thW15:"ขึ้น ๑๕ ค่ำ", thK8:"แรม ๘ ค่ำ", thK15:"แรม ๑๔/๑๕ ค่ำ",
+  thHolyT:"Observance day in the Thai lunar calendar. Worked out from the Moon's phase, so the official Thai calendar can differ by one day.",
+  vdPurnima:"Purnima · पूर्णिमा", vdPurnimaT:"Full moon day in the Vedic calendar.", vdAmavasya:"Amavasya · अमावस्या", vdAmavasyaT:"New moon day, traditionally for honouring ancestors.",
+  vdEkS:"Shukla Ekadashi · एकादशी", vdEkK:"Krishna Ekadashi · एकादशी", vdEkT:"Eleventh lunar day, traditionally for fasting and reflection.",
+  calNoteLive:"Moon phases, seasons and the Chinese solar terms are calculated with Astronomy Engine in your time zone (not yet validated). Thai holy days and Vedic days are worked out from the Moon's phase and can differ by a day from local almanacs. Personal events are samples."});
+Object.assign(T.th, {calPrev:"เดือนก่อน", calNext:"เดือนถัดไป", calTodayBtn:"วันนี้", calMyRem:"การเตือนของฉัน", calRemEmpty:"แตะ “เตือนฉัน” ที่เหตุการณ์ใดก็ได้เพื่อเก็บไว้ที่นี่",
+  calRemind:"เตือนฉัน", calRemOn:"เปิดการเตือนแล้ว", calRemOff:"ลบการเตือนแล้ว", calReminded:"บันทึกการเตือนแล้ว คุณจะเห็นที่นี่และเมื่อเปิด Divine Trinity ในวันนั้น เพิ่มลงปฏิทินในโทรศัพท์เพื่อรับการแจ้งเตือนแม้ปิดเว็บไซต์",
+  calIcs:"เพิ่มลงปฏิทิน", calIcsT:"ดาวน์โหลดไฟล์ปฏิทินสำหรับ Apple Calendar, Google Calendar หรือ Outlook พร้อมแจ้งเตือนเวลา 9:00 ของวันนั้น", calIcsAll:"เพิ่มทั้งหมดลงปฏิทิน",
+  calIcsDone:"ไฟล์ปฏิทินพร้อมแล้ว เปิดไฟล์เพื่อเพิ่มลงปฏิทินของคุณ", calRemNone:"ยังไม่มีการเตือน", calDueToday:"วันนี้",
+  calTerm:"节气 · ดวงอาทิตย์ที่ {d}°", calApprox:"วันที่โดยประมาณ", thHoly:"วันพระ", thW8:"ขึ้น ๘ ค่ำ", thW15:"ขึ้น ๑๕ ค่ำ", thK8:"แรม ๘ ค่ำ", thK15:"แรม ๑๔/๑๕ ค่ำ",
+  thHolyT:"วันธรรมสวนะตามปฏิทินจันทรคติไทย คำนวณจากข้างขึ้นข้างแรม จึงอาจต่างจากปฏิทินหลวงได้หนึ่งวัน",
+  vdPurnima:"ปูรณิมา · पूर्णिमा", vdPurnimaT:"วันจันทร์เต็มดวงในปฏิทินพระเวท", vdAmavasya:"อมาวสยา · अमावस्या", vdAmavasyaT:"วันจันทร์ดับ ตามธรรมเนียมเป็นวันระลึกถึงบรรพบุรุษ",
+  vdEkS:"ศุกลเอกาทศี · एकादशी", vdEkK:"กฤษณเอกาทศี · एकादशी", vdEkT:"ดิถีที่สิบเอ็ด ตามธรรมเนียมเป็นวันถือศีลอดและใคร่ครวญ",
+  calNoteLive:"ข้างขึ้นข้างแรม ฤดูกาล และ 24 节气 ของจีน คำนวณด้วย Astronomy Engine ตามเขตเวลาของคุณ (ยังไม่ผ่านการตรวจสอบ) วันพระและวันสำคัญแบบพระเวทคำนวณจากข้างขึ้นข้างแรม อาจต่างจากปฏิทินท้องถิ่นได้หนึ่งวัน เหตุการณ์ส่วนตัวเป็นตัวอย่าง"});
 /* ================= INSPECTION 2 FIXES (3 Dec 2026) ================= */
 Object.assign(T.en, {hFounder:"Founder", founderOnly:"The Founder Control Center is only available in founder mode.", roleLocked:"Unlocks with a free account",
   guestStudio:"As a guest you can use your Who I am card once it is revealed.", guestNone:"Reveal your Who I am card on Home first.",
@@ -4226,6 +4374,7 @@ const TH = () => store.get("tarotHist", []);
 function saveTarotReading(){
   if(!TS || TS.histSaved) return; TS.histSaved = true;
   const list = TH(); list.push({id:Date.now(), q:TS.q, spread:TR.spread, drawn:TS.drawn.map(d => ({id:d.id, rev:!!d.rev, pos:d.pos})), at:Date.now()}); store.set("tarotHist", list.slice(-30));
+  persistTS(); toast(t("trSaved"));
 }
 function openTarotReading(r){
   TR.spread = r.spread; saveTR();
