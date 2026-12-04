@@ -320,7 +320,7 @@ mutable:["变动","适应","季节末尾的星座，变化、适应并准备下�
 },
 cardText(o, base, M){
   const m = M && M[o.card];
-  const orig = m ? "\n## 完整释义（英文）\n正位：" + m.upright + "\n逆位：" + m.reversed : "";
+  const orig = m ? "\n## 完整释义\n正位：" + m.upright + "\n逆位：" + m.reversed : "";
   if(o.rank){ const s = SUIT[o.suitKey]; const name = s[0] + RANKN[o.rank];
     return [name, RANK[o.rank], s[2] + "\n" + RANKN[o.rank] + "：" + RANK[o.rank] + "。" + orig, m ? m.question : ""]; }
   const x = MAJ[o.card] || [o.card, "", ""];

@@ -301,6 +301,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 
 <link rel="stylesheet" href="home.css?v=33">
+<link rel="stylesheet" href="tools.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
 /* the header never widens the page on small phones */#app>.top{min-width:0}.top .brand .beta-badge{flex:none}@media (max-width:400px){.top .brand-name{letter-spacing:.14em}.top .brand{gap:7px}}</style>
@@ -506,6 +507,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 
     <!-- COSMIC LIBRARY · every tradition's signs, planets, cards and symbols (code in library.js, text in library/*.js) -->
     <section class="view scroll" id="v-library" aria-label="Library"><div class="lib" id="lib"></div></section>
+    <section class="view scroll" id="v-tools" aria-label="Astro tools"><div class="atl prc" id="atl"></div></section>
 
     <!-- FOUNDER CONTROL CENTER (private, outside the customer navigation) -->
     <section class="view scroll" id="v-founder" aria-label="Founder Control Center"><div class="fc" id="fc"></div></section>
@@ -715,6 +717,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 
 <script src="vendor/astronomy.browser.min.js"></script>
 <script src="natal.js?v=1"></script>
+<script src="astrotools.js?v=1"></script>
 <script src="horoscope.js?v=1"></script>
 <script>
 (() => {
@@ -1729,12 +1732,14 @@ function setLang(l){
   changed();
   homeOnLang();
   if(currentView === "library" && window.DTLibrary) DTLibrary.render();
+  if(currentView === "tools" && window.DTTools) DTTools.render();
+  loadMeanLang(l);
 }
 function showView(v){
   if(v === "founder" && H.persona !== "founder"){ toast(t("founderOnly")); v = "home"; if(location.hash === "#founder") history.replaceState(null, "", location.pathname + location.search); }
   const prevView = currentView; currentView = v;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-"+v));
-  const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination" || v === "library") ? "explore" : v === "calendar" ? "home" : v;
+  const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination" || v === "library" || v === "tools") ? "explore" : v === "calendar" ? "home" : v;
   if(v === "universe") renderUniverse();
   if(v === "account" && window.DTAccount) DTAccount.render();
   if(v === "tarot") renderTarot();
@@ -1744,6 +1749,7 @@ function showView(v){
   if(v === "divination") renderDivination();
   if(v === "academy") renderAcademy();
   if(v === "library" && window.DTLibrary) DTLibrary.render();
+  if(v === "tools" && window.DTTools) DTTools.render();
   if(v !== "library" && prevView === "library" && (location.hash || "").startsWith("#lib")) history.replaceState(null, "", location.pathname + location.search);
   $$(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view===navV ? "true":"false"));
   $$(".mainnav button").forEach(b => { if(b.dataset.view===navV) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
@@ -2139,7 +2145,15 @@ function SkyChart(svg, {interactive=true, onSelect=null, swipe=false, onSwipe=nu
 const H = Object.assign({persona:"member", trio:["MA14","MA01","MA03"], history:[], sel:2, guestRevealed:false, view:{}, topic:"abundance", flipped:[false,false,false]}, store.get("home", {}));
 H.flipped = [false,false,false];
 const saveH = () => store.set("home", {persona:H.persona, trio:H.trio, trioKey:H.trioKey || null, history:H.history.slice(-30), sel:H.sel, guestRevealed:H.guestRevealed, guest:H.guest || null, view:H.view, topic:H.topic});
-const DECK = {cards:[], byId:{}, back:null, meanings:{}};
+const DECK = {cards:[], byId:{}, back:null, meanings:{}, loc:{}, titleId:null};
+/* card meanings in the reader's language (deck/meanings-th.json, -zh, -zht); English until the file has loaded */
+const MEAN_LANG_P = {};
+function loadMeanLang(l){
+  if(l === "en" || MEAN_LANG_P[l] || !DECK.titleId) return MEAN_LANG_P[l];
+  return MEAN_LANG_P[l] = fetch("deck/meanings-" + l + ".json?v=1").then(r => r.json()).then(list => { const o = {}; list.forEach(m => { const id = DECK.titleId[m.name]; if(id) o[id] = m; }); DECK.loc[l] = o;
+    if(currentView === "tarot") renderTarot(); else if(currentView === "universe") renderUniverse(); }).catch(() => { delete MEAN_LANG_P[l]; });
+}
+function cardMean(id){ const L = DECK.loc[S.lang]; return (L && L[id]) || DECK.meanings[id]; }
 const LEGACY = {MA14:0, MA01:1, MA03:2}; // deck id -> existing CARDS index (approved affirmation library)
 const TOPICS = ["love","career","abundance","growth"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -2315,7 +2329,7 @@ function renderWhy(){
   const p = document.createElement("p");
   if(myWhy(id, i)) p.textContent = myWhy(id, i);
   else if(T.en["why"+id]) p.textContent = t("why"+id);
-  else { const m = DECK.meanings[id]; p.textContent = t("whyOther") + " " + (m ? m.upright : ""); }
+  else { const m = cardMean(id); p.textContent = t("whyOther") + " " + (m ? m.upright : ""); }
   body.appendChild(p);
   const r = document.createElement("p"); r.className = "rule"; r.textContent = vis ? t("whyGuest") : t("whyRule"); body.appendChild(r);
   if(vis && H.guest){ const gp = el("p", "rule"); gp.textContent = [H.guest.nick, H.guest.date, H.guest.tmode === "unknown" ? t("gfUnknownNote") : (H.guest.time || "") + " (" + t(H.guest.tmode === "exact" ? "gfExact" : "gfApprox") + ")", H.guest.place].filter(Boolean).join(" · "); body.appendChild(gp); }
@@ -2508,6 +2522,7 @@ async function homeInit(){
     const [deck, mean] = await Promise.all([fetch("deck/web-deck.json").then(r => r.json()), fetch("deck/meanings.json").then(r => r.json()).catch(() => [])]);
     DECK.cards = deck.cards; DECK.back = deck.back; deck.cards.forEach(c => DECK.byId[c.id] = c);
     (mean||[]).forEach(m => { const c = deck.cards.find(x => x.title === m.name); if(c) DECK.meanings[c.id] = m; });
+    DECK.titleId = {}; deck.cards.forEach(c => DECK.titleId[c.title] = c.id); loadMeanLang(S.lang);
     H.trio = H.trio.filter(id => DECK.byId[id]); if(H.trio.length !== 3 || new Set(H.trio).size !== 3) H.trio = ["MA14","MA01","MA03"];
     buildCards(); renderAff(); renderMF(); renderExplore(); renderUniverse();
   }catch(e){ /* deck unavailable: legacy artwork already shown */ }
@@ -2950,7 +2965,7 @@ function renderToday(pane){
     btn.onclick = () => revealDaily(day, id, wrap, btn);
   } else {
     btn.onclick = () => wrap.classList.toggle("hidden");
-    const m = DECK.meanings[claim.id];
+    const m = cardMean(claim.id);
     info.append(el("h3", "dc-name", card ? card.title : claim.id));
     info.append(el("div", "dc-status " + (claim.dup ? "dup" : "new"), claim.dup ? t("dcDup") : t("dcNew")));
     info.append(el("div", "dc-claim", "✦ " + (window.DTCredits && DTCredits.live ? tf("dcClaimLive", {n:DTCredits.status.dailyCard}) : t("dcClaim"))));
@@ -3138,7 +3153,7 @@ function uniHub(){
   const id = H.trio[UNI.role]; const info = el("div", "uni-info");
   info.append(el("h2", null, cardInfo(id).title), el("div", "uni-sub", t("uRole" + UNI.role)));
   const why = el("details", "why"); const sm = el("summary"); sm.append(el("span", null, t("uWhy") + " "), el("span", "tag soft", myWhy(id, UNI.role) ? t("myTag") : t("hSample"))); why.appendChild(sm);
-  const wb = el("div", "wbody"); const m = DECK.meanings[id]; wb.appendChild(el("p", null, myWhy(id, UNI.role) || (T.en["why"+id] ? t("why"+id) : t("whyOther") + " " + (m ? m.upright : "")))); why.appendChild(wb); info.appendChild(why);
+  const wb = el("div", "wbody"); const m = cardMean(id); wb.appendChild(el("p", null, myWhy(id, UNI.role) || (T.en["why"+id] ? t("why"+id) : t("whyOther") + " " + (m ? m.upright : "")))); why.appendChild(wb); info.appendChild(why);
   const sig = el("details", "why"); const s2 = el("summary"); s2.append(el("span", null, t("uSig"))); sig.appendChild(s2);
   const sb = el("div", "wbody"); const f = affFor(id); sb.appendChild(el("p", "uni-aff", f ? (S.lang==="th" ? affText(f.li, f.a) : `“${affText(f.li, f.a)}”`) : t("noAff"))); sig.appendChild(sb); sig.open = true; info.appendChild(sig);
   const hs = el("details", "why"); const s3 = el("summary"); s3.append(el("span", null, t("uHist"))); hs.appendChild(s3);
@@ -3428,7 +3443,7 @@ function updReading(){
   const side = $("#tr-side"); if(!side) return; side.textContent = ""; const sp = SPREADS[TR.spread]; persistTS();
   if(!TS.revealed.size) return;
   side.appendChild(el("div", "h-eyebrow", t("trYour")));
-  sp.p.forEach(([, , label], i) => { if(!TS.revealed.has(i)) return; const d = TS.drawn[i]; const c = DECK.byId[d.id]; const m = DECK.meanings[d.id];
+  sp.p.forEach(([, , label], i) => { if(!TS.revealed.has(i)) return; const d = TS.drawn[i]; const c = DECK.byId[d.id]; const m = cardMean(d.id);
     const para = el("div", "tr-para"); para.id = "tr-p" + i; para.tabIndex = -1;
     const h = el("b", null, `${i+1}. ${c.title}${d.rev ? " · " + t("trRevd") : ""}`); para.append(h, el("small", null, label));
     if(m) para.appendChild(el("p", null, d.rev ? m.reversed : m.upright));
@@ -3497,7 +3512,7 @@ function renderPractice(){
   const dep = el("div", "prc-depth"); dep.appendChild(el("span", null, t("prDepth")));
   const sg = el("div", "seg"); [["simple","dSimple"],["tech","dTech"]].forEach(([k, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-pressed", PR.depth === k ? "true" : "false"); b.onclick = () => { PR.depth = k; savePR(); renderPractice(); }; sg.appendChild(b); });
   dep.appendChild(sg); root.appendChild(dep);
-  const n = el("p", "note"); const mine = PR.m === "western" && MYC.chart; n.textContent = (mine ? t("myNote") : t("prSampleNote")) + " "; n.appendChild(el("span", "tag soft", mine ? t("myTag") : t("hSample"))); root.appendChild(n);
+  const n = el("p", "note"); const mine = (PR.m === "western" || (PR.m === "chinese" && window.DTTools)) && MYC.chart; n.textContent = (mine ? t("myNote") : t("prSampleNote")) + " "; n.appendChild(el("span", "tag soft", mine ? t("myTag") : t("hSample"))); root.appendChild(n);
 }
 const box2 = (cls) => el("div", "prc-card " + (cls || ""));
 /* --- Western: same chart engine as Home, birth chart + horoscope navigation --- */
@@ -3519,6 +3534,8 @@ function pWestern(body){
     side.appendChild(dl); if(MYC.chart) side.appendChild(myMethodNote()); }
   grid.appendChild(side); body.appendChild(grid);
   if(MYC.chart){ const nb = box2("my-natal"); myNatalWords(nb); body.appendChild(nb); }
+  if(window.DTTools && window.DTToolsText){ const tx = DTToolsText[S.lang === "zht" ? "zh" : S.lang] || DTToolsText.en; const row = el("div", "prc-ctl atl-links");
+    [["compare", 0], ["map", 1]].forEach(([k, i]) => { const b = el("button", "pill", toTrad && S.lang === "zht" ? toTrad(tx.tabs[i]) + " ↗" : tx.tabs[i] + " ↗"); b.type = "button"; b.onclick = () => DTTools.open(k); row.appendChild(b); }); body.appendChild(row); }
   wSky = SkyChart(w.querySelector("svg"), {onSelect:k => { cap.textContent = k ? `${t("planets")[k][0]} · ${fmtPos(SAMPLE.natal[k])}${houseTxt(SAMPLE.natal[k])} · ${t("planets")[k][1]}` : t("selectHint"); }, wheelZoom:false});
   wSky.set({view:"birth"}); cap.textContent = t("selectHint");
 }
@@ -3530,6 +3547,7 @@ const BZ = [ // Hour, Day, Month, Year (sample)
   {s:"甲", sp:"Jia", se:"Yang Wood", b:"戌", bp:"Xu", be:"Dog · Earth", tg:"偏財 Indirect Wealth"}];
 const ELC = {Wood:"#9DBFAC", Fire:"#E3A3A8", Earth:"#D8C6A7", Metal:"#C8D1DC", Water:"#A1C7DE"};
 function pBazi(body){
+  if(window.DTTools && DTTools.practiceBazi(body)) return;
   const grid = el("div", "prc-grid");
   const c = box2(); c.appendChild(el("h3", null, t("bzPillars")));
   const tb = el("div", "bz");
@@ -4705,7 +4723,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
 /* Small bridge for account.js (the account page behind the profile picture). */
-window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, get view(){ return currentView; }};
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
 })();
 </script>
 
@@ -4719,7 +4737,10 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="account.js?v=3" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
-<script src="library.js?v=1" defer></script>
+<script src="library.js?v=2" defer></script>
+<script src="tools-text.js?v=1" defer></script>
+<script src="tools-text-zht.js?v=1" defer></script>
+<script src="tools.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {
