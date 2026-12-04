@@ -6,11 +6,11 @@
   const cfg = window.DT_SUPABASE || {};
   const fnUrl = cfg.url ? cfg.url.replace(/\/$/, "") + "/functions/v1/trinorya" : null;
   const MSG = {
-    en: {login:"Sign in to get a real answer from Trinorya. Showing a sample.", credits:"Today's free credits are used up. Showing a sample.",
+    en: {login:"Sign in to get a real answer from Trinorya. Showing a sample.", credits:"Today's free credits and your beta credits are used up. Showing a sample.",
          off:"Trinorya is resting right now. Showing a sample.", cap:"Trinorya is resting right now. Showing a sample.",
          failed:"Trinorya could not answer just now. Showing a sample. No credits were used.", thinking:"Trinorya is reading the stars…",
          note:"AI-generated reading for reflection, not a certainty or professional advice.", profile:"Your saved birth data was used."},
-    th: {login:"เข้าสู่ระบบเพื่อรับคำตอบจริงจาก Trinorya ตอนนี้แสดงตัวอย่าง", credits:"เครดิตฟรีของวันนี้หมดแล้ว ตอนนี้แสดงตัวอย่าง",
+    th: {login:"เข้าสู่ระบบเพื่อรับคำตอบจริงจาก Trinorya ตอนนี้แสดงตัวอย่าง", credits:"เครดิตฟรีวันนี้และเครดิตเบต้าของคุณหมดแล้ว ตอนนี้แสดงตัวอย่าง",
          off:"Trinorya กำลังพัก ตอนนี้แสดงตัวอย่าง", cap:"Trinorya กำลังพัก ตอนนี้แสดงตัวอย่าง",
          failed:"Trinorya ตอบไม่ได้ในตอนนี้ แสดงตัวอย่างแทน ไม่มีการใช้เครดิต", thinking:"Trinorya กำลังอ่านดวงดาว…",
          note:"คำทำนายจาก AI เพื่อการไตร่ตรอง ไม่ใช่สิ่งแน่นอนหรือคำแนะนำจากผู้เชี่ยวชาญ", profile:"ใช้ข้อมูลวันเกิดที่บันทึกไว้"}

@@ -299,7 +299,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <link rel="stylesheet" href="home.css?v=32">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
-<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
+<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
+/* the header never widens the page on small phones */#app>.top{min-width:0}.top .brand .beta-badge{flex:none}@media (max-width:400px){.top .brand-name{letter-spacing:.14em}.top .brand{gap:7px}}</style>
 <style>/* Chart tone: thicker, deeper-lavender wheel lines and muted signs (matches the login astrolabe) */
 .sky .lay-mid>line[stroke="rgba(200,209,220,.35)"]{stroke:#6E5FA6;stroke-width:1.5}
 .sky .lay-mid>line[stroke="rgba(200,209,220,.18)"]{stroke:#5E5296;stroke-width:1.6}
@@ -2764,7 +2765,9 @@ function scopeCard(q){
 function askCredits(){ const st = window.DTTrinorya ? DTTrinorya.status : null; const live = !!(st && st.live);
   const c = $(".ask-credit"); if(!c) return; $("#ask-cred").textContent = live ? Math.max(0, st.limit - st.used) : 10;
   const b = c.querySelector("b"); if(b && b.childNodes[1]) b.childNodes[1].textContent = " / " + (live ? st.limit : 10) + " ";
-  const tg = c.querySelector(".tag"); if(tg) tg.hidden = live; }
+  const tg = c.querySelector(".tag"); if(tg) tg.hidden = live;
+  let wx = c.querySelector(".ask-wallet"); const CR = window.DTCredits;
+  if(live && CR && CR.live){ if(!wx){ wx = el("small", "ask-wallet"); c.appendChild(wx); } wx.textContent = tf("askWallet", {n:CR.balance}); } else if(wx) wx.remove(); }
 async function answer(q, ms){
   const th = $("#ask-thread"); let live = null;
   const TR = window.DTTrinorya;
@@ -2772,7 +2775,7 @@ async function answer(q, ms){
     crystal("thinking"); const wait = el("p", "ask-prev", TR.msg("thinking", S.lang)); th.appendChild(wait);
     const hist = ASKS.convs.slice(-3).filter(c => c.a).map(c => ({q:c.q, a:c.a}));
     live = await TR.ask({q, methods:ms, depth:ASKS.depth, lang:S.lang, useProfile:$("#ask-ctx").checked, history:hist});
-    wait.remove(); askCredits();
+    wait.remove(); askCredits(); if(window.DTCredits) DTCredits.refresh().then(askCredits);
     if(live.fallback){ toast(TR.msg(live.fallback, S.lang)); live = null; }
   }
   const A = live && live.answer;
@@ -2894,11 +2897,17 @@ function renderToday(pane){
     const m = DECK.meanings[claim.id];
     info.append(el("h3", "dc-name", card ? card.title : claim.id));
     info.append(el("div", "dc-status " + (claim.dup ? "dup" : "new"), claim.dup ? t("dcDup") : t("dcNew")));
-    info.append(el("div", "dc-claim", "✦ " + t("dcClaim")));
+    info.append(el("div", "dc-claim", "✦ " + (window.DTCredits && DTCredits.live ? tf("dcClaimLive", {n:DTCredits.status.dailyCard}) : t("dcClaim"))));
     if(m){ const box = el("div", "dc-msg"); box.append(el("b", null, t("dcMsg")), el("p", null, m.upright), el("b", null, t("dcQ")), el("p", "q", m.question), el("span", "tag soft", t("dcDraft"))); info.appendChild(box); }
   }
-  const wal = el("div", "dc-wallet"); wal.append(el("span", null, t("dcWallet")), el("b", null, (claim ? 10 : 0) + " / 10"), el("span", null, tf("dcCollected", {n:MF.collected.length})), el("span", "tag soft", t("hSample")));
+  const CR = window.DTCredits; const crLive = !!(CR && CR.live);
+  // a card revealed before signing in (or while offline) still earns today's credits once
+  if(crLive && claim && !CR.claimedToday) CR.claimDaily().then(r => { if(r && r.ok && !r.already && MF.tab === "today") renderMF(); });
+  const wal = el("div", "dc-wallet");
+  if(crLive) wal.append(el("span", null, t("dcWalletLive")), el("b", null, String(CR.balance)), el("span", null, tf("dcCollected", {n:MF.collected.length})));
+  else wal.append(el("span", null, t("dcWallet")), el("b", null, (claim ? 10 : 0) + " / 10"), el("span", null, tf("dcCollected", {n:MF.collected.length})), el("span", "tag soft", t("hSample")));
   info.appendChild(wal);
+  if(!crLive && !(CR && CR.status.signedIn) && claim) info.appendChild(el("p", "note", t("dcGuestKeep")));
   info.appendChild(el("p", "note dc-rules", t("dcRules")));
   dc.appendChild(info);
   // Ritual column
@@ -2925,6 +2934,7 @@ function revealDaily(day, id, wrap, btn){
   const dup = MF.collected.includes(id);
   MF.claims[day] = {id, dup, credits:10, at:Date.now()}; // one idempotent claim per day (device-local sample)
   if(!dup) MF.collected.push(id); saveMF();
+  if(window.DTCredits && DTCredits.live) DTCredits.claimDaily();
   const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
   wrap.classList.add("revealing");
   setTimeout(() => { wrap.classList.remove("hidden"); }, fast ? 0 : 450);
@@ -3141,12 +3151,22 @@ function uniPage(k){
       d.append(big, el("h3", null, sel.title));
       d.appendChild(dl([[t("dkEdition"), "Celestial Genesis · Divine"], [t("dkGroup"), sel.group + (sel.number ? " · " + sel.number : "")],
         [t("dkStatus"), owned ? t("dkOwned") + (dups > 1 ? " · " + tf("dkDup", {n:dups}) : "") : t("dkLocked")], [t("dkSel"), sel.working_selection ? t("dkWorking") : t("dkApproved")]]));
-      if(!owned){
+      const CR = window.DTCredits;
+      if(!owned && CR && CR.live && !isVisitor()){
+        const bal = CR.balance, price = CR.price("deck_artwork");
+        const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPriceLive", {p:price, b:bal})));
+        if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("crShort", {n:price - bal})));
+        const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = bal < price;
+        b.onclick = async () => { b.disabled = true; const r = await CR.spend("deck_artwork", sel.id);
+          if(r && r.ok){ toast(t("dkDone")); renderUniverse(); }
+          else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, (r.price || price) - (r.balance || 0))}) : t("crFail")); b.disabled = false; } };
+        u.append(b, el("p", "note", t("dkLiveNote"))); d.appendChild(u);
+      } else if(!owned){
         const bal = MF.claims[today()] ? 10 : 0, price = 40;
         const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPrice", {p:price, b:bal})));
         if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("dkShort", {n:price - bal})));
         const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = true; u.appendChild(b);
-        u.append(el("p", "note", t("dkUnlockNote")), el("span", "tag soft", t("hSample"))); d.appendChild(u);
+        u.append(el("p", "note", isVisitor() ? t("dkUnlockNote") : t("dkSignIn")), el("span", "tag soft", t("hSample"))); d.appendChild(u);
       } else { const w = go(t("hStudio") + " ↗", () => openStudioFor(sel.id)); d.appendChild(w); }
       d.appendChild(el("p", "note", t("dkMeaningFree")));
       lay.appendChild(d);
@@ -3283,7 +3303,14 @@ function tarotSetup(){
   rv.querySelector("input").onchange = e => { TR.rev = e.target.checked; saveTR(); };
   row.append(md, rv); box.appendChild(row);
   const go = el("button", "pill", t("trStart")); go.type = "button";
-  if(TR.sessions <= 0){ go.disabled = true; box.appendChild(el("p", "ask-warn", t("noSessions"))); }
+  if(TR.sessions <= 0){ go.disabled = true; box.appendChild(el("p", "ask-warn", t("noSessions")));
+    const CR = window.DTCredits;
+    if(CR && CR.live){ const p = CR.price("tarot_session"); const ex = el("button", "btn ghost", tf("trExtra", {p})); ex.type = "button"; ex.disabled = CR.balance < p;
+      ex.onclick = async () => { ex.disabled = true; const x = store.get("tarotExtra", {}); const n = x.day === today() ? (x.n || 0) + 1 : 1;
+        const r = await CR.spend("tarot_session", CR.dayISO() + "#" + n);
+        if(r && r.ok){ store.set("tarotExtra", {day:today(), n}); const s0 = store.get("tarot", {}); store.set("tarot", Object.assign({}, s0, {sessions:trLeft() + 1, day:today()})); TR.sessions = trLeft(); toast(t("trExtraDone")); renderTarot(); }
+        else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, p - CR.balance)}) : t("crFail")); ex.disabled = false; } };
+      box.appendChild(ex); } }
   const recent = TH().slice(-3).reverse(); if(recent.length){ const hl = el("div", "tr-hist"); hl.appendChild(el("div", "h-eyebrow", t("earlier"))); recent.forEach(r => { const b2 = el("button", "uni-item rd-row"); b2.type = "button"; b2.append(el("b", null, t(SPREADS[r.spread].l) + (r.q ? " · “" + r.q + "”" : "")), el("small", null, r.drawn.map(d => (DECK.byId[d.id] || {}).title + (d.rev ? " ↺" : "")).join(", "))); b2.onclick = () => openTarotReading(r); hl.appendChild(b2); }); setTimeout(() => box.appendChild(hl), 0); }
   go.onclick = () => { if(!DECK.cards.length) return; if(trLeft() <= 0){ toast(t("noSessions")); renderTarot(); return; }
     TRQ = ""; store.set("tarotQ", ""); TS = {q:qi.value.trim(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()}; saveTR(true); renderTarot(); };
@@ -4344,7 +4371,7 @@ Object.assign(T.zht, {hFounder:"創始人", sampleShort:"示例檔案 · 即時�
 const isFounder = () => H.persona === "founder";
 function ownedIds(){
   if(isVisitor()) return H.guestRevealed ? [H.trio[0]] : [];
-  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? MF.collected : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
+  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? MF.collected : []), ...(window.DTCredits ? DTCredits.unlocks : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
 }
 const roleOpen = i => !isVisitor() || (i === 0 && H.guestRevealed);
 function openStudioFor(id, aff){
@@ -4437,7 +4464,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
 /* Small bridge for account.js (the account page behind the profile picture). */
-window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, get view(){ return currentView; }};
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, get view(){ return currentView; }};
 })();
 </script>
 
@@ -4447,6 +4474,7 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="trinorya.js" defer></script>
+<script src="credits.js?v=1" defer></script>
 <script src="account.js?v=1" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
