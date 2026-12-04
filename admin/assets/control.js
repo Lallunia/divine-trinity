@@ -278,18 +278,86 @@
       card(null, table(['Utkast', 'Kanal', 'Status', ''], items.map((m) => [m.title, m.channel, m.status, m.example ? tag('Exempeldata') : (m.missionId ? h('button', { class: 'btn link', type: 'button', onclick: () => DT.select(m.missionId) }, 'Öppna') : '')]))));
   }
 
-  /* ---------- Kunder & support ---------- */
+  /* ---------- Kunder & support ----------
+     Beta-krediter (utan betalning): saldo, ge krediter, startkrediter och priser. Bara ägaren. */
   async function kunder() {
     const h = DT.h;
-    return page('Kunder & support', 'Medlemmar, uppsägningar, krediter, återbetalningar och supportärenden.',
-      card('Inte kopplat ännu',
-        h('p', null, 'Kundkonton finns i Supabase-projektet men kopplas in här först när du godkänner det. Ingen agent ser kunddata tills dess.'),
+    let x = null;
+    let loadErr = '';
+    try { x = await DT.api('/api/control/credits'); } catch (e) { loadErr = e.message; }
+    const notReady = !x;
+    const s = (x && x.settings) || {};
+    const prices = s.prices || {};
+    const n = (v) => (Number(v) || 0).toLocaleString('sv-SE');
+    const inp = (name, val, attrs) => h('input', Object.assign({ name, value: val == null ? '' : String(val), class: 'inp' }, attrs || {}));
+
+    const gMsg = h('p', { class: 'muted', role: 'status' });
+    const grant = h('form', { class: 'trn-form', onsubmit: async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const amount = Number(f.get('amount'));
+      const email = String(f.get('email')).trim();
+      if (!email || !amount) { gMsg.className = 'err'; gMsg.textContent = 'Fyll i e-post och antal.'; return; }
+      if (!confirm((amount > 0 ? 'Ge ' + amount + ' krediter till ' : 'Dra ' + (-amount) + ' krediter från ') + email + '?')) return;
+      try {
+        const r = await DT.api('/api/control/credits/grant', { method: 'POST', body: { email, amount, note: String(f.get('note') || '') } });
+        e.target.reset(); render();
+        setTimeout(() => { const m = document.getElementById('crGrantMsg'); if (m) { m.className = 'muted'; m.textContent = 'Klart. Nytt saldo för ' + email + ': ' + n(r.balance) + ' krediter.'; } }, 300);
+      } catch (err) { gMsg.className = 'err'; gMsg.textContent = err.message; }
+    } },
+      h('label', null, 'Kundens e-post', inp('email', '', { type: 'email', autocomplete: 'off', required: '' })),
+      h('label', null, 'Antal krediter (minus för att dra av)', inp('amount', 50, { type: 'number', min: '-10000', max: '10000', step: '1', required: '' })),
+      h('label', null, 'Meddelande till kunden (valfritt)', inp('note', '', { type: 'text', maxlength: '120', placeholder: 'Tack för att du testar!' })),
+      gMsg,
+      h('button', { type: 'submit', class: 'btn small' }, 'Ge krediter'));
+    gMsg.id = 'crGrantMsg';
+
+    const sMsg = h('p', { class: 'err', hidden: '' });
+    const settings = h('form', { class: 'trn-form', onsubmit: async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        await DT.api('/api/control/credits', { method: 'PUT', body: {
+          startCredits: Number(f.get('startCredits')), dailyCard: Number(f.get('dailyCard')),
+          prices: { deck_artwork: Number(f.get('deck_artwork')), tarot_session: Number(f.get('tarot_session')) } } });
+        render();
+      } catch (err) { sMsg.textContent = err.message; sMsg.hidden = false; }
+    } },
+      h('label', null, 'Startkrediter för nya konton', inp('startCredits', s.startCredits, { type: 'number', min: '0', max: '1000', step: '1' })),
+      h('label', null, 'Krediter för dagens kort', inp('dailyCard', s.dailyCard, { type: 'number', min: '0', max: '200', step: '1' })),
+      h('label', null, 'Pris: låsa upp en kortbild', inp('deck_artwork', prices.deck_artwork, { type: 'number', min: '0', max: '1000', step: '1' })),
+      h('label', null, 'Pris: extra tarotläsning', inp('tarot_session', prices.tarot_session, { type: 'number', min: '0', max: '1000', step: '1' })),
+      h('p', { class: 'muted' }, 'Trinorya kostar 1–3 krediter per metod (samma som i dag). Kunden använder dagens gratiskrediter först, sedan beta-krediterna.'),
+      sMsg,
+      h('button', { type: 'submit', class: 'btn small' }, 'Spara'));
+
+    const KIND = { grant: 'Gåva', spend: 'Köp', trinorya: 'Trinorya', refund: 'Återbetalt' };
+    const ITEM = { deck_artwork: 'Kortbild', tarot_session: 'Extra tarot', trinorya: 'Trinorya', admin: 'Från dig' };
+    const recent = (x && x.recent) || [];
+    const m = (x && x.month) || {};
+
+    return page('Kunder & support', 'Beta-krediter utan betalning, och senare medlemmar och supportärenden.',
+      notReady ? card('Beta-krediter är inte påslagna ännu',
+        h('p', null, 'Databasdelen saknas. Klistra in filen beta-krediter.sql i Supabase SQL Editor och tryck Run, så fungerar den här sidan.'),
+        h('p', { class: 'muted' }, loadErr)) : null,
+      notReady ? null : h('div', { class: 'cc-grid' },
+        card('Beta-krediter',
+          h('div', { class: 'kpis' },
+            kpi('Konton med krediter', n(x.wallets)), kpi('Krediter hos kunderna', n(x.totalBalance)),
+            kpi('Använda i månaden', n(m.spent)), kpi('Givna av dig i månaden', n(m.granted))),
+          h('p', { class: 'muted' }, 'Krediterna är gratis under betan. Köp av krediter visas som "Kommer snart" på sajten tills du godkänner en betaltjänst.')),
+        card('Ge krediter till en testare', grant)),
+      notReady ? null : h('div', { class: 'cc-grid' },
+        card('Regler och priser', settings),
+        card('Senaste händelser',
+          recent.length ? table(['När', 'Kund', 'Vad', 'Krediter'], recent.map((r) => [dt(r.at), r.email || '–', (KIND[r.kind] || r.kind) + (r.item ? ' · ' + (ITEM[r.item] || r.item) : ''), (r.delta > 0 ? '+' : '') + r.delta]))
+            : h('p', { class: 'muted' }, 'Inga köp eller gåvor ännu.'))),
+      card('Integritet',
         h('ul', { class: 'checks' },
-          h('li', { class: 'ok' }, 'Customer Support ser bara avidentifierade ärenden'),
-          h('li', { class: 'ok' }, 'Marketing & Creative ser inga privata kunduppgifter'),
+          h('li', { class: 'ok' }, 'Bara du ser e-post och saldon här, inte AI-teamet'),
+          h('li', { class: 'ok' }, 'Kunden ser bara sitt eget saldo och sin egen historik'),
           h('li', { class: 'bad' }, 'Ingen agent ser privata läsningar eller födelsedata'),
-          h('li', { class: 'info' }, 'Återbetalningar och integritetsärenden eskaleras alltid till dig'))),
-      card('Nyckeltal', example(), h('div', { class: 'kpis' }, kpi('Medlemmar', '—'), kpi('Uppsägningar', '—'), kpi('Kreditsaldo', '—'), kpi('Öppna ärenden', '—'))));
+          h('li', { class: 'info' }, 'Återbetalningar och integritetsärenden eskaleras alltid till dig'))));
   }
 
   /* ---------- Trinorya (kundernas assistent) ----------
