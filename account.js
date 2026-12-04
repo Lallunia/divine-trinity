@@ -21,7 +21,7 @@ Object.assign(T.en, {
   acName:"Display name", acNameHint:"Shown in the menu and when Trinorya greets you.", acEmail:"E-mail", acSymbol:"Profile symbol",
   acSymbolHint:"Pick a sign or symbol for your profile picture. Uploading your own photo comes in a later step.", acSave:"Save", acSaved:"Saved ✓",
   acSaveErr:"Could not save. Please try again.", acBirthHint:"Used to calculate your charts in My Universe, and by Trinorya when you allow personal context. Only you can see it.",
-  acDate:"Date of birth", acTime:"Time of birth", acPlace:"Place of birth", acPlaceHint:"City and country", acExact:"Exact", acApprox:"Approximate", acUnknown:"Unknown",
+  acDate:"Date of birth", acTime:"Time of birth", acPlace:"Place of birth", acPlaceHint:"City and country", acPlacePick:"Type and choose your city from the list, so the time zone and houses are right.", acPlaceFail:"The place list could not load. You can still save the name.", acExact:"Exact", acApprox:"Approximate", acUnknown:"Unknown",
   acUseGuest:"Use the details from this device ({d})", acNoBirth:"No birth details saved yet.", acToUni:"See your cosmic profile in My Universe ↗",
   acTriLive:"Free daily AI credits · real balance", acDailyCard:"Daily Card claim today", acDailyCardV:"{n} credits · sample, stored on this device",
   acPlan:"Membership", acGet:"Get more credits", acManage:"Manage membership", acPayLater:"Buying credits and plans comes in a later step. No payment can be made yet.",
@@ -49,7 +49,7 @@ Object.assign(T.th, {
   acName:"ชื่อที่แสดง", acNameHint:"แสดงในเมนูและเมื่อ Trinorya ทักทายคุณ", acEmail:"อีเมล", acSymbol:"สัญลักษณ์โปรไฟล์",
   acSymbolHint:"เลือกราศีหรือสัญลักษณ์เป็นรูปโปรไฟล์ การอัปโหลดรูปของคุณเองจะมาในขั้นตอนถัดไป", acSave:"บันทึก", acSaved:"บันทึกแล้ว ✓",
   acSaveErr:"บันทึกไม่ได้ ลองอีกครั้ง", acBirthHint:"ใช้คำนวณผังดวงในจักรวาลของฉัน และให้ Trinorya ใช้เมื่อคุณอนุญาต มีเพียงคุณที่เห็น",
-  acDate:"วันเกิด", acTime:"เวลาเกิด", acPlace:"สถานที่เกิด", acPlaceHint:"เมืองและประเทศ", acExact:"แน่นอน", acApprox:"โดยประมาณ", acUnknown:"ไม่ทราบ",
+  acDate:"วันเกิด", acTime:"เวลาเกิด", acPlace:"สถานที่เกิด", acPlaceHint:"เมืองและประเทศ", acPlacePick:"พิมพ์แล้วเลือกเมืองจากรายการ เพื่อให้เขตเวลาและเรือนถูกต้อง", acPlaceFail:"โหลดรายการสถานที่ไม่ได้ ยังบันทึกชื่อได้", acExact:"แน่นอน", acApprox:"โดยประมาณ", acUnknown:"ไม่ทราบ",
   acUseGuest:"ใช้ข้อมูลจากอุปกรณ์นี้ ({d})", acNoBirth:"ยังไม่มีข้อมูลวันเกิด", acToUni:"ดูโปรไฟล์ดวงในจักรวาลของฉัน ↗",
   acTriLive:"เครดิต AI ฟรีรายวัน · ยอดจริง", acDailyCard:"เครดิตจากไพ่ประจำวันวันนี้", acDailyCardV:"{n} เครดิต · ตัวอย่าง เก็บในอุปกรณ์นี้",
   acPlan:"สมาชิก", acGet:"รับเครดิตเพิ่ม", acManage:"จัดการสมาชิก", acPayLater:"การซื้อเครดิตและแพ็กเกจจะมาในขั้นตอนถัดไป ยังชำระเงินไม่ได้",
@@ -110,13 +110,14 @@ async function load(){
     if(window.DTTrinorya) await window.DTTrinorya.refresh().catch(() => {});
   }catch(e){ ACC.failed = true; }
   ACC.loaded = true;
+  document.dispatchEvent(new CustomEvent("dt-profile")); // index.html recalculates the birth chart
 }
 async function saveProfile(fields, metaFields){
   const c = sb(); if(!c || !ACC.user) return false;
   try{
     if(fields){ const { error } = await c.from("profiles").update(Object.assign({updated_at:new Date().toISOString()}, fields)).eq("id", ACC.user.id); if(error) return false; ACC.profile = Object.assign(ACC.profile || {}, fields); }
     if(metaFields){ const { data, error } = await c.auth.updateUser({data:metaFields}); if(error) return false; if(data && data.user) ACC.user = data.user; }
-    paintChip(); return true;
+    paintChip(); if(fields && fields.birth) document.dispatchEvent(new CustomEvent("dt-profile")); return true;
   }catch(e){ return false; }
 }
 async function exportData(){
@@ -254,19 +255,22 @@ function page(k){
   else if(k === "birth"){
     const b = (ACC.profile && ACC.profile.birth) || {};
     const dt = input("date", b.date || ""); const tm = input("time", b.time || ""); const pl = input("text", b.place || "", t("acPlaceHint")); pl.autocomplete = "off";
+    let geo = b.place && isFinite(parseFloat(b.lat)) ? {place:b.place, lat:b.lat, lon:b.lon, tz:b.tz} : null;
     let mode = b.tmode || (b.time ? "exact" : "exact");
     const seg = el("div", "seg"); [["exact","acExact"],["approx","acApprox"],["unknown","acUnknown"]].forEach(([v, l]) => { const x = el("button", null, t(l)); x.type = "button"; x.setAttribute("aria-pressed", mode === v ? "true" : "false");
       x.onclick = () => { mode = v; seg.querySelectorAll("button").forEach(y => y.setAttribute("aria-pressed", y === x ? "true" : "false")); tm.disabled = v === "unknown"; }; seg.appendChild(x); });
     tm.disabled = mode === "unknown";
     box.appendChild(el("p", "ac-hint", t("acBirthHint")));
     const g = typeof H !== "undefined" && H.guest && H.guest.date ? H.guest : null;
-    if(g && !b.date) box.appendChild(btn(tf("acUseGuest", {d:birthLine(g)}), () => { dt.value = g.date || ""; tm.value = g.time || ""; pl.value = g.place || ""; mode = g.tmode || "exact"; seg.querySelectorAll("button").forEach((y, i) => y.setAttribute("aria-pressed", ["exact","approx","unknown"][i] === mode ? "true" : "false")); tm.disabled = mode === "unknown"; }));
+    if(g && !b.date) box.appendChild(btn(tf("acUseGuest", {d:birthLine(g)}), () => { dt.value = g.date || ""; tm.value = g.time || ""; pl.value = g.place || ""; geo = g.place && isFinite(parseFloat(g.lat)) ? {place:g.place, lat:g.lat, lon:g.lon, tz:g.tz} : null; mode = g.tmode || "exact"; seg.querySelectorAll("button").forEach((y, i) => y.setAttribute("aria-pressed", ["exact","approx","unknown"][i] === mode ? "true" : "false")); tm.disabled = mode === "unknown"; }));
     sec(null, null, field(t("acDate"), dt));
     const tw = el("div", "ac-row"); tw.append(seg, tm); sec(null, null, field(t("acTime"), tw));
     sec(null, null, field(t("acPlace"), pl));
+    if(window.DTChart){ const pk = DTChart.attachPlaces(pl, {lang:() => S.lang, onPick:g => { geo = g; }, hint:() => t("acPlacePick"), failText:() => t("acPlaceFail")}); pk.setNote(geo); if(!geo) pk.setNote(null); }
     const save = btn(t("acSave"), async () => {
       if(!dt.value){ dt.focus(); return; }
-      save.disabled = true; const birth = Object.assign({}, b, {date:dt.value, tmode:mode, time:mode === "unknown" ? null : (tm.value || null), place:pl.value.trim() || null});
+      save.disabled = true; const place = pl.value.trim() || null, g2 = place && geo && geo.place === place ? geo : null;
+      const birth = Object.assign({}, b, {date:dt.value, tmode:mode, time:mode === "unknown" ? null : (tm.value || null), place, lat:g2 ? g2.lat : null, lon:g2 ? g2.lon : null, tz:g2 ? g2.tz : null});
       const ok = await saveProfile({birth}); save.disabled = false; flash(ok); }, "btn");
     box.append(save, status, btn(t("acToUni"), () => { if(typeof UNI !== "undefined") UNI.page = "pProfile"; showView("universe"); }));
   }
