@@ -135,8 +135,8 @@ article a{color:var(--peri);text-underline-offset:3px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="legal-text.js?v=1"></script>
-<script src="legal-text-asia.js?v=1"></script>
+<script src="legal-text.js?v=2"></script>
+<script src="legal-text-asia.js?v=2"></script>
 <script>
 (function(){
 const $ = s => document.querySelector(s);
@@ -164,8 +164,8 @@ let doc = docFromHash();
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function fill(s, ui){
-  const owner = C.owner ? esc(C.owner) : '<span class="ph">' + esc(ui.ownerMissing) + '</span>';
-  const email = C.email ? '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>' : '<span class="ph">' + esc(ui.emailMissing) + '</span>';
+  const owner = C.owner ? esc(C.owner) : esc(ui.ownerMissing);
+  const email = C.email ? '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>' : esc(ui.emailMissing);
   return s.replace(/\{OWNER\}/g, owner).replace(/\{EMAIL\}/g, email).replace(/\{UPDATED\}/g, esc(C.updated || ""));
 }
 function fmtDate(iso){

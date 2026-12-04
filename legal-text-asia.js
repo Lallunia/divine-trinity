@@ -8,7 +8,7 @@ const L = window.DT_LEGAL;
 L.th = {
   ui: {back:"← หน้าแรก", eyebrow:"ข้อกฎหมาย", privacy:"ความเป็นส่วนตัว", terms:"ข้อกำหนด", cookies:"คุกกี้",
        updated:"อัปเดตล่าสุด", beta:"ข้อความฉบับเบต้า จะได้รับการตรวจสอบโดยนักกฎหมายก่อนเปิดตัว Divine Trinity อย่างเป็นทางการ หากฉบับแปลต่างจากฉบับภาษาอังกฤษ ให้ใช้ฉบับภาษาอังกฤษ",
-       ownerMissing:"[กำลังเพิ่มชื่อผู้ควบคุมข้อมูล]", emailMissing:"[กำลังเพิ่มอีเมลติดต่อ]", toc:"ในหน้านี้", top:"กลับขึ้นด้านบน"},
+       ownerMissing:"ทีม Divine Trinity", emailMissing:"ช่องทางติดต่อที่จะเพิ่มไว้ที่นี่ระหว่างช่วงเบต้า", toc:"ในหน้านี้", top:"กลับขึ้นด้านบน"},
   privacy: {
     title: "นโยบายความเป็นส่วนตัว",
     lead: "ผังดวงกำเนิดของคุณเป็นเรื่องส่วนตัว นโยบายนี้อธิบายด้วยภาษาง่าย ๆ ว่าเราเก็บอะไร เพราะอะไร ใครช่วยเรา และคุณควบคุมข้อมูลของคุณได้อย่างไร",
@@ -152,7 +152,7 @@ L.th = {
 L.zh = {
   ui: {back:"← 首页", eyebrow:"法律信息", privacy:"隐私", terms:"条款", cookies:"Cookie",
        updated:"最后更新", beta:"这些文本为测试版，将在 Divine Trinity 正式上线前由律师审核。如译文与英文版本不一致，以英文版本为准。",
-       ownerMissing:"[数据控制者名称待补充]", emailMissing:"[联系邮箱待补充]", toc:"本页内容", top:"返回顶部"},
+       ownerMissing:"Divine Trinity 团队", emailMissing:"测试期间将在此处补充的联系地址", toc:"本页内容", top:"返回顶部"},
   privacy: {
     title: "隐私政策",
     lead: "你的出生星盘是私人的。本政策用简单的语言说明我们收集什么、为什么收集、谁在帮助我们，以及你如何保持掌控。",
@@ -304,8 +304,8 @@ window.DT_LEGAL.zht = {
   "cookies": "Cookie",
   "updated": "最後更新",
   "beta": "這些文字為測試版，將在 Divine Trinity 正式上線前由律師審核。如譯文與英文版本不一致，以英文版本為準。",
-  "ownerMissing": "[資料控制者名稱待補充]",
-  "emailMissing": "[聯絡信箱待補充]",
+  "ownerMissing": "Divine Trinity 團隊",
+  "emailMissing": "測試期間將在此處補充的聯絡地址",
   "toc": "本頁內容",
   "top": "回到頂端"
  },

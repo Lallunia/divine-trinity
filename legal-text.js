@@ -15,7 +15,7 @@ config: {
 en: {
   ui: {back:"← Home", eyebrow:"Legal", privacy:"Privacy", terms:"Terms", cookies:"Cookies",
        updated:"Last updated", beta:"Beta version of these texts. They will be reviewed by a lawyer before the full launch of Divine Trinity.",
-       ownerMissing:"[name of the data controller is being added]", emailMissing:"[contact e-mail is being added]", toc:"On this page", top:"Back to top"},
+       ownerMissing:"the Divine Trinity team", emailMissing:"the contact address that will be added here during the beta", toc:"On this page", top:"Back to top"},
   privacy: {
     title: "Privacy policy",
     lead: "Your birth chart is personal. This policy explains, in plain words, what we collect, why, who helps us, and how you stay in control.",
@@ -159,7 +159,7 @@ en: {
 sv: {
   ui: {back:"← Hem", eyebrow:"Juridik", privacy:"Integritet", terms:"Villkor", cookies:"Cookies",
        updated:"Senast uppdaterad", beta:"Betaversion av de här texterna. De granskas av en jurist innan Divine Trinity lanseras fullt ut.",
-       ownerMissing:"[namnet på den personuppgiftsansvariga läggs till]", emailMissing:"[kontaktadress läggs till]", toc:"På den här sidan", top:"Till början"},
+       ownerMissing:"Divine Trinity-teamet", emailMissing:"den kontaktadress som läggs till här under betan", toc:"På den här sidan", top:"Till början"},
   privacy: {
     title: "Integritetspolicy",
     lead: "Ditt födelsehoroskop är personligt. Här förklarar vi med enkla ord vad vi samlar in, varför, vilka som hjälper oss och hur du behåller kontrollen.",
