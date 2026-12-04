@@ -1360,3 +1360,46 @@ body.reduce .lib-spin,body.reduce .lib-hot{animation:none}
 /* phones: keep the header inside the screen (brand + Beta badge + four tools were 60px too wide at 390px) */
 @media (max-width:440px){.top .brand{min-width:0;gap:8px}.top .brand-logo{width:30px;height:30px}.top .brand-name{font-size:11px;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .beta-badge{padding:3px 5px;font-size:8.5px}}
 @media (max-width:360px){.top .brand-name{display:none}}
+
+/* ===== My Deck Collection: card types → decks → cards ===== */
+.dk-lead{margin:0 0 4px;color:var(--muted);font-family:var(--f-inter);font-size:14.5px;text-align:left}
+.dk-h{margin:4px 0 2px;font-family:"Cormorant Garamond",var(--f-body);font-weight:400;font-size:34px;color:var(--pearl)}
+.dk-crumb{appearance:none;border:0;background:none;padding:0;cursor:pointer;color:var(--h-peri,#A8B8FF);font-family:var(--f-inter);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.dk-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;width:100%;margin-top:8px}
+.dk-tile{appearance:none;font:inherit;color:inherit;text-align:left;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:20px;border-radius:20px;border:1px solid rgba(200,209,220,.14);background:linear-gradient(160deg,rgba(168,184,255,.08),rgba(232,180,238,.04) 50%,rgba(8,9,16,.4));overflow:hidden;width:100%}
+button.dk-tile{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+button.dk-tile:hover,button.dk-tile:focus-visible{border-color:rgba(168,184,255,.45);box-shadow:0 0 0 1px rgba(168,184,255,.15),0 20px 60px -20px rgba(142,223,232,.35);transform:translateY(-2px)}
+.dk-tile.soon{opacity:.85}
+.dk-ring{position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1px dashed rgba(168,184,255,.18);pointer-events:none}
+.dk-ring:after{content:"";position:absolute;inset:24px;border-radius:50%;border:1px solid rgba(232,180,238,.12)}
+.dk-fan{position:relative;height:190px;width:100%;margin:2px 0 14px}
+.dk-fan-card{position:absolute;left:50%;bottom:0;width:104px;aspect-ratio:2/3;transform-origin:50% 120%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.dk-fan-card img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.dk-fan-card:nth-child(1){transform:translateX(-50%) rotate(-14deg) translateX(-30px)}
+.dk-fan-card:nth-child(2){transform:translateX(-50%)}
+.dk-fan-card:nth-child(3){transform:translateX(-50%) rotate(14deg) translateX(30px)}
+.dk-ghost{position:absolute;left:50%;bottom:0;width:104px;aspect-ratio:2/3;transform:translateX(-50%);border-radius:9px;border:1px dashed rgba(200,209,220,.25);display:grid;place-items:center;font-size:30px;color:rgba(168,184,255,.55);background:rgba(255,255,255,.02)}
+.dk-ghost:before{content:"";position:absolute;inset:-1px;border-radius:9px;border:1px dashed rgba(200,209,220,.12);transform:rotate(-9deg)}
+.dk-tile h3{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-weight:500;font-size:25px;color:var(--pearl)}
+.dk-ed{font-family:var(--f-inter);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A8B8FF;margin-bottom:10px}
+.dk-bar{width:100%;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.dk-bar span{display:block;height:100%;background:linear-gradient(90deg,#8EDFE8,#A8B8FF,#E8B4EE)}
+.dk-meta{font-family:var(--f-inter);font-size:13px;color:var(--muted);margin-top:6px}
+.dk-open{margin-top:12px;border:1px solid rgba(168,184,255,.4);border-radius:30px;padding:8px 16px;font-family:var(--f-inter);font-size:13px;letter-spacing:.06em;color:var(--pearl)}
+.dk-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;width:100%}
+.dk-stats{display:flex;gap:8px}
+.dk-stat{border:1px solid rgba(200,209,220,.14);border-radius:14px;padding:8px 14px;min-width:92px;text-align:left}
+.dk-stat b{display:block;font-family:"Cormorant Garamond",var(--f-body);font-size:24px;font-weight:500;color:var(--pearl)}
+.dk-stat small{font-family:var(--f-inter);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dk-suits{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.dk-suits button{white-space:nowrap}
+.dk-legend{margin:0;font-family:var(--f-inter);font-size:13px;color:var(--muted);text-align:left}
+.dk-cards{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dk-group{display:flex;justify-content:space-between;font-family:var(--f-inter);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.dk-cards .uni-deck{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}
+.dk-cell{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dk-cell .deck-thumb{width:100%}
+.dk-name{font-family:var(--f-inter);font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck-thumb.own .deck-thumb-face{box-shadow:0 0 0 1px rgba(168,184,255,.4),0 8px 22px -8px rgba(142,223,232,.5)}
+.deck-thumb.own:after{content:"✓";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:rgba(8,9,16,.75);border:1px solid rgba(142,223,232,.6);font-size:10px;display:grid;place-items:center;color:#8EDFE8;z-index:2}
+@media (max-width:600px){.dk-stats{width:100%}.dk-stat{flex:1;min-width:0}.dk-cards .uni-deck{grid-template-columns:repeat(3,1fr)}.dk-h{font-size:28px}}
