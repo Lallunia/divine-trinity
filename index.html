@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=36">
+<link rel="stylesheet" href="home.css?v=37">
 <link rel="stylesheet" href="tools.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
@@ -3012,11 +3012,11 @@ function revealDaily(day, id, wrap, btn){
   const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
   btn.disabled = true;
   if(fast){ wrap.classList.remove("hidden"); setTimeout(renderMF, 50); return; }
-  /* Back first → 2½ fast turns where only the tier glow shows (never the face) → flash → the face. */
+  /* Back first → 5½ fast turns where only the tier glow shows (never the face) → flash → the face. */
   wrap.classList.add("spinning");
-  setTimeout(() => wrap.classList.add("flash"), 1420);
-  setTimeout(() => { wrap.classList.remove("spinning", "hidden"); wrap.classList.add("revealing"); }, 1600);
-  setTimeout(() => { wrap.classList.remove("flash", "revealing"); renderMF(); }, 2500);
+  setTimeout(() => wrap.classList.add("flash"), 2200);
+  setTimeout(() => { wrap.classList.remove("spinning", "hidden"); wrap.classList.add("revealing"); }, 2400);
+  setTimeout(() => { wrap.classList.remove("flash", "revealing"); renderMF(); }, 3300);
 }
 function renderIntents(pane){
   pane.appendChild(el("h2", "ex-h", t("inHead")));
