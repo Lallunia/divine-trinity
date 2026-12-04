@@ -515,8 +515,9 @@
 .dc-btn:focus-visible{outline:1.5px solid var(--platinum);outline-offset:8px}
 .dc-float{position:absolute;inset:0;transform-style:preserve-3d;--px:50;--py:40}
 .dc-card::before{content:"";position:absolute;inset:-6% -10% -12%;border-radius:50%;background:radial-gradient(closest-side,rgba(151,134,189,calc(.25 + .25*var(--holo))),transparent);filter:blur(8px);animation:plHalo 5s ease-in-out infinite}
-.dc-spin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform calc(.8s + .3s*var(--anim)) cubic-bezier(.45,.05,.2,1);animation:floaty 7s ease-in-out infinite}
-.nofloat .dc-spin{animation:none}
+.dc-spin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform calc(.8s + .3s*var(--anim)) cubic-bezier(.45,.05,.2,1)}
+.dc-float{animation:floaty 7s ease-in-out infinite}
+.nofloat .dc-float{animation:none}
 .dc-card.hidden .dc-spin{transform:rotateY(180deg)}
 .dc-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#0c0c14;box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 40px rgba(168,184,255,calc(.12 + .2*var(--holo)))}
 .dc-face::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.4px rgba(238,242,247,.6),inset 0 0 0 3px rgba(126,139,156,.3);pointer-events:none}
@@ -1360,3 +1361,80 @@ body.reduce .lib-spin,body.reduce .lib-hot{animation:none}
 /* phones: keep the header inside the screen (brand + Beta badge + four tools were 60px too wide at 390px) */
 @media (max-width:440px){.top .brand{min-width:0;gap:8px}.top .brand-logo{width:30px;height:30px}.top .brand-name{font-size:11px;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .beta-badge{padding:3px 5px;font-size:8.5px}}
 @media (max-width:360px){.top .brand-name{display:none}}
+
+/* ===== My Deck Collection: card types → decks → cards ===== */
+.dk-lead{margin:0 0 4px;color:var(--muted);font-family:var(--f-inter);font-size:14.5px;text-align:left}
+.dk-h{margin:4px 0 2px;font-family:"Cormorant Garamond",var(--f-body);font-weight:400;font-size:34px;color:var(--pearl)}
+.dk-crumb{appearance:none;border:0;background:none;padding:0;cursor:pointer;color:var(--h-peri,#A8B8FF);font-family:var(--f-inter);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.dk-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;width:100%;margin-top:8px}
+.dk-tile{appearance:none;font:inherit;color:inherit;text-align:left;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:20px;border-radius:20px;border:1px solid rgba(200,209,220,.14);background:linear-gradient(160deg,rgba(168,184,255,.08),rgba(232,180,238,.04) 50%,rgba(8,9,16,.4));overflow:hidden;width:100%}
+button.dk-tile{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+button.dk-tile:hover,button.dk-tile:focus-visible{border-color:rgba(168,184,255,.45);box-shadow:0 0 0 1px rgba(168,184,255,.15),0 20px 60px -20px rgba(142,223,232,.35);transform:translateY(-2px)}
+.dk-tile.soon{opacity:.85}
+.dk-ring{position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1px dashed rgba(168,184,255,.18);pointer-events:none}
+.dk-ring:after{content:"";position:absolute;inset:24px;border-radius:50%;border:1px solid rgba(232,180,238,.12)}
+.dk-fan{position:relative;height:190px;width:100%;margin:2px 0 14px}
+.dk-fan-card{position:absolute;left:50%;bottom:0;width:104px;aspect-ratio:2/3;transform-origin:50% 120%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.dk-fan-card img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.dk-fan-card:nth-child(1){transform:translateX(-50%) rotate(-14deg) translateX(-30px)}
+.dk-fan-card:nth-child(2){transform:translateX(-50%)}
+.dk-fan-card:nth-child(3){transform:translateX(-50%) rotate(14deg) translateX(30px)}
+.dk-ghost{position:absolute;left:50%;bottom:0;width:104px;aspect-ratio:2/3;transform:translateX(-50%);border-radius:9px;border:1px dashed rgba(200,209,220,.25);display:grid;place-items:center;font-size:30px;color:rgba(168,184,255,.55);background:rgba(255,255,255,.02)}
+.dk-ghost:before{content:"";position:absolute;inset:-1px;border-radius:9px;border:1px dashed rgba(200,209,220,.12);transform:rotate(-9deg)}
+.dk-tile h3{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-weight:500;font-size:25px;color:var(--pearl)}
+.dk-ed{font-family:var(--f-inter);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A8B8FF;margin-bottom:10px}
+.dk-bar{width:100%;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.dk-bar span{display:block;height:100%;background:linear-gradient(90deg,#8EDFE8,#A8B8FF,#E8B4EE)}
+.dk-meta{font-family:var(--f-inter);font-size:13px;color:var(--muted);margin-top:6px}
+.dk-open{margin-top:12px;border:1px solid rgba(168,184,255,.4);border-radius:30px;padding:8px 16px;font-family:var(--f-inter);font-size:13px;letter-spacing:.06em;color:var(--pearl)}
+.dk-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;width:100%}
+.dk-stats{display:flex;gap:8px}
+.dk-stat{border:1px solid rgba(200,209,220,.14);border-radius:14px;padding:8px 14px;min-width:92px;text-align:left}
+.dk-stat b{display:block;font-family:"Cormorant Garamond",var(--f-body);font-size:24px;font-weight:500;color:var(--pearl)}
+.dk-stat small{font-family:var(--f-inter);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dk-suits{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.dk-suits button{white-space:nowrap}
+.dk-legend{margin:0;font-family:var(--f-inter);font-size:13px;color:var(--muted);text-align:left}
+.dk-cards{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dk-group{display:flex;justify-content:space-between;font-family:var(--f-inter);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.dk-cards .uni-deck{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}
+.dk-cell{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dk-cell .deck-thumb{width:100%}
+.dk-name{font-family:var(--f-inter);font-size:10.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck-thumb.own .deck-thumb-face{box-shadow:0 0 0 1px rgba(168,184,255,.4),0 8px 22px -8px rgba(142,223,232,.5)}
+.deck-thumb.own:after{content:"✓";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:rgba(8,9,16,.75);border:1px solid rgba(142,223,232,.6);font-size:10px;display:grid;place-items:center;color:#8EDFE8;z-index:2}
+@media (max-width:600px){.dk-stats{width:100%}.dk-stat{flex:1;min-width:0}.dk-cards .uni-deck{grid-template-columns:repeat(3,1fr)}.dk-h{font-size:28px}}
+
+/* ===== Rarity tiers (one deck per tier) ===== */
+.tier-common{--tc:#D6DBE3;--tg:linear-gradient(135deg,#F3F6FA,#AEB6C2)}
+.tier-rare{--tc:#4FA3FF;--tg:linear-gradient(135deg,#9FD0FF,#2F7BFF)}
+.tier-epic{--tc:#A46BFF;--tg:linear-gradient(135deg,#D3B5FF,#7B3DFF)}
+.tier-legendary{--tc:#F2C14E;--tg:linear-gradient(135deg,#FFE7A3,#E09B1F)}
+.tier-mythic{--tc:#FF6FB5;--tg:linear-gradient(135deg,#FFB3DA,#F03C93)}
+.tier-divine{--tc:#9D6BFF;--tg:linear-gradient(120deg,#6A2CFF,#B48CFF 18%,#7FB8FF 34%,#C79BFF 48%,#FF9AD5 62%,#8CE6FF 76%,#9D6BFF 90%,#6A2CFF)}
+.dk-tier{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;font-family:var(--f-inter);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.dk-tier.tier-divine{color:#fff;border-color:transparent;background:var(--tg);background-size:300% 100%;animation:tierShift 6s linear infinite;text-shadow:0 1px 2px rgba(40,20,80,.5)}
+@keyframes tierShift{to{background-position:300% 0}}
+.dk-tile[class*="tier-"]{border-color:color-mix(in srgb,var(--tc) 28%,rgba(200,209,220,.14))}
+button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-shadow:0 0 0 1px rgba(180,140,255,.35),0 20px 60px -18px rgba(180,140,255,.55)}
+.dk-ghost[class*="tier-"]{border-color:color-mix(in srgb,var(--tc) 60%,transparent);color:var(--tc);box-shadow:0 0 30px -6px color-mix(in srgb,var(--tc) 60%,transparent),inset 0 0 24px -8px color-mix(in srgb,var(--tc) 60%,transparent)}
+.dk-fan.one .dk-fan-card{transform:translateX(-50%)}
+.dk-art svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto;overflow:visible}
+.dk-cards.tier-divine .deck-thumb.own .deck-thumb-face{box-shadow:0 0 0 1px rgba(180,140,255,.55),0 0 18px -4px rgba(180,140,255,.65),0 0 26px -10px rgba(127,212,255,.6)}
+
+/* ===== Daily card reveal: back → fast spin with tier glow (face hidden) → flash → face ===== */
+.dc-card{--tc:#9D6BFF}
+.dc-aura{position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),transparent 55%),var(--tg);background-size:100% 100%,300% 300%}
+.dc-flash{position:absolute;inset:-40%;border-radius:50%;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.85) 25%,color-mix(in srgb,var(--tc) 70%,transparent) 50%,transparent 75%)}
+.dc-card.spinning .dc-spin{animation:dcSpin 1.6s cubic-bezier(.5,.05,.35,1) forwards;transition:none}
+@keyframes dcSpin{0%{transform:rotateY(180deg) scale(1)}15%{transform:rotateY(240deg) scale(1.03)}100%{transform:rotateY(1080deg) scale(1.06)}}
+.dc-card.spinning .dc-front img{opacity:0}
+.dc-card.spinning .dc-aura{animation:dcAura 1.6s ease-in forwards}
+.dc-card.spinning .dc-front .dc-aura{opacity:1}
+@keyframes dcAura{0%{opacity:0;background-position:0 0,0% 50%}20%{opacity:1}100%{opacity:1;background-position:0 0,300% 50%}}
+.dc-card.spinning .dc-face{box-shadow:0 0 40px 6px var(--tc),0 0 90px 10px color-mix(in srgb,var(--tc) 60%,transparent)}
+.dc-card.spinning::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 70%,transparent),transparent);animation:none;opacity:1}
+.dc-card.flash .dc-flash{animation:dcFlash .7s ease-out forwards}
+@keyframes dcFlash{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.dc-card.flash .dc-face{animation:dcLand .9s ease-out}
+@keyframes dcLand{0%{box-shadow:0 0 60px 14px var(--tc),0 0 120px 30px color-mix(in srgb,var(--tc) 50%,transparent)}100%{box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 40px rgba(168,184,255,.2)}}

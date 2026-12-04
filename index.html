@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=33">
+<link rel="stylesheet" href="home.css?v=36">
 <link rel="stylesheet" href="tools.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
@@ -2146,6 +2146,9 @@ const H = Object.assign({persona:"member", trio:["MA14","MA01","MA03"], history:
 H.flipped = [false,false,false];
 const saveH = () => store.set("home", {persona:H.persona, trio:H.trio, trioKey:H.trioKey || null, history:H.history.slice(-30), sel:H.sel, guestRevealed:H.guestRevealed, guest:H.guest || null, view:H.view, topic:H.topic});
 const DECK = {cards:[], byId:{}, back:null, meanings:{}, loc:{}, titleId:null};
+// Rarity tiers, one full tarot deck each (Bow's collection roadmap). Every card takes its deck's tier.
+const DECK_TIERS = ["Common","Rare","Epic","Legendary","Mythic","Divine"];
+const cardTier = id => "Divine"; // Celestial Genesis is the Divine deck; other decks are not released yet
 /* card meanings in the reader's language (deck/meanings-th.json, -zh, -zht); English until the file has loaded */
 const MEAN_LANG_P = {};
 function loadMeanLang(l){
@@ -2953,9 +2956,9 @@ function renderToday(pane){
   const dc = el("div", "dc");
   dc.appendChild(el("div", "h-eyebrow", t("dcEyebrow")));
   const id = DECK.cards.length ? dailyPickFor(day) : null; const card = id ? DECK.byId[id] : null;
-  const wrap = el("div", "dc-card" + (claim ? "" : " hidden"));
+  const wrap = el("div", "dc-card tier-" + (id ? cardTier(id) : "Divine").toLowerCase() + (claim ? "" : " hidden"));
   const btn = el("button", "dc-btn"); btn.type = "button"; btn.setAttribute("aria-label", claim ? (card ? card.title : "") : t("dcTap"));
-  btn.innerHTML = `<div class="dc-float"><div class="dc-spin"><div class="dc-face dc-front"><img alt="" draggable="false"><i class="dc-holo"></i></div><div class="dc-face dc-back"><img alt="" draggable="false"><i class="dc-holo"></i></div></div></div><i class="dc-rays" aria-hidden="true"></i>`;
+  btn.innerHTML = `<div class="dc-float"><div class="dc-spin"><div class="dc-face dc-front"><img alt="" draggable="false"><i class="dc-holo"></i><i class="dc-aura"></i></div><div class="dc-face dc-back"><img alt="" draggable="false"><i class="dc-holo"></i><i class="dc-aura"></i></div></div></div><i class="dc-rays" aria-hidden="true"></i><i class="dc-flash" aria-hidden="true"></i>`;
   if(card) showPrintedFace(btn.querySelector(".dc-front img"), card, card.preview);
   if(DECK.back) btn.querySelector(".dc-back img").src = DECK.back.preview;
   wrap.appendChild(btn); dc.appendChild(wrap);
@@ -3007,9 +3010,13 @@ function revealDaily(day, id, wrap, btn){
   if(!dup) MF.collected.push(id); saveMF();
   if(window.DTCredits && DTCredits.live) DTCredits.claimDaily();
   const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  wrap.classList.add("revealing");
-  setTimeout(() => { wrap.classList.remove("hidden"); }, fast ? 0 : 450);
-  setTimeout(() => { wrap.classList.remove("revealing"); renderMF(); }, fast ? 50 : 1700);
+  btn.disabled = true;
+  if(fast){ wrap.classList.remove("hidden"); setTimeout(renderMF, 50); return; }
+  /* Back first → 2½ fast turns where only the tier glow shows (never the face) → flash → the face. */
+  wrap.classList.add("spinning");
+  setTimeout(() => wrap.classList.add("flash"), 1420);
+  setTimeout(() => { wrap.classList.remove("spinning", "hidden"); wrap.classList.add("revealing"); }, 1600);
+  setTimeout(() => { wrap.classList.remove("flash", "revealing"); renderMF(); }, 2500);
 }
 function renderIntents(pane){
   pane.appendChild(el("h2", "ex-h", t("inHead")));
@@ -3123,7 +3130,7 @@ function renderUniverse(){
   // sidebar / grouped menu
   const nav = el("nav", "uni-nav"); nav.setAttribute("aria-label", t("uTitle"));
   const home = el("button", "uni-link" + (!UNI.page ? " on" : ""), "✦ " + t("uTitle")); home.type = "button"; home.onclick = () => { UNI.page = null; renderUniverse(); }; nav.appendChild(home);
-  UGROUPS.forEach(([g, items]) => { nav.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-link" + (UNI.page === k ? " on" : ""), t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; renderUniverse(); $("#v-universe").scrollTop = 0; }; nav.appendChild(b); }); });
+  UGROUPS.forEach(([g, items]) => { nav.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-link" + (UNI.page === k ? " on" : ""), t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; UNI.dkType = UNI.dkDeck = UNI.deckSel = null; renderUniverse(); $("#v-universe").scrollTop = 0; }; nav.appendChild(b); }); });
   if(window.DTAccount && DTAccount.user){ const ac = el("button", "uni-link", t("uMoreAcc")); ac.type = "button"; ac.onclick = () => DTAccount.open("overview"); nav.appendChild(ac); }
   nav.appendChild(el("p", "note", t("uPrivacy")));
   const main = el("div", "uni-main");
@@ -3168,7 +3175,7 @@ function uniHub(){
   const mo = el("button", "uni-moment"); mo.type = "button"; mo.append(el("b", null, t("uMoment")), el("span", null, t("uMomentT") + " ↗")); mo.onclick = () => showView("home"); wrap.appendChild(mo);
   // grouped menu (mobile) — the desktop sidebar holds the same links
   const groups = el("div", "uni-groups");
-  UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; renderUniverse(); $("#v-universe").scrollTop = 0; }; gb.appendChild(b); }); groups.appendChild(gb); });
+  UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; UNI.dkType = UNI.dkDeck = UNI.deckSel = null; renderUniverse(); $("#v-universe").scrollTop = 0; }; gb.appendChild(b); }); groups.appendChild(gb); });
   if(window.DTAccount && DTAccount.user){ const gb = el("div", "uni-group"); const b = el("button", "uni-row", t("uMoreAcc")); b.type = "button"; b.onclick = () => DTAccount.open("overview"); gb.appendChild(b); groups.appendChild(gb); }
   wrap.appendChild(groups); wrap.appendChild(el("p", "note", t("uPrivacy")));
   return wrap;
@@ -3193,58 +3200,119 @@ function uniPage(k){
   else if(k === "pWall"){ box.append(go(t("wOpen"), () => showView("studio")), go(t("w3d"), () => showView("collection"))); }
   else if(k === "pMani"){ const n = Object.values(MF.intents).filter(v => v.text).length; box.append(el("p", null, n + " / 3 · " + t("inHead")), go(t("mOpenI"), () => { MF.tab = "intent"; saveMF(); renderMF(); showView("manifest"); }), go(t("mOpenV"), () => { MF.tab = "vision"; saveMF(); renderMF(); showView("manifest"); })); }
   else if(k === "pHomes"){ box.append(el("p", null, t("homesT")), el("span", "tag soft", t("soonTag"))); }
-  else if(k === "pDeck"){ box.append(dl([[t("deckPref"), "Celestial Genesis · Divine"]]), el("p", null, tf("deckN", {n:ownedIds().length})));
-    UNI.deckF = UNI.deckF || "all"; UNI.deckS = UNI.deckS || "all";
-    const bar = el("div", "deck-bar");
-    const f1 = el("div", "seg"); [["all","dkAll"],["own","dkOwn"],["miss","dkMiss"]].forEach(([v, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-pressed", UNI.deckF === v ? "true" : "false"); b.onclick = () => { UNI.deckF = v; renderUniverse(); }; f1.appendChild(b); });
-    const f2 = el("div", "seg"); [["all","dkSuitAll"],["Major Arcana","Major"],["Cups","Cups"],["Wands","Wands"],["Swords","Swords"],["Pentacles","Pentacles"]].forEach(([v, l]) => { const b = el("button", null, T.en[l] ? t(l) : l); b.type = "button"; b.setAttribute("aria-pressed", UNI.deckS === v ? "true" : "false"); b.onclick = () => { UNI.deckS = v; renderUniverse(); }; f2.appendChild(b); });
-    bar.append(f1, f2); box.appendChild(bar);
-    const lay = el("div", "deck-lay");
-    const g = el("div", "uni-deck");
-    const list = DECK.cards.filter(c => (UNI.deckS === "all" || c.group === UNI.deckS) && (UNI.deckF === "all" || (UNI.deckF === "own") === ownedIds().includes(c.id)));
-    list.forEach(card => {
-      const owned = ownedIds().includes(card.id);
-      const slot = el("button", "deck-thumb" + (UNI.deckSel === card.id ? " sel" : "")); slot.type = "button"; slot.setAttribute("aria-label", card.title + (owned ? "" : " (not collected)"));
-      const face = el("div", "deck-thumb-face");
-      const image = el("img", owned ? "" : "locked");
-      image.alt = ""; image.loading = "lazy"; image.title = card.title;
-      face.appendChild(image);
-      showPrintedFace(image, card, card.thumb);
-      slot.appendChild(face);
-      slot.onclick = () => { UNI.deckSel = card.id; renderUniverse(); requestAnimationFrame(() => { const d = $(".deck-detail"); d && matchMedia("(max-width:899px)").matches && d.scrollIntoView({block:"start", behavior:S.reduced ? "auto" : "smooth"}); }); };
-      g.appendChild(slot);
-    });
-    if(!list.length) g.appendChild(el("p", null, t("dkNone")));
-    lay.appendChild(g);
-    const sel = DECK.byId[UNI.deckSel];
-    if(sel){
-      const owned = ownedIds().includes(sel.id); const dups = Object.values(MF.claims).filter(c => c.id === sel.id).length;
-      const d = el("div", "deck-detail");
-      const big = el("div", "deck-big"); const bf = el("div", "deck-thumb-face"); const bi = el("img", owned ? "" : "locked"); bi.alt = sel.title; bf.appendChild(bi); showPrintedFace(bi, sel, sel.preview); big.appendChild(bf);
-      d.append(big, el("h3", null, sel.title));
-      d.appendChild(dl([[t("dkEdition"), "Celestial Genesis · Divine"], [t("dkGroup"), sel.group + (sel.number ? " · " + sel.number : "")],
-        [t("dkStatus"), owned ? t("dkOwned") + (dups > 1 ? " · " + tf("dkDup", {n:dups}) : "") : t("dkLocked")], [t("dkSel"), sel.working_selection ? t("dkWorking") : t("dkApproved")]]));
-      const CR = window.DTCredits;
-      if(!owned && CR && CR.live && !isVisitor()){
-        const bal = CR.balance, price = CR.price("deck_artwork");
-        const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPriceLive", {p:price, b:bal})));
-        if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("crShort", {n:price - bal})));
-        const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = bal < price;
-        b.onclick = async () => { b.disabled = true; const r = await CR.spend("deck_artwork", sel.id);
-          if(r && r.ok){ toast(t("dkDone")); renderUniverse(); }
-          else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, (r.price || price) - (r.balance || 0))}) : t("crFail")); b.disabled = false; } };
-        u.append(b, el("p", "note", t("dkLiveNote"))); d.appendChild(u);
-      } else if(!owned){
-        const bal = MF.claims[today()] ? 10 : 0, price = 40;
-        const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPrice", {p:price, b:bal})));
-        if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("dkShort", {n:price - bal})));
-        const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = true; u.appendChild(b);
-        u.append(el("p", "note", isVisitor() ? t("dkUnlockNote") : t("dkSignIn")), el("span", "tag soft", t("hSample"))); d.appendChild(u);
-      } else { const w = go(t("hStudio") + " ↗", () => openStudioFor(sel.id)); d.appendChild(w); }
-      d.appendChild(el("p", "note", t("dkMeaningFree")));
-      lay.appendChild(d);
-    } else lay.appendChild(el("div", "deck-detail empty", t("dkPick")));
-    box.appendChild(lay);
+  else if(k === "pDeck"){
+    /* Three steps: card types (Tarot, Oracle…) → decks of that type → the cards.
+       Cards you have show their face; cards you don't have show only the card back. */
+    const own = new Set(ownedIds()); const total = DECK.cards.length || 78;
+    const nOwn = DECK.cards.filter(c => own.has(c.id)).length;
+    const pct = Math.round(nOwn / total * 100);
+    const crumb = (label, fn) => { const b = el("button", "dk-crumb", "← " + label); b.type = "button"; b.onclick = () => { fn(); renderUniverse(); $("#v-universe").scrollTop = 0; }; return b; };
+    const backImg = (cls) => { const f = el("div", "deck-thumb-face"); const i = el("img", cls || ""); i.alt = ""; i.loading = "lazy"; f.appendChild(i); if(DECK.back) showPrintedFace(i, DECK.back, DECK.back.thumb); return f; };
+    /* Rarity: one full tarot deck per tier (Bow's collection roadmap). Celestial Genesis is the Divine deck. */
+    const tierTag = (tr) => { const s = el("span", "dk-tier tier-" + tr.toLowerCase(), t("tier" + tr)); return s; };
+    const fan = (ids) => { const w = el("div", "dk-fan"); ids.forEach(id => { const s = el("div", "dk-fan-card"); if(id === "BACK") s.appendChild(backImg()); else { const f = el("div", "deck-thumb-face"); const i = el("img"); i.alt = ""; i.loading = "lazy"; f.appendChild(i); showPrintedFace(i, DECK.byId[id], DECK.byId[id].thumb); s.appendChild(f); } w.appendChild(s); }); if(ids.length === 1) w.classList.add("one"); return w; };
+    const ghost = (g, tr) => { const w = el("div", "dk-fan"); const gh = el("div", "dk-ghost" + (tr ? " tier-" + tr.toLowerCase() : ""), g); w.appendChild(gh); return w; };
+    const bar = () => { const b = el("div", "dk-bar"); const s = el("span"); s.style.width = pct + "%"; b.appendChild(s); return b; };
+    // the deck shows the first three cards this person received; nothing yet → only the card back
+    const firstIds = () => { const ids = ownedIds().filter(id => DECK.byId[id]).slice(0, 3); return ids.length ? ids : ["BACK"]; };
+    /* Made-up artwork for each type of cards: never real cards from the collection. */
+    const typeArt = (kind) => { const w = el("div", "dk-fan dk-art"); const sym = {tarot:"✶", oracle:"☾", lenormand:"✧"}[kind];
+      w.innerHTML = `<svg viewBox="0 0 240 190" aria-hidden="true"><defs><linearGradient id="ga-${kind}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8EDFE8"/><stop offset=".5" stop-color="#A8B8FF"/><stop offset="1" stop-color="#E8B4EE"/></linearGradient>
+        <radialGradient id="gr-${kind}"><stop offset="0" stop-color="#A8B8FF" stop-opacity=".35"/><stop offset="1" stop-color="#A8B8FF" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="120" cy="98" r="88" fill="url(#gr-${kind})"/><circle cx="120" cy="98" r="78" fill="none" stroke="url(#ga-${kind})" stroke-opacity=".35" stroke-dasharray="2 5"/><ellipse cx="120" cy="98" rx="104" ry="30" fill="none" stroke="url(#ga-${kind})" stroke-opacity=".25" transform="rotate(-18 120 98)"/>
+        ${[-16, 0, 16].map((r, n) => `<g transform="rotate(${r} 120 190)"><rect x="${96}" y="${34 - (n === 1 ? 6 : 0)}" width="48" height="76" rx="6" fill="rgba(12,12,20,.85)" stroke="url(#ga-${kind})" stroke-width="1.4"/><rect x="${101}" y="${39 - (n === 1 ? 6 : 0)}" width="38" height="66" rx="3" fill="none" stroke="url(#ga-${kind})" stroke-opacity=".45"/></g>`).join("")}
+        ${kind === "tarot" ? `<g fill="none" stroke="#E9ECF3" stroke-opacity=".85" stroke-width="1.1"><circle cx="120" cy="61" r="9"/>${Array.from({length:8}, (_, i) => { const a = i * Math.PI / 4; return `<line x1="${120 + Math.cos(a) * 12}" y1="${61 + Math.sin(a) * 12}" x2="${120 + Math.cos(a) * 17}" y2="${61 + Math.sin(a) * 17}"/>`; }).join("")}</g>`
+          : kind === "oracle" ? `<g fill="none" stroke="#E9ECF3" stroke-opacity=".85" stroke-width="1.1"><path d="M104 62 Q120 48 136 62 Q120 76 104 62Z"/><circle cx="120" cy="62" r="4.5"/><path d="M120 44v-5M108 47l-3-4M132 47l3-4"/></g>`
+          : `<g fill="#E9ECF3" fill-opacity=".85">${Array.from({length:9}, (_, i) => `<circle cx="${110 + (i % 3) * 10}" cy="${52 + Math.floor(i / 3) * 10}" r="${i === 4 ? 2.6 : 1.4}"/>`).join("")}</g>`}
+        <g fill="#fff">${[[30,40,1.2],[205,30,1],[214,140,1.4],[24,150,1],[70,18,.8],[176,176,.9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity=".7"/>`).join("")}</g>
+        <text x="120" y="182" text-anchor="middle" fill="url(#ga-${kind})" font-size="13">${sym}</text></svg>`;
+      return w; };
+    const tile = (o) => { const d = el(o.soon ? "div" : "button", "dk-tile" + (o.soon ? " soon" : "") + (o.tier ? " tier-" + o.tier.toLowerCase() : "")); if(!o.soon){ d.type = "button"; d.onclick = () => { o.open(); renderUniverse(); $("#v-universe").scrollTop = 0; }; }
+      d.append(el("div", "dk-ring"), o.art);
+      if(o.tier) d.appendChild(tierTag(o.tier));
+      d.append(el("h3", null, o.name), el("div", "dk-ed", o.ed));
+      if(o.soon) d.appendChild(el("span", "tag soft", t("dkSoon")));
+      else { if(o.progress){ d.append(bar(), el("div", "dk-meta", tf("dkCount", {n:nOwn, t:total}))); } d.appendChild(el("span", "dk-open", o.btn + " →")); }
+      return d; };
+    if(!UNI.dkType){
+      box.appendChild(el("p", "dk-lead", t("dkTypesLead")));
+      const g = el("div", "dk-shelf");
+      g.append(
+        tile({name:t("dkTarot"), ed:tf("dkTarotEd", {n:DECK_TIERS.length}), art:typeArt("tarot"), btn:t("dkSeeDecks"), open:() => { UNI.dkType = "tarot"; }}),
+        tile({name:t("dkOracle"), ed:t("dkOracleEd"), art:typeArt("oracle"), soon:true}),
+        tile({name:t("dkLenormand"), ed:t("dkLenormandEd"), art:typeArt("lenormand"), soon:true}));
+      box.appendChild(g);
+    }
+    else if(!UNI.dkDeck){
+      box.append(crumb(t("dkTypes"), () => { UNI.dkType = null; }), el("h2", "dk-h", t("dkTarot")), el("p", "dk-lead", t("dkDecksLead")));
+      const g = el("div", "dk-shelf");
+      g.appendChild(tile({name:"Celestial Genesis", tier:"Divine", ed:t("dkCgEd"), art:fan(firstIds()), btn:t("dkOpenDeck"), progress:true, open:() => { UNI.dkDeck = "cg"; }}));
+      DECK_TIERS.filter(tr => tr !== "Divine").forEach(tr => g.appendChild(tile({name:tf("dkTierDeck", {t:t("tier" + tr)}), tier:tr, ed:t("dkTierEd"), art:ghost("✦", tr), soon:true})));
+      box.appendChild(g);
+    }
+    else {
+      UNI.deckF = UNI.deckF || "all"; UNI.deckS = UNI.deckS || "all";
+      box.append(crumb(t("dkTarot"), () => { UNI.dkDeck = null; UNI.deckSel = null; }));
+      const top = el("div", "dk-top"); const tt = el("div"); tt.append(tierTag("Divine"), el("h2", "dk-h", "Celestial Genesis"), el("p", "dk-lead", t("dkCgEd")));
+      const st = el("div", "dk-stats"); [[nOwn, "dkStatHave"], [total - nOwn, "dkStatMiss"], [pct + "%", "dkStatDone"]].forEach(([n, l]) => { const s = el("div", "dk-stat"); s.append(el("b", null, String(n)), el("small", null, t(l))); st.appendChild(s); });
+      top.append(tt, st); box.appendChild(top);
+      const fbar = el("div", "deck-bar");
+      const f1 = el("div", "seg"); [["all","dkAll"],["own","dkOwn"],["miss","dkMiss"]].forEach(([v, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-pressed", UNI.deckF === v ? "true" : "false"); b.onclick = () => { UNI.deckF = v; renderUniverse(); }; f1.appendChild(b); });
+      const f2 = el("div", "seg dk-suits"); [["all","dkSuitAll"],["Major Arcana","Major"],["Cups","Cups"],["Wands","Wands"],["Swords","Swords"],["Pentacles","Pentacles"]].forEach(([v, l]) => { const b = el("button", null, T.en[l] ? t(l) : l); b.type = "button"; b.setAttribute("aria-pressed", UNI.deckS === v ? "true" : "false"); b.onclick = () => { UNI.deckS = v; renderUniverse(); }; f2.appendChild(b); });
+      fbar.append(f1, f2); box.appendChild(fbar);
+      box.appendChild(el("p", "dk-legend", t("dkLegend")));
+      const lay = el("div", "deck-lay"); const col = el("div", "dk-cards tier-divine");
+      let any = false;
+      ["Major Arcana", "Cups", "Wands", "Swords", "Pentacles"].forEach(grp => {
+        if(UNI.deckS !== "all" && UNI.deckS !== grp) return;
+        const all = DECK.cards.filter(c => c.group === grp);
+        const list = all.filter(c => UNI.deckF === "all" || (UNI.deckF === "own") === own.has(c.id));
+        if(!list.length) return; any = true;
+        const hd = el("div", "dk-group"); hd.append(el("span", null, grp === "Major Arcana" ? t("Major") : (T.en[grp] ? t(grp) : grp)), el("span", null, all.filter(c => own.has(c.id)).length + " / " + all.length)); col.appendChild(hd);
+        const g = el("div", "uni-deck");
+        list.forEach(card => {
+          const owned = own.has(card.id);
+          const slot = el("button", "deck-thumb" + (owned ? " own" : " miss") + (UNI.deckSel === card.id ? " sel" : "")); slot.type = "button"; slot.setAttribute("aria-label", owned ? card.title : t("dkHidden"));
+          if(owned){ const face = el("div", "deck-thumb-face"); const image = el("img"); image.alt = ""; image.loading = "lazy"; image.title = card.title; face.appendChild(image); showPrintedFace(image, card, card.thumb); slot.appendChild(face); }
+          else slot.appendChild(backImg());
+          slot.onclick = () => { UNI.deckSel = card.id; renderUniverse(); requestAnimationFrame(() => { const d = $(".deck-detail"); d && matchMedia("(max-width:899px)").matches && d.scrollIntoView({block:"start", behavior:S.reduced ? "auto" : "smooth"}); }); };
+          const cell = el("div", "dk-cell"); cell.append(slot, el("div", "dk-name", owned ? card.title : "? ? ?"));
+          g.appendChild(cell);
+        });
+        col.appendChild(g);
+      });
+      if(!any) col.appendChild(el("p", null, t("dkNone")));
+      lay.appendChild(col);
+      const sel = DECK.byId[UNI.deckSel];
+      if(sel){
+        const owned = own.has(sel.id); const dups = Object.values(MF.claims).filter(c => c.id === sel.id).length;
+        const d = el("div", "deck-detail");
+        const big = el("div", "deck-big"); if(owned){ const bf = el("div", "deck-thumb-face"); const bi = el("img"); bi.alt = sel.title; bf.appendChild(bi); showPrintedFace(bi, sel, sel.preview); big.appendChild(bf); } else { const bf = backImg(); const bi = bf.querySelector("img"); bi.alt = t("dkHidden"); if(DECK.back) showPrintedFace(bi, DECK.back, DECK.back.preview); big.appendChild(bf); }
+        d.append(big, el("h3", null, sel.title));
+        d.appendChild(dl([[t("dkEdition"), "Celestial Genesis · Divine"], [t("dkGroup"), sel.group + (sel.number ? " · " + sel.number : "")],
+          [t("dkStatus"), owned ? t("dkOwned") + (dups > 1 ? " · " + tf("dkDup", {n:dups}) : "") : t("dkLocked")], [t("dkSel"), sel.working_selection ? t("dkWorking") : t("dkApproved")]]));
+        const CR = window.DTCredits;
+        if(!owned && CR && CR.live && !isVisitor()){
+          const bal = CR.balance, price = CR.price("deck_artwork");
+          const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPriceLive", {p:price, b:bal})));
+          if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("crShort", {n:price - bal})));
+          const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = bal < price;
+          b.onclick = async () => { b.disabled = true; const r = await CR.spend("deck_artwork", sel.id);
+            if(r && r.ok){ toast(t("dkDone")); renderUniverse(); }
+            else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, (r.price || price) - (r.balance || 0))}) : t("crFail")); b.disabled = false; } };
+          u.append(b, el("p", "note", t("dkLiveNote"))); d.appendChild(u);
+        } else if(!owned){
+          const bal = MF.claims[today()] ? 10 : 0, price = 40;
+          const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPrice", {p:price, b:bal})));
+          if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("dkShort", {n:price - bal})));
+          const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = true; u.appendChild(b);
+          u.append(el("p", "note", isVisitor() ? t("dkUnlockNote") : t("dkSignIn")), el("span", "tag soft", t("hSample"))); d.appendChild(u);
+        } else { const w = go(t("hStudio") + " ↗", () => openStudioFor(sel.id)); d.appendChild(w); }
+        d.appendChild(el("p", "note", t("dkMeaningFree")));
+        lay.appendChild(d);
+      } else lay.appendChild(el("div", "deck-detail empty", t("dkPick")));
+      box.appendChild(lay);
+    }
   }
   else if(k === "pCal"){ box.append(go(t("calEyebrow") + " ↗", () => showView("calendar"))); }
   else if(k === "pMember"){ const claimed = !!MF.claims[today()];
@@ -4278,6 +4346,8 @@ function ichingTable(){
 /* ================= C3 · CHINESE INTERFACE (DT-034–035: Simplified and Traditional before Swedish) =================
    Core interface strings are translated; any string without a translation falls back to English.
    Machine-drafted translations, marked for native review before release. */
+Object.assign(T.en, {dkSoon:"Coming soon", dkCount:"{n} of {t} collected", dkTypesLead:"Choose a type of cards to see your decks.", dkTarot:"Tarot", dkTarotEd:"{n} decks · one per rarity tier", tierCommon:"Common", tierRare:"Rare", tierEpic:"Epic", tierLegendary:"Legendary", tierMythic:"Mythic", tierDivine:"Divine", dkTierDeck:"{t} deck", dkTierEd:"Tarot · 78 cards · name coming", dkOracle:"Oracle cards", dkOracleEd:"Intuitive guidance decks", dkLenormand:"Lenormand", dkLenormandEd:"36-card European tradition", dkSeeDecks:"See decks", dkTypes:"All card types", dkDecksLead:"Choose a deck to see which cards you have collected.", dkCgEd:"Divine edition · 78 cards", dkOpenDeck:"Open deck", dkMoreTarot:"More tarot decks", dkMoreTarotEd:"New decks are on the way", dkStatHave:"Collected", dkStatMiss:"Missing", dkStatDone:"Complete", dkLegend:"Cards you have show their face. Cards you don't have yet show only the card back.", dkHidden:"Card not collected yet"});
+Object.assign(T.th, {dkSoon:"เร็ว ๆ นี้", dkCount:"สะสมแล้ว {n} จาก {t}", dkTypesLead:"เลือกประเภทไพ่เพื่อดูสำรับของคุณ", dkTarot:"ไพ่ทาโรต์", dkTarotEd:"{n} สำรับ · หนึ่งสำรับต่อระดับ", tierCommon:"Common", tierRare:"Rare", tierEpic:"Epic", tierLegendary:"Legendary", tierMythic:"Mythic", tierDivine:"Divine", dkTierDeck:"สำรับ {t}", dkTierEd:"ทาโรต์ · 78 ใบ · ชื่อกำลังจะมา", dkOracle:"ไพ่ออราเคิล", dkOracleEd:"สำรับนำทางด้วยญาณหยั่งรู้", dkLenormand:"เลอนอร์มองด์", dkLenormandEd:"ไพ่ยุโรป 36 ใบ", dkSeeDecks:"ดูสำรับ", dkTypes:"ไพ่ทุกประเภท", dkDecksLead:"เลือกสำรับเพื่อดูว่าคุณสะสมไพ่ใบไหนแล้ว", dkCgEd:"รุ่น Divine · 78 ใบ", dkOpenDeck:"เปิดสำรับ", dkMoreTarot:"สำรับทาโรต์เพิ่มเติม", dkMoreTarotEd:"สำรับใหม่กำลังมา", dkStatHave:"สะสมแล้ว", dkStatMiss:"ยังไม่มี", dkStatDone:"ครบแล้ว", dkLegend:"ไพ่ที่คุณมีจะแสดงหน้าไพ่ ไพ่ที่ยังไม่มีจะแสดงเฉพาะด้านหลัง", dkHidden:"ยังไม่ได้สะสมไพ่ใบนี้"});
 T.zh = Object.assign({}, T.en, {
   brandShort:"DIVINE TRINITY", navHome:"首页", navExplore:"探索", navAsk:"问 Trinorya", navAskShort:"Trinorya", navManifest:"显化", navUniverse:"我的宇宙", navUniverseShort:"宇宙",
   hSample:"示例数据", hSampleBar:"使用虚构示例档案的预览。行星位置、指引和卡牌说明均为示意，并非计算出的星盘。", hMember:"会员示例", hVisitor:"访客",
