@@ -1,0 +1,22 @@
+{
+  "Confirm sign up": {
+    "file": "supabase/confirm-signup.html",
+    "subject": "Divine Trinity · Confirm your e-mail / ยืนยันอีเมล / 确认邮箱"
+  },
+  "Reset password": {
+    "file": "supabase/reset-password.html",
+    "subject": "Divine Trinity · New password / รหัสผ่านใหม่ / 新密码"
+  },
+  "Magic link": {
+    "file": "supabase/magic-link.html",
+    "subject": "Divine Trinity · Your sign-in link / ลิงก์เข้าสู่ระบบ / 登录链接"
+  },
+  "Change email address": {
+    "file": "supabase/change-email.html",
+    "subject": "Divine Trinity · Confirm new e-mail / ยืนยันอีเมลใหม่ / 确认新邮箱"
+  },
+  "Invite user": {
+    "file": "supabase/invite.html",
+    "subject": "Divine Trinity · You are invited / คำเชิญ / 邀请"
+  }
+}
