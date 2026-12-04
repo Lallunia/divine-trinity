@@ -3,7 +3,8 @@
 
 Run:  python3 emails/build.py
 Writes emails/supabase/*.html (paste into Supabase > Authentication > Emails)
-and emails/preview.html (open in a browser to see every e-mail in every language).
+and emails/preview.html (open in a browser to see every e-mail in every language),
+plus emails/demo/<name>-<lang>.html, shown by the site's e-mail preview (demo.js).
 
 Each template holds all four site languages (en, th, zh, zht). Supabase picks the
 one matching the user's saved language (user_metadata.lang, set by auth.js);
@@ -85,10 +86,27 @@ EMAILS = {
     },
 }
 
+# Demo-only e-mails: shown in the site's e-mail preview, never pasted into Supabase and never sent.
+# Real sending needs a company, a sender address and an SMTP service (see README).
+DEMO_EMAILS = {
+    "receipt": {
+        "name": "Credit receipt (demo)", "link": SITE + "index.html#account",
+        "en":  ("Receipt · demo", "Thank you for your order", "Order DT-DEMO-0001 · 300 credits. This is how a receipt will look once payments open. During the beta nothing is charged and no credits are added.", "See my credits",
+                "Seller details, VAT and the right of withdrawal are added here when the company is registered.", "Questions about an order? Reply to this e-mail once the contact address is added."),
+        "th":  ("ใบเสร็จ · ตัวอย่าง", "ขอบคุณสำหรับคำสั่งซื้อ", "คำสั่งซื้อ DT-DEMO-0001 · 300 เครดิต นี่คือหน้าตาของใบเสร็จเมื่อเปิดการชำระเงิน ระหว่างช่วงเบต้าไม่มีการเรียกเก็บเงินและไม่มีการเพิ่มเครดิต", "ดูเครดิตของฉัน",
+                "ข้อมูลผู้ขาย ภาษีมูลค่าเพิ่ม และสิทธิ์การยกเลิก จะเพิ่มที่นี่เมื่อจดทะเบียนบริษัทแล้ว", "มีคำถามเกี่ยวกับคำสั่งซื้อ ตอบกลับอีเมลนี้ได้เมื่อมีที่อยู่ติดต่อแล้ว"),
+        "zh":  ("收据 · 演示", "感谢你的订单", "订单 DT-DEMO-0001 · 300 积分。这是开放付款后收据的样子。测试期间不会扣款，也不会增加积分。", "查看我的积分",
+                "公司注册后，这里会加上卖方信息、增值税和退货权说明。", "对订单有疑问？添加联系地址后可直接回复此邮件。"),
+        "zht": ("收據 · 示範", "感謝你的訂單", "訂單 DT-DEMO-0001 · 300 積分。這是開放付款後收據的樣子。測試期間不會扣款，也不會增加積分。", "查看我的積分",
+                "公司註冊後，這裡會加上賣方資訊、增值稅和退貨權說明。", "對訂單有疑問？新增聯絡地址後可直接回覆此郵件。"),
+    },
+}
+
 def block(lang, texts, link, new_email):
-    eyebrow, title, body, button = (html.escape(x) for x in texts)
+    eyebrow, title, body, button = (html.escape(x) for x in texts[:4])
     body = body.replace("{new}", '<span style="color:#EEF2F7;font-weight:600">' + new_email + "</span>")
     c = {k: html.escape(v) for k, v in COMMON[lang].items()}
+    if len(texts) > 4: c["valid"], c["ignore"] = html.escape(texts[4]), html.escape(texts[5])
     f = FONT[lang]
     ls = "0" if lang != "en" else ".3em"
     return f"""
@@ -137,6 +155,7 @@ def foot_of(block_html):
 
 def build():
     out = ROOT / "supabase"; out.mkdir(exist_ok=True)
+    demo = ROOT / "demo"; demo.mkdir(exist_ok=True)  # one file per e-mail and language, for the site's preview
     previews, subjects = [], {}
     for key, e in EMAILS.items():
         blocks = {l: block(l, e[l], e["link"], "{{ .NewEmail }}") for l in LANGS}
@@ -159,6 +178,13 @@ def build():
             p = page(body, e["supabase"]).replace("@@FOOT@@", foot)
             p = p.replace("{{ .ConfirmationURL }}", SITE + "login.html#example").replace("{{ .NewEmail }}", "new@example.com")
             previews.append((e["supabase"], l, p))
+            (demo / f"{key}-{l}.html").write_text(p.replace(LOGO, "../../brand/email-logo.png"), encoding="utf-8")
+    for key, e in DEMO_EMAILS.items():
+        for l in LANGS:
+            foot, body = foot_of(block(l, e[l], e["link"], ""))
+            p = page(body, e["name"]).replace("@@FOOT@@", foot)
+            previews.append((e["name"], l, p))
+            (demo / f"{key}-{l}.html").write_text(p.replace(LOGO, "../../brand/email-logo.png"), encoding="utf-8")
     (ROOT / "subjects.json").write_text(json.dumps(subjects, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     frames = "\n".join(
         f'<section><h2>{html.escape(name)} · {l.upper()}</h2><iframe loading="lazy" srcdoc="{html.escape(p, quote=True)}"></iframe></section>'

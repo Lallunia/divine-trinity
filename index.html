@@ -710,7 +710,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
       <div class="timeline"><span data-i18n="tlLabel">Time</span><input type="range" id="o-time" min="-365" max="365" step="1" value="0" aria-label="Time travel in days"><output id="o-timeout">Present moment</output><button class="chip" type="button" id="o-timeback" hidden data-i18n="tlReturn">Return to present</button></div>
       <div class="tl-list" id="o-tl"></div>
       <p class="note" id="o-tlnote" style="text-align:left;max-width:none;margin:0" data-i18n="tlNote">Time travel and real positions arrive with the verified calculation engine.</p>
-      <div class="obs-ask"><span data-i18n="obsAsk">Ask Trinorya about this chart · Western astrology</span><button class="chip" type="button" data-go="ask" data-i18n="askSoon">Later step</button></div>
+      <div class="obs-ask"><span data-i18n="obsAsk">Ask Trinorya about this chart · Western astrology</span><button class="chip" type="button" data-go="ask" data-i18n="askSoon">Ask ↗</button></div>
     </div>
   </div>
 </div>
@@ -1801,7 +1801,7 @@ Object.assign(T.en, {brandShort:"DIVINE TRINITY",
   lSign:"Sign",lHouse:"House",lNatal:"Natal",lTransit:"Transit",lAspect:"Aspect",noAspect:"No major aspect within 8°",
   iNote:"Sample position. Whole Sign houses from a fictional Aries rising. Not a calculated sky.",
   tlLabel:"Time",tlNow:"Present moment",tlNote:"Time travel and real positions arrive with the verified calculation engine.",
-  obsAsk:"Ask Trinorya about this chart · Western astrology",askSoon:"Later step",dimHint:"Drag to rotate",selectHint:"Select a planet",
+  obsAsk:"Ask Trinorya about this chart · Western astrology",askSoon:"Ask ↗",dimHint:"Drag to rotate",selectHint:"Select a planet",
   exEyebrow:"Explore",exTitle:"Every tradition, one open sky",exText:"The searchable directory, the world map and the individual practice pages come in a later build step. The tiles below show the planned order only.",
   exSearch:"Search methods, traditions and topics",exPlanned:"Planned",
   askTitle:"Ask Trinorya",askText:"One guide for every supported method. Conversations, calculations and credit confirmations are built in a later step. Nothing you type here is sent anywhere.",
@@ -1849,7 +1849,7 @@ Object.assign(T.th, {brandShort:"DIVINE TRINITY",
   lSign:"ราศี",lHouse:"เรือน",lNatal:"กำเนิด",lTransit:"ดาวจร",lAspect:"มุมสัมพันธ์",noAspect:"ไม่มีมุมหลักภายใน 8°",
   iNote:"ตำแหน่งตัวอย่าง ใช้ระบบเรือนแบบ Whole Sign จากลัคนาราศีเมษสมมติ ไม่ใช่ท้องฟ้าที่คำนวณจริง",
   tlLabel:"เวลา",tlNow:"ขณะปัจจุบัน",tlNote:"การย้อนเวลาและตำแหน่งจริงจะมาพร้อมระบบคำนวณที่ตรวจสอบแล้ว",
-  obsAsk:"ถาม Trinorya เกี่ยวกับผังนี้ · โหราศาสตร์ตะวันตก",askSoon:"ขั้นตอนถัดไป",dimHint:"ลากเพื่อหมุน",selectHint:"เลือกดาว",
+  obsAsk:"ถาม Trinorya เกี่ยวกับผังนี้ · โหราศาสตร์ตะวันตก",askSoon:"ถาม ↗",dimHint:"ลากเพื่อหมุน",selectHint:"เลือกดาว",
   exEyebrow:"สำรวจ",exTitle:"ทุกศาสตร์ ใต้ท้องฟ้าเดียวกัน",exText:"สารบบที่ค้นหาได้ แผนที่โลก และหน้าของแต่ละศาสตร์จะมาในขั้นตอนถัดไป รายการด้านล่างแสดงลำดับที่วางแผนไว้เท่านั้น",
   exSearch:"ค้นหาศาสตร์ ประเพณี และหัวข้อ",exPlanned:"วางแผนไว้",
   askTitle:"ถาม Trinorya",askText:"ผู้นำทางหนึ่งเดียวสำหรับทุกศาสตร์ที่รองรับ บทสนทนา การคำนวณ และการยืนยันเครดิตจะสร้างในขั้นตอนถัดไป ข้อความที่พิมพ์ที่นี่จะไม่ถูกส่งไปที่ใด",
@@ -2446,7 +2446,7 @@ $$("#o-viz button").forEach(b => b.addEventListener("click", () => {
 }));
 $$("[data-go]").forEach(b => b.addEventListener("click", () => {
   const g = b.dataset.go; if(OBS.open) closeObs();
-  if(g === "daily") showView("manifest"); else if(g === "calendar") showView("calendar"); else if(g === "continue"){ const h2 = TH(); if(h2.length) openTarotReading(h2[h2.length-1]); else showView("tarot"); } else if(g === "explore" || g === "ask") showView(g); else toast(t("soonToast"));
+  if(g === "daily") showView("manifest"); else if(g === "calendar") showView("calendar"); else if(g === "continue"){ const h2 = TH(); if(h2.length) openTarotReading(h2[h2.length-1]); else showView("tarot"); } else if(g === "explore" || g === "ask") showView(g); else showView("explore");
 }));
 $("#h-dailyFab").addEventListener("click", () => { MF.tab = "today"; saveMF(); renderMF(); showView("manifest"); });
 
@@ -2598,7 +2598,9 @@ function openMethod(tr, name){
   if(PRM[tr.id] && tr.id !== "tarot"){ EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); openPractice(tr.id); return; }
   if(name === "Tarot" || tr.id === "tarot" && name === "Tarot"){ EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved(); showView("tarot"); return; }
   EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved();
-  toast(tf("exSoon", {m:name}));
+  // No own page yet: open this tradition's shelf in the Cosmic Library (or the Library itself).
+  const shelf = window.DTLibrary && DTLibrary.shelfFor(tr.id);
+  if(shelf) DTLibrary.route("shelf:" + shelf); else showView("library");
 }
 function methodChip(tr, m){
   const b = el("button", "ex-chip"); b.type = "button"; b.style.setProperty("--acc", tr.acc);
@@ -3995,7 +3997,9 @@ function planTable(){
   const g = el("div", "plan-grid");
   [["planFree","$0","pf1",false],["planEss","$5.99","pf2",false],["planPlus","$11.99","pf3",true],["planInf","$29.99","pf4",false]].forEach(([n, p, f, cur]) => {
     const c = el("div", "plan" + (cur ? " cur" : "")); c.append(el("b", null, t(n)), el("div", "plan-p", p + " " + t("perMonth")), el("small", null, t(f)));
-    if(cur) c.appendChild(el("span", "tag soft", t("current"))); g.appendChild(c); });
+    if(cur) c.appendChild(el("span", "tag soft", t("current")));
+    else if(p !== "$0" && window.DTDemo){ const b = el("button", "chip", t("dmChoose")); b.type = "button"; b.onclick = () => DTDemo.checkout({plan:{name:t(n), price:p}}); c.appendChild(b); }
+    g.appendChild(c); });
   wrap.append(g, el("p", "note", t("plansNote"))); return wrap;
 }
 
@@ -4804,7 +4808,8 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="auth.js" defer></script>
 <script src="trinorya.js" defer></script>
 <script src="credits.js?v=1" defer></script>
-<script src="account.js?v=3" defer></script>
+<script src="account.js?v=4" defer></script>
+<script src="demo.js?v=1" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
 <script src="library.js?v=2" defer></script>
