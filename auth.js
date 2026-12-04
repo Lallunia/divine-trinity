@@ -21,6 +21,18 @@
     try{ const h = JSON.parse(localStorage.getItem("dt.home") || "null"); return h && h.guest && h.guest.date ? h.guest : null; }catch(e){ return null; }
   }
 
+  // Site language (shared Home preference). Saved on the account so Supabase e-mails use it.
+  function siteLang(){
+    try{ const l = (JSON.parse(localStorage.getItem("dt.prefs") || "{}") || {}).lang; return ["en","th","zh","zht"].includes(l) ? l : "en"; }catch(e){ return "en"; }
+  }
+  function syncLang(res){
+    try{
+      const u = res && res.data && res.data.user, l = siteLang();
+      if(client && u && (u.user_metadata || {}).lang !== l) client.auth.updateUser({ data:{ lang:l } }).catch(() => {});
+    }catch(e){}
+    return res;
+  }
+
   const notReady = () => Promise.resolve({ data:null, error:{ code:"not_configured", message:"not_configured" } });
 
   const DTAuth = {
@@ -29,10 +41,10 @@
     async session(){ if(!client) return null; const { data } = await client.auth.getSession(); return data.session || null; },
     async user(){ const s = await this.session(); return s ? s.user : null; },
     onChange(fn){ if(!client) return () => {}; const { data } = client.auth.onAuthStateChange((ev, s) => fn(ev, s)); return () => data.subscription.unsubscribe(); },
-    signIn(email, password){ return client ? client.auth.signInWithPassword({ email, password }) : notReady(); },
+    signIn(email, password){ return client ? client.auth.signInWithPassword({ email, password }).then(syncLang) : notReady(); },
     signUp(email, password, name){
       if(!client) return notReady();
-      const meta = { display_name: name || null };
+      const meta = { display_name: name || null, lang: siteLang() };
       const g = guestProfile(); if(g) meta.guest_birth = g;
       return client.auth.signUp({ email, password, options:{ data: meta, emailRedirectTo: loginUrl() } });
     },
