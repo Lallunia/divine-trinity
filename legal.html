@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy &amp; terms · Divine Trinity</title>
+<meta name="description" content="Privacy policy, terms of use and cookie information for Divine Trinity.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#080910">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Serif+Thai:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --midnight:#080910; --celestial:#12101E;
+  --silver:#C8D1DC; --platinum:#F3F6FA; --pearl:#EEF2F7;
+  --lav-2:#B7A7DA; --opal:#DCD5FF; --peri:#A8B8FF; --rose:#E3C0DF;
+  --muted:#A7AFBE; --faint:#6F7788; --line:rgba(200,209,220,.18); --line-strong:rgba(200,209,220,.38);
+  --f-display:"Cinzel","Times New Roman",serif;
+  --f-body:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --f-inter:"Inter",-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --f-thai:"Noto Serif Thai","Thonburi",serif;
+  --f-zh:"Noto Sans SC","PingFang SC",sans-serif;
+  --f-zht:"Noto Sans TC","PingFang TC",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--midnight);color:var(--pearl)}
+body{font-family:var(--f-inter);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body.l-th{--f-inter:var(--f-thai);--f-display:var(--f-thai);--f-body:var(--f-thai)}
+body.l-zh{--f-inter:var(--f-zh);--f-display:var(--f-zh);--f-body:var(--f-zh)}
+body.l-zht{--f-inter:var(--f-zht);--f-display:var(--f-zht);--f-body:var(--f-zht)}
+body:is(.l-th,.l-zh,.l-zht) :is(.eyebrow,.brand-name,.tabs a){letter-spacing:.02em!important;text-transform:none}
+:focus-visible{outline:1.5px solid var(--platinum);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.aurora{animation:none!important}}
+
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(40% 32% at 22% 20%, rgba(23,44,80,.5), transparent 70%),
+   radial-gradient(38% 30% at 82% 58%, rgba(61,36,99,.38), transparent 70%),
+   radial-gradient(60% 50% at 50% 42%, #1a1428 0%, var(--celestial) 55%, var(--midnight) 100%);
+  animation:drift 38s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) rotate(4deg) scale(1.06)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.3;
+  background-image:linear-gradient(rgba(168,184,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(168,184,255,.05) 1px,transparent 1px);
+  background-size:48px 48px;-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent)}
+
+.shell{position:relative;z-index:1;min-height:100vh;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 10px;
+  border-bottom:1px solid rgba(200,209,220,.10);background:linear-gradient(180deg,rgba(8,9,16,.92),rgba(8,9,16,.7));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none}
+.brand img{width:34px;height:34px;flex:none;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 50% 54%,#000 52%,transparent 71%);mask-image:radial-gradient(circle at 50% 54%,#000 52%,transparent 71%)}
+.brand-name{font-family:var(--f-display);font-size:12.5px;letter-spacing:.28em;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.brand-name{display:none}}
+.chip{appearance:none;border:1px solid var(--line);background:rgba(12,12,20,.45);color:var(--silver);border-radius:999px;height:32px;min-width:32px;padding:0 12px;
+  font-family:var(--f-inter);font-size:12px;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none;transition:border-color .3s,color .3s}
+.chip:hover{border-color:var(--line-strong);color:var(--platinum)}
+.tools{display:flex;gap:6px;flex:none}
+
+main{max-width:760px;margin:0 auto;padding:clamp(22px,5vw,56px) 0 32px}
+.eyebrow{font-family:var(--f-inter);font-size:12px;font-weight:500;letter-spacing:.34em;color:var(--lav-2);text-transform:uppercase}
+h1{margin:10px 0 10px;font-family:var(--f-body);font-weight:500;font-size:clamp(34px,8vw,52px);line-height:1.05;color:var(--pearl)}
+.lead{margin:0 0 8px;font-family:var(--f-body);font-size:clamp(19px,4.6vw,22px);line-height:1.45;color:var(--pearl);max-width:46ch}
+.updated{margin:0 0 22px;font-size:12.5px;color:var(--muted)}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(8,9,16,.55);margin:0 0 18px}
+.tabs a{display:flex;align-items:center;justify-content:center;height:40px;border-radius:999px;color:var(--muted);font-size:13.5px;letter-spacing:.02em;text-decoration:none;transition:background .25s,color .25s}
+.tabs a:hover{color:var(--pearl)}
+.tabs a[aria-current="page"]{color:var(--midnight);background:linear-gradient(180deg,#F3F6FA,#C8D1DC 60%,#aab4c4);box-shadow:0 4px 18px rgba(168,184,255,.25)}
+
+.beta{display:flex;gap:10px;align-items:flex-start;margin:0 0 22px;padding:12px 14px;border-radius:16px;border:1px solid rgba(227,192,223,.3);background:rgba(61,36,99,.22);
+  font-size:13px;line-height:1.55;color:var(--silver)}
+.beta b{color:var(--rose);font-weight:600}
+
+.toc{margin:0 0 26px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(12,12,20,.4)}
+.toc .eyebrow{font-size:11px;margin-bottom:8px}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px;font-size:13.5px;line-height:1.8}
+@media (max-width:560px){.toc ol{columns:1}}
+.toc a{color:var(--silver);text-decoration:none}
+.toc a:hover{color:var(--opal);text-decoration:underline;text-underline-offset:3px}
+
+article section{padding:20px 0;border-top:1px solid rgba(200,209,220,.10);scroll-margin-top:72px}
+article h2{margin:0 0 10px;font-family:var(--f-body);font-weight:500;font-size:clamp(23px,5.4vw,28px);line-height:1.2;color:var(--pearl)}
+article h2 .n{font-family:var(--f-inter);font-size:12px;color:var(--lav-2);letter-spacing:.1em;margin-right:10px;vertical-align:3px}
+article p,article li{font-size:15px;line-height:1.7;color:#D6DCE6}
+article p{margin:0 0 10px}
+article ul{margin:0 0 10px;padding-left:20px}
+article li{margin:0 0 6px}
+article li::marker{color:var(--lav-2)}
+article b{color:var(--platinum);font-weight:600}
+article i{font-style:normal;color:var(--opal)}
+article a{color:var(--peri);text-underline-offset:3px}
+.ph{color:var(--rose)!important;background:rgba(227,192,223,.1);border-radius:4px;padding:0 3px}
+
+.foot{max-width:760px;margin:0 auto;padding:18px 0 28px;border-top:1px solid rgba(200,209,220,.10);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:12.5px;color:var(--faint)}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--opal)}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="index.html" aria-label="Divine Trinity home">
+      <img src="brand/prism-symbol-160.png" alt="" width="34" height="34">
+      <span class="brand-name">THE DIVINE TRINITY</span>
+    </a>
+    <div class="tools">
+      <button class="chip" id="langBtn" type="button" aria-label="Language">EN</button>
+      <a class="chip" id="backLink" href="index.html">← Home</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="eyebrow" id="eyebrow">Legal</div>
+    <h1 id="ttl"></h1>
+    <p class="lead" id="lead"></p>
+    <p class="updated" id="upd"></p>
+    <nav class="tabs" aria-label="Legal pages">
+      <a href="#privacy" data-doc="privacy">Privacy</a>
+      <a href="#terms" data-doc="terms">Terms</a>
+      <a href="#cookies" data-doc="cookies">Cookies</a>
+    </nav>
+    <p class="beta" id="beta"></p>
+    <nav class="toc" id="toc" aria-labelledby="tocHead"><div class="eyebrow" id="tocHead">On this page</div><ol id="tocList"></ol></nav>
+    <article id="doc"></article>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script src="legal-text.js?v=1"></script>
+<script src="legal-text-asia.js?v=1"></script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const L = window.DT_LEGAL, C = L.config || {};
+const LANGS = ["en","sv","th","zh","zht"], LABEL = {en:"EN",sv:"SV",th:"ไทย",zh:"简体",zht:"繁體"};
+const SITE_LANGS = ["en","th","zh","zht"];
+const DOCS = ["privacy","terms","cookies"];
+
+const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+function pickLang(){
+  const q = new URLSearchParams(location.search).get("lang");
+  if(LANGS.includes(q)) return q;
+  const own = get("dt.legalLang"); if(LANGS.includes(own)) return own;
+  let p = {}; try{ p = JSON.parse(get("dt.prefs") || "{}") || {}; }catch(e){}
+  if(LANGS.includes(p.lang)) return p.lang;
+  const nav = (navigator.language || "").toLowerCase();
+  if(nav.startsWith("sv")) return "sv";
+  if(nav.startsWith("th")) return "th";
+  if(nav.startsWith("zh")) return /tw|hk|mo|hant/.test(nav) ? "zht" : "zh";
+  return "en";
+}
+let lang = pickLang();
+const docFromHash = () => { const h = location.hash.replace("#", "").split("-")[0]; return DOCS.includes(h) ? h : "privacy"; };
+let doc = docFromHash();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function fill(s, ui){
+  const owner = C.owner ? esc(C.owner) : '<span class="ph">' + esc(ui.ownerMissing) + '</span>';
+  const email = C.email ? '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>' : '<span class="ph">' + esc(ui.emailMissing) + '</span>';
+  return s.replace(/\{OWNER\}/g, owner).replace(/\{EMAIL\}/g, email).replace(/\{UPDATED\}/g, esc(C.updated || ""));
+}
+function fmtDate(iso){
+  try{ const loc = {en:"en-GB",sv:"sv-SE",th:"th-TH",zh:"zh-CN",zht:"zh-TW"}[lang];
+    return new Date(iso + "T12:00:00").toLocaleDateString(loc, {year:"numeric", month:"long", day:"numeric"}); }catch(e){ return iso; }
+}
+
+function render(){
+  const T = L[lang] || L.en, ui = T.ui, D = T[doc];
+  document.documentElement.lang = lang === "zht" ? "zh-Hant" : lang === "zh" ? "zh-Hans" : lang;
+  document.body.className = ["th","zh","zht"].includes(lang) ? "l-" + lang : "";
+  document.title = D.title + " · Divine Trinity";
+  $("#langBtn").textContent = LABEL[lang];
+  $("#backLink").textContent = ui.back;
+  $("#eyebrow").textContent = ui.eyebrow;
+  $("#ttl").textContent = D.title;
+  $("#lead").textContent = D.lead;
+  $("#upd").textContent = ui.updated + ": " + fmtDate(C.updated);
+  $("#beta").innerHTML = '<span aria-hidden="true">✦</span><span><b>Beta.</b> ' + esc(ui.beta) + '</span>';
+  $("#tocHead").textContent = ui.toc;
+  document.querySelectorAll(".tabs a").forEach(a => {
+    a.textContent = ui[a.dataset.doc];
+    if(a.dataset.doc === doc) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+
+  const toc = $("#tocList"), art = $("#doc");
+  toc.textContent = ""; art.textContent = "";
+  D.sections.forEach(([h, paras], i) => {
+    const id = doc + "-" + (i + 1);
+    const li = document.createElement("li"); const a = document.createElement("a"); a.href = "#" + id; a.textContent = h; li.appendChild(a); toc.appendChild(li);
+    const sec = document.createElement("section"); sec.id = id;
+    sec.innerHTML = '<h2><span class="n">' + String(i + 1).padStart(2, "0") + '</span>' + esc(h) + '</h2>';
+    let ul = null;
+    paras.forEach(p => {
+      if(p.startsWith("• ")){
+        if(!ul){ ul = document.createElement("ul"); sec.appendChild(ul); }
+        const item = document.createElement("li"); item.innerHTML = fill(p.slice(2), ui); ul.appendChild(item);
+      }else{
+        ul = null; const el = document.createElement("p"); el.innerHTML = fill(p, ui); sec.appendChild(el);
+      }
+    });
+    art.appendChild(sec);
+  });
+
+  const foot = $("#foot"); foot.textContent = "";
+  const parts = [["#privacy", ui.privacy], ["#terms", ui.terms], ["#cookies", ui.cookies], ["index.html", ui.back.replace(/^←\s*/, "")]];
+  parts.forEach(([href, txt]) => { const a = document.createElement("a"); a.href = href; a.textContent = txt; foot.appendChild(a); });
+  const c = document.createElement("span"); c.textContent = "© " + new Date().getFullYear() + " Divine Trinity"; foot.appendChild(c);
+}
+
+$("#langBtn").addEventListener("click", () => {
+  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  try{
+    localStorage.setItem("dt.legalLang", lang);
+    if(SITE_LANGS.includes(lang)){ const p = JSON.parse(localStorage.getItem("dt.prefs") || "{}") || {}; p.lang = lang; localStorage.setItem("dt.prefs", JSON.stringify(p)); }
+  }catch(e){}
+  render();
+});
+addEventListener("hashchange", () => {
+  const d = docFromHash(), sub = location.hash.includes("-");
+  if(d !== doc){ doc = d; render(); }
+  if(!sub) scrollTo({top:0});
+  else { const el = document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView(); }
+});
+render();
+if(location.hash.includes("-")){ const el = document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

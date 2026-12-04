@@ -11,6 +11,7 @@ const A = window.DTApp; if(!A) return;
 const {T, t, tf, el, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse} = A;
 
 Object.assign(T.en, {
+  acCookies:"Cookies & local storage", acRead:"Read ↗", acLegalT:"How we handle your data, and the rules for using Divine Trinity.",
   acTitle:"My account", acEyebrow:"Account & settings", acSub:"Your profile, credits and choices. Your astrology lives in My Universe.",
   acOverview:"Overview", acProfile:"Profile", acBirth:"Birth details", acCredits:"Credits & membership", acSettings:"Settings",
   acPrivacy:"Privacy & security", acHelp:"Help & terms", acSignOut:"Sign out", acSignedOut:"You are signed out.",
@@ -32,13 +33,14 @@ Object.assign(T.en, {
   acPw:"Change password", acPwNew:"New password", acPwRep:"Repeat new password", acPwShort:"Use at least 8 characters.", acPwMatch:"The passwords do not match.", acPwDone:"Password changed ✓",
   acExport:"Download my data", acExportT:"A file with your profile, birth details, saved items and this device's settings.", acExportBtn:"Download (.json)",
   acDevice:"This device", acDeviceT:"Clear the preview data saved in this browser (journal, wallpapers, settings). Your account is not affected.", acDeviceBtn:"Clear this device's data",
-  acDelete:"Delete account", acDeleteT:"Permanently deletes your account, birth details and saved items.", acDeleteLater:"Self-service deletion comes in a later step.",
-  acTerms:"Terms of service", acPrivPol:"Privacy policy", acContact:"Contact & support", acFaq:"Questions & answers", acLegalLater:"Being written · later step",
+  acDelete:"Delete account", acDeleteT:"Permanently deletes your account, birth details and saved items.", acDeleteLater:"During the beta, e-mail us and we delete everything within 30 days (see the privacy policy).",
+  acTerms:"Terms of use", acPrivPol:"Privacy policy", acContact:"Contact & support", acFaq:"Questions & answers", acLegalLater:"Being written · later step",
   acDisclaimer:"Divine Trinity is for reflection and inspiration, not a replacement for medical, legal or financial advice.",
   askMemoryV:"Off in this preview · manage it in My account → Settings",
   uMoreAcc:"Account & settings ↗", prEdit:"Edit birth details", prReal:"Your saved birth details", prNone:"Add your birth details in My account to calculate your charts."
 });
 Object.assign(T.th, {
+  acCookies:"คุกกี้และการจัดเก็บในเครื่อง", acRead:"อ่าน ↗", acLegalT:"วิธีที่เราดูแลข้อมูลของคุณ และกฎการใช้งาน Divine Trinity",
   acTitle:"บัญชีของฉัน", acEyebrow:"บัญชีและการตั้งค่า", acSub:"โปรไฟล์ เครดิต และตัวเลือกของคุณ ส่วนดวงของคุณอยู่ในจักรวาลของฉัน",
   acOverview:"ภาพรวม", acProfile:"โปรไฟล์", acBirth:"ข้อมูลวันเกิด", acCredits:"เครดิตและสมาชิก", acSettings:"การตั้งค่า",
   acPrivacy:"ความเป็นส่วนตัวและความปลอดภัย", acHelp:"ช่วยเหลือและข้อกำหนด", acSignOut:"ออกจากระบบ", acSignedOut:"ออกจากระบบแล้ว",
@@ -60,7 +62,7 @@ Object.assign(T.th, {
   acPw:"เปลี่ยนรหัสผ่าน", acPwNew:"รหัสผ่านใหม่", acPwRep:"ยืนยันรหัสผ่านใหม่", acPwShort:"ใช้อย่างน้อย 8 ตัวอักษร", acPwMatch:"รหัสผ่านไม่ตรงกัน", acPwDone:"เปลี่ยนรหัสผ่านแล้ว ✓",
   acExport:"ดาวน์โหลดข้อมูลของฉัน", acExportT:"ไฟล์ที่มีโปรไฟล์ ข้อมูลวันเกิด รายการที่บันทึก และการตั้งค่าของอุปกรณ์นี้", acExportBtn:"ดาวน์โหลด (.json)",
   acDevice:"อุปกรณ์นี้", acDeviceT:"ล้างข้อมูลตัวอย่างในเบราว์เซอร์นี้ (บันทึก วอลเปเปอร์ การตั้งค่า) บัญชีของคุณไม่ได้รับผลกระทบ", acDeviceBtn:"ล้างข้อมูลในอุปกรณ์นี้",
-  acDelete:"ลบบัญชี", acDeleteT:"ลบบัญชี ข้อมูลวันเกิด และรายการที่บันทึกอย่างถาวร", acDeleteLater:"การลบบัญชีด้วยตัวเองจะมาในขั้นตอนถัดไป",
+  acDelete:"ลบบัญชี", acDeleteT:"ลบบัญชี ข้อมูลวันเกิด และรายการที่บันทึกอย่างถาวร", acDeleteLater:"ระหว่างช่วงเบต้า ส่งอีเมลถึงเรา แล้วเราจะลบทุกอย่างภายใน 30 วัน (ดูนโยบายความเป็นส่วนตัว)",
   acTerms:"ข้อกำหนดการใช้งาน", acPrivPol:"นโยบายความเป็นส่วนตัว", acContact:"ติดต่อและช่วยเหลือ", acFaq:"คำถามที่พบบ่อย", acLegalLater:"กำลังเขียน · ขั้นตอนถัดไป",
   acDisclaimer:"Divine Trinity มีไว้เพื่อการไตร่ตรองและแรงบันดาลใจ ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน",
   askMemoryV:"ปิดอยู่ในตัวอย่างนี้ · จัดการได้ที่ บัญชีของฉัน → การตั้งค่า",
@@ -301,13 +303,16 @@ function page(k){
       pb.disabled = true; const r = await window.DTAuth.updatePassword(p1.value).catch(() => ({error:true})); pb.disabled = false;
       if(r && r.error){ ps.textContent = (r.error && r.error.message) || t("acSaveErr"); } else { ps.classList.remove("err"); ps.textContent = t("acPwDone"); p1.value = p2.value = ""; } });
     pw.append(pb, ps); sec(t("acPw"), null, pw);
+    { const a = el("a", "chip", t("acRead")); a.href = "legal.html#privacy"; a.target = "_blank"; a.rel = "noopener"; sec(t("acPrivPol"), t("acLegalT"), a); }
     sec(t("acExport"), t("acExportT"), btn(t("acExportBtn"), exportData));
     sec(t("acDevice"), t("acDeviceT"), btn(t("acDeviceBtn"), () => { if(!confirm(t("prefClearQ"))) return; Object.keys(localStorage).filter(x => x.startsWith("dt.") && x !== "dt.auth").forEach(x => localStorage.removeItem(x)); (typeof idb !== "undefined" ? idb.del() : Promise.resolve()).finally(() => location.reload()); }));
     const del = btn(t("acDelete"), () => {}); del.disabled = true; del.classList.add("danger");
-    const dw = el("div", "uni-act"); dw.append(del, later(t("acDeleteLater"))); sec(t("acDelete"), t("acDeleteT"), dw);
+    const dw = el("div", "uni-act"); dw.append(del); sec(t("acDelete"), t("acDeleteT"), dw).appendChild(el("p", "ac-hint", t("acDeleteLater")));
   }
   else if(k === "help"){
-    [["acFaq"],["acContact"],["acTerms"],["acPrivPol"]].forEach(([l]) => sec(t(l), null, later(t("acLegalLater"))));
+    const read = h => { const a = el("a", "chip", t("acRead")); a.href = "legal.html#" + h; a.target = "_blank"; a.rel = "noopener"; return a; };
+    [["acFaq"],["acContact"]].forEach(([l]) => sec(t(l), null, later(t("acLegalLater"))));
+    [["acPrivPol","privacy"],["acTerms","terms"],["acCookies","cookies"]].forEach(([l, h]) => sec(t(l), null, read(h)));
     box.appendChild(el("p", "note", t("acDisclaimer")));
   }
   p.appendChild(box); return p;

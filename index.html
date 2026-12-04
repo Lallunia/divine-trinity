@@ -271,6 +271,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sheet h2.th{letter-spacing:0;font-family:var(--f-thai);font-size:16px}
 .sgroup{border-top:1px solid var(--line);padding-block:8px}
 .sgroup:first-of-type{border-top:0}
+.s-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;padding:10px 0 4px;border-top:1px solid var(--line);font-family:var(--f-inter);font-size:12px}
+.s-legal a{color:var(--muted);text-decoration:none}
+.s-legal a:hover{color:var(--platinum);text-decoration:underline;text-underline-offset:3px}
 .imports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .imp{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:12px;border:1px dashed var(--line-strong);font-family:var(--f-ui);font-size:10.5px;color:var(--ink-dim);text-align:center;cursor:pointer}
 .imp-art{position:relative;display:block;width:100%;overflow:hidden;border-radius:6px}
@@ -661,6 +664,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
       <button class="btn" type="button" id="s-home" data-i18n="backCollection">RETURN TO COLLECTION</button>
     </div>
   </div>
+  <nav class="s-legal" aria-label="Legal"><a href="legal.html#privacy" data-i18n="lgPrivacy">Privacy policy</a><a href="legal.html#terms" data-i18n="lgTerms">Terms of use</a><a href="legal.html#cookies" data-i18n="lgCookies">Cookies</a></nav>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -4196,6 +4200,9 @@ T.zh = Object.assign({}, T.en, {
   dvEyebrow:"世界传统 · 占卜", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
   zhReview:"中文界面为草稿翻译，发布前需母语审核。"
 });
+Object.assign(T.en, {lgPrivacy:"Privacy policy", lgTerms:"Terms of use", lgCookies:"Cookies"});
+Object.assign(T.th, {lgPrivacy:"นโยบายความเป็นส่วนตัว", lgTerms:"ข้อกำหนดการใช้งาน", lgCookies:"คุกกี้"});
+Object.assign(T.zh, {lgPrivacy:"隐私政策", lgTerms:"使用条款", lgCookies:"Cookie"});
 const S2T = {"义":"義","书":"書","为":"為","乐":"樂","习":"習","这":"這","个":"個","们":"們","发":"發","现":"現","运":"運","时":"時","会":"會","员":"員","据":"據","档":"檔","览":"覽","释":"釋","计":"計","盘":"盤","页":"頁","问":"問",
   "宇":"宇","宙":"宙","显":"顯","选":"選","择":"擇","请":"請","对":"對","话":"話","个":"個","设":"設","语":"語","图":"圖","轻":"輕","衡":"衡","沉":"沉","动":"動","启":"啟","卢":"盧","恩":"恩","经":"經","卦":"卦",
   "导":"導","仪":"儀","结":"結","阵":"陣","绪":"緒","读":"讀","学":"學","辰":"辰","间":"間","线":"線","历":"曆","认":"認","识":"識","创":"創","思":"思","管":"管","记":"記","愿":"願","景":"景","板":"板",
@@ -4213,6 +4220,7 @@ const S2T = {"义":"義","书":"書","为":"為","乐":"樂","习":"習","这":"
   "发":"發","布":"佈","母":"母","语":"語"};
 function toTrad(v){ if(typeof v === "string") return [...v].map(ch => S2T[ch] || ch).join(""); if(Array.isArray(v)) return v.map(toTrad); if(v && typeof v === "object"){ const o = {}; for(const k in v) o[k] = toTrad(v[k]); return o; } return v; }
 T.zht = Object.assign({}, T.en, toTrad(Object.fromEntries(Object.entries(T.zh).filter(([k, v]) => T.en[k] !== v))));
+Object.assign(T.zht, {lgPrivacy:"隱私政策", lgTerms:"使用條款", lgCookies:"Cookie"});
 T.zht.dvIching = "易經"; T.zht.navAsk = "問 Trinorya";
 CARDS.forEach((c, i) => { c.role.zh = ["我是谁","我创造什么","我吸引什么"][i]; c.role.zht = ["我是誰","我創造什麼","我吸引什麼"][i]; });
 const LANGS = [["en","English"],["th","ไทย"],["zh","简体中文"],["zht","繁體中文"]];
