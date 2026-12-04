@@ -1466,3 +1466,8 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 @keyframes dcFlash{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
 .dc-card.flash .dc-face{animation:dcLand .9s ease-out}
 @keyframes dcLand{0%{box-shadow:0 0 60px 14px var(--tc),0 0 120px 30px color-mix(in srgb,var(--tc) 50%,transparent)}100%{box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 40px rgba(168,184,255,.2)}}
+/* Trinorya developer trace (only with ?trace or localStorage dt.dev = "1") */
+.trn-trace{margin-top:10px;font-family:var(--f-inter);font-size:12px;color:var(--muted)}
+.trn-trace summary{cursor:pointer}
+.trn-trace pre{white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin:6px 0 0;padding:8px;border-radius:10px;background:rgba(12,12,20,.6)}
+.tr-interp details summary{cursor:pointer;margin-top:8px;color:var(--pearl)}

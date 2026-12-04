@@ -152,7 +152,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     return json({ error: begin?.reason || "denied", credits: begin?.used !== undefined ? { used: begin.used, limit: begin.limit } : undefined }, code, h);
   }
 
-  const birth = body?.useProfile ? await birthData(env, uid) : null;
+  const birth = body?.useProfile ? await birthData(env, uid).catch(() => null) : null;
   const history = (Array.isArray(body?.history) ? body.history : []).slice(-6)
     .map((t: any) => ({ q: clip(t?.q, 1200), a: clip(t?.a, 1500) })).filter((t: any) => t.q);
   const draw = cleanDraw(body?.draw);
