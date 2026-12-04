@@ -1,7 +1,10 @@
-// The Divine Trinity — offline cache (cache-first for app files, stale-while-revalidate for fonts)
-const VERSION = 'divine-trinity-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './art/temperance.jpg', './art/magician.jpg', './art/empress.jpg',
-  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+// The Divine Trinity — offline cache.
+// DEVELOPMENT COPY: same-origin requests are network-first so edits show up immediately,
+// with the cache as offline fallback. The published original (Site/Existing_Site/sw.js) is cache-first.
+const VERSION = 'divine-trinity-beta-1';
+const CORE = ['./', './index.html', './home.css', './manifest.webmanifest', './art/web/temperance.webp', './art/web/magician.webp', './art/web/empress.webp',
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './brand/prism-symbol-160.png', './brand/prism-symbol.webp', './brand/trinorya.svg', './vendor/astronomy.browser.min.js', './login.html', './auth.js', './account.js', './auth-config.js', './vendor/supabase-2.45.4.min.js', './orbits.js', './astrolabe.js',
+  './deck/web-deck.json', './deck/meanings.json', './deck/cards/web/BACK.webp', './deck/cards/thumb/BACK.webp', './deck/cards/web/MA14.webp', './deck/cards/web/MA01.webp', './deck/cards/web/MA03.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -12,5 +15,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; }).catch(() => caches.match('./index.html'))));
+  // Full-size card PNGs (3–4 MB each) are only fetched for Wallpaper Studio exports: never keep them in the cache.
+  if (/\/deck\/cards\/[^/]+\.png$/.test(url.pathname)) return;
+  e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; })
+    .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
 });

@@ -1,3 +1,11 @@
+# Divine Trinity (beta)
+
+Live at https://lallunia.github.io/divine-trinity/ (deployed from `main` by `.github/workflows/static.yml`).
+
+- The site lives at the repository root. The admin portal is in `admin/`.
+- The original holographic tarot card app is kept in `tarot-app/` (https://lallunia.github.io/divine-trinity/tarot-app/).
+- `preview/` only holds redirects: old `/preview/...` links forward to the same page at the root, and `404.html` catches any other old `/preview/` link.
+
 # The Divine Trinity — standalone iPhone web app
 
 An interactive holographic tarot collection: **XIV Temperance** (Who I am), **I The Magician** (What I create) and **III The Empress** (What I attract).
@@ -6,13 +14,14 @@ An interactive holographic tarot collection: **XIV Temperance** (Who I am), **I 
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole app (HTML, CSS, JS, SVG card backs) |
-| `art/*.jpg` | The three approved illustrations, unmodified |
+| `index.html` | The whole app (HTML, CSS, JS) |
+| `deck/cards/*.png` | Celestial Genesis, 78 fronts and Celestial Eclipse, all 1024 × 1536 |
+| `art/*.png` | The three legacy illustrations used by the original collection and Wallpaper Studio, on the same size canvas |
 | `manifest.webmanifest` | Name, colours and icons for "Add to Home Screen" |
 | `sw.js` | Service worker: caches the app and artwork for offline use |
 | `icons/` | App icons (180 px Apple touch icon, 192 px, 512 px) |
 
-To use higher-resolution originals, either replace the files in `art/` (keep the same names) or import them in the app under **Settings → Original artwork**. Imported images stay on the device (IndexedDB).
+To use your own artwork on this device, import it under **Settings → Original artwork**. Imported images stay on the device (IndexedDB).
 
 ## Hosting over HTTPS
 
