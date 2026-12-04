@@ -143,6 +143,10 @@ form{display:flex;flex-direction:column;gap:14px}
 .who span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 
 .foot{padding:10px 0 16px;text-align:center;font-size:11.5px;color:var(--faint);line-height:1.5}
+.foot .legal{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.foot a,.agree a{color:var(--muted);text-decoration:underline;text-decoration-color:rgba(200,209,220,.3);text-underline-offset:3px}
+.foot a:hover,.agree a:hover{color:var(--opal)}
+.agree{margin:-4px 0 12px;font-size:12px;line-height:1.5;color:var(--faint);text-align:center}
 </style>
 </head>
 <body>
@@ -195,6 +199,7 @@ form{display:flex;flex-direction:column;gap:14px}
             <span class="hint" id="pwHint" hidden data-i18n="pwHint">At least 8 characters.</span>
           </div>
           <p class="msg" id="msg" role="alert" hidden></p>
+          <p class="agree" id="agree" hidden></p>
           <button class="btn" type="submit" id="go"><span id="goTxt" data-i18n="signIn">Sign in</span></button>
         </form>
 
@@ -238,7 +243,8 @@ form{display:flex;flex-direction:column;gap:14px}
     </section>
   </main>
 
-  <footer class="foot" data-i18n="foot">Secure sign-in by Supabase. Your password is never stored on this device.</footer>
+  <footer class="foot"><span data-i18n="foot">Secure sign-in by Supabase. Your password is never stored on this device.</span>
+    <span class="legal"><a href="legal.html#privacy" data-i18n="lPrivacy">Privacy policy</a><a href="legal.html#terms" data-i18n="lTerms">Terms of use</a><a href="legal.html#cookies" data-i18n="lCookies">Cookies</a></span></footer>
 </div>
 
 <script src="vendor/supabase-2.45.4.min.js"></script>
@@ -252,7 +258,7 @@ const $ = s => document.querySelector(s);
 
 /* ---------- language (shares the Home preference dt.prefs.lang) ---------- */
 const T = {
- en:{back:"← Home",eyebrow:"Your cosmic account",pitch:"Keep your birth chart, readings and Divine Trinity cards in one place, on every device.",p1:"Saved birth chart",p2:"Reading history",p3:"Your three cards",
+ en:{lPrivacy:"Privacy policy",lTerms:"Terms of use",lCookies:"Cookies",agree:"By creating an account you accept the {terms} and confirm that you have read the {privacy}. You must be 16 or older.",agreeTerms:"terms of use",agreePrivacy:"privacy policy",back:"← Home",eyebrow:"Your cosmic account",pitch:"Keep your birth chart, readings and Divine Trinity cards in one place, on every device.",p1:"Saved birth chart",p2:"Reading history",p3:"Your three cards",
   welcome:"Welcome",tIn:"Sign in to your sky",sIn:"Continue where your stars left off.",tUp:"Create your account",sUp:"Free. Save your chart, readings and cards.",
   notConn:"Accounts are not connected yet in this preview. You can look around, and Visitor mode works as before.",
   signIn:"Sign in",signUp:"Create account",name:"Name (optional)",email:"Email",password:"Password",forgot:"Forgot password?",pwHint:"At least 8 characters.",
@@ -264,7 +270,7 @@ const T = {
   eExists:"An account with this email already exists. Try signing in.",eRate:"Too many tries. Wait a minute and try again.",eNet:"No connection. Check your internet and try again.",eGeneric:"Something went wrong. Please try again.",
   eNotConn:"Accounts are not connected yet in this preview.",
   okCheck:"Almost there. We sent a confirmation link to {e}. Open it to activate your account.",okReset:"If an account exists for {e}, a reset link is on its way.",okPw:"Password saved. You are signed in.",okConfirmed:"Email confirmed. Welcome to your sky."},
- th:{back:"← หน้าแรก",eyebrow:"บัญชีจักรวาลของคุณ",pitch:"เก็บผังดวงกำเนิด คำทำนาย และไพ่ Divine Trinity ไว้ในที่เดียว ใช้ได้ทุกอุปกรณ์",p1:"ผังดวงที่บันทึกไว้",p2:"ประวัติการอ่านไพ่",p3:"ไพ่สามใบของคุณ",
+ th:{lPrivacy:"นโยบายความเป็นส่วนตัว",lTerms:"ข้อกำหนดการใช้งาน",lCookies:"คุกกี้",agree:"การสร้างบัญชีถือว่าคุณยอมรับ{terms} และยืนยันว่าได้อ่าน{privacy}แล้ว คุณต้องมีอายุ 16 ปีขึ้นไป",agreeTerms:"ข้อกำหนดการใช้งาน",agreePrivacy:"นโยบายความเป็นส่วนตัว",back:"← หน้าแรก",eyebrow:"บัญชีจักรวาลของคุณ",pitch:"เก็บผังดวงกำเนิด คำทำนาย และไพ่ Divine Trinity ไว้ในที่เดียว ใช้ได้ทุกอุปกรณ์",p1:"ผังดวงที่บันทึกไว้",p2:"ประวัติการอ่านไพ่",p3:"ไพ่สามใบของคุณ",
   welcome:"ยินดีต้อนรับ",tIn:"เข้าสู่ท้องฟ้าของคุณ",sIn:"กลับมาต่อจากที่ดวงดาวพาคุณไว้",tUp:"สร้างบัญชีของคุณ",sUp:"ฟรี บันทึกผังดวง คำทำนาย และไพ่ของคุณ",
   notConn:"ระบบบัญชียังไม่ได้เชื่อมต่อในเวอร์ชันพรีวิวนี้ คุณยังดูรอบ ๆ ได้ และโหมดผู้เยี่ยมชมใช้ได้ตามเดิม",
   signIn:"เข้าสู่ระบบ",signUp:"สร้างบัญชี",name:"ชื่อ (ไม่บังคับ)",email:"อีเมล",password:"รหัสผ่าน",forgot:"ลืมรหัสผ่าน?",pwHint:"อย่างน้อย 8 ตัวอักษร",
@@ -276,7 +282,7 @@ const T = {
   eExists:"อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ",eRate:"ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",eNet:"ไม่มีการเชื่อมต่อ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",eGeneric:"เกิดข้อผิดพลาด กรุณาลองใหม่",
   eNotConn:"ระบบบัญชียังไม่ได้เชื่อมต่อในเวอร์ชันพรีวิวนี้",
   okCheck:"ใกล้เสร็จแล้ว เราส่งลิงก์ยืนยันไปที่ {e} เปิดลิงก์เพื่อเปิดใช้งานบัญชี",okReset:"หากมีบัญชีสำหรับ {e} ลิงก์ตั้งรหัสผ่านใหม่กำลังส่งไป",okPw:"บันทึกรหัสผ่านแล้ว คุณเข้าสู่ระบบแล้ว",okConfirmed:"ยืนยันอีเมลแล้ว ยินดีต้อนรับสู่ท้องฟ้าของคุณ"},
- zh:{back:"← 首页",eyebrow:"你的星空账户",pitch:"在所有设备上保存你的出生星盘、解读和 Divine Trinity 牌。",p1:"已保存的星盘",p2:"解读记录",p3:"你的三张牌",
+ zh:{lPrivacy:"隐私政策",lTerms:"使用条款",lCookies:"Cookie",agree:"创建账户即表示你接受{terms}，并确认已阅读{privacy}。你必须年满 16 岁。",agreeTerms:"使用条款",agreePrivacy:"隐私政策",back:"← 首页",eyebrow:"你的星空账户",pitch:"在所有设备上保存你的出生星盘、解读和 Divine Trinity 牌。",p1:"已保存的星盘",p2:"解读记录",p3:"你的三张牌",
   welcome:"欢迎",tIn:"登录你的星空",sIn:"从星辰停下的地方继续。",tUp:"创建账户",sUp:"免费。保存你的星盘、解读和牌。",
   notConn:"此预览版尚未连接账户。你可以随意浏览，访客模式照常可用。",
   signIn:"登录",signUp:"创建账户",name:"昵称（可选）",email:"电子邮箱",password:"密码",forgot:"忘记密码？",pwHint:"至少 8 个字符。",
@@ -288,7 +294,7 @@ const T = {
   eExists:"该邮箱已有账户，请尝试登录。",eRate:"尝试次数过多，请稍后再试。",eNet:"无网络连接，请检查后重试。",eGeneric:"出了点问题，请重试。",
   eNotConn:"此预览版尚未连接账户。",
   okCheck:"快完成了。我们已向 {e} 发送确认链接，打开即可激活账户。",okReset:"如果 {e} 有账户，重置链接已发送。",okPw:"密码已保存，你已登录。",okConfirmed:"邮箱已确认，欢迎来到你的星空。"},
- zht:{back:"← 首頁",eyebrow:"你的星空帳戶",pitch:"在所有裝置上保存你的出生星盤、解讀和 Divine Trinity 牌。",p1:"已保存的星盤",p2:"解讀紀錄",p3:"你的三張牌",
+ zht:{lPrivacy:"隱私政策",lTerms:"使用條款",lCookies:"Cookie",agree:"建立帳戶即表示你接受{terms}，並確認已閱讀{privacy}。你必須年滿 16 歲。",agreeTerms:"使用條款",agreePrivacy:"隱私政策",back:"← 首頁",eyebrow:"你的星空帳戶",pitch:"在所有裝置上保存你的出生星盤、解讀和 Divine Trinity 牌。",p1:"已保存的星盤",p2:"解讀紀錄",p3:"你的三張牌",
   welcome:"歡迎",tIn:"登入你的星空",sIn:"從星辰停下的地方繼續。",tUp:"建立帳戶",sUp:"免費。保存你的星盤、解讀和牌。",
   notConn:"此預覽版尚未連接帳戶。你可以隨意瀏覽，訪客模式照常可用。",
   signIn:"登入",signUp:"建立帳戶",name:"暱稱（選填）",email:"電子郵件",password:"密碼",forgot:"忘記密碼？",pwHint:"至少 8 個字元。",
@@ -329,6 +335,8 @@ function setMode(m, keepMsg){
   $("#ttl").textContent = t(up ? "tUp" : "tIn"); $("#sub").textContent = t(up ? "sUp" : "sIn");
   $("#goTxt").textContent = t(up ? "signUp" : "signIn");
   $("#rowName").hidden = !up; $("#pwHint").hidden = !up; $("#forgot").hidden = up;
+  const ag = $("#agree"); ag.hidden = !up;
+  if(up){ const lk = (h, k) => '<a href="legal.html#' + h + '" target="_blank" rel="noopener">' + t(k) + '</a>'; ag.innerHTML = t("agree").replace("{terms}", lk("terms", "agreeTerms")).replace("{privacy}", lk("privacy", "agreePrivacy")); }
   $("#pw").autocomplete = up ? "new-password" : "current-password";
   if(!keepMsg) say($("#msg"), "", "");
 }
