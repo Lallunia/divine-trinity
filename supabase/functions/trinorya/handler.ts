@@ -124,7 +124,6 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const h = cors(req.headers.get("Origin"), env);
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   if (req.method !== "POST") return json({ error: "method" }, 405, h);
-  if (!env.OPENAI_API_KEY) return json({ error: "not_configured" }, 503, h);
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400, h); }
@@ -136,6 +135,8 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const mode = body?.mode === "tarot" ? "tarot" : "ask";
   if (!q || !methods.length) return json({ error: "bad_request" }, 400, h);
 
+  const dryRun = body?.dry_run === true;
+  if (!env.OPENAI_API_KEY && !dryRun) return json({ error: "not_configured" }, 503, h);
   const uid = await currentUser(env, req.headers.get("Authorization"));
   if (!uid) return json({ error: "login" }, 401, h);
 
@@ -144,12 +145,6 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   try { kbx = await loadKB(env); } catch (e) {
     console.log(JSON.stringify({ trinorya: "knowledge_unavailable", reason: (e as Error).message }));
     return json({ error: "knowledge" }, 503, h);
-  }
-
-  const begin = await rpc(env, "trn_begin", { p_user: uid, p_methods: [...new Set(methods.map((m) => (m === "oracle" || m === "lenormand") ? "tarot" : m))], p_depth: depth });
-  if (!begin?.ok) {
-    const code = begin?.reason === "credits" ? 429 : begin?.reason === "off" || begin?.reason === "cap" ? 503 : 400;
-    return json({ error: begin?.reason || "denied", credits: begin?.used !== undefined ? { used: begin.used, limit: begin.limit } : undefined }, code, h);
   }
 
   const birth = body?.useProfile ? await birthData(env, uid).catch(() => null) : null;
@@ -179,6 +174,22 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     history.length ? `Earlier in this conversation (oldest first):\n${history.map((t: any) => `Person: ${t.q}\nTrinorya: ${t.a}`).join("\n")}` : "",
     R.text,
   ].filter(Boolean).join("\n\n");
+
+  const traceOf = (answer: any, model: string) => ({
+    knowledge_version: kb.knowledge_version, edition_date: kb.edition_date,
+    entries_supplied: R.entries, answers_supplied: R.answers, reasons: R.why,
+    entries_used_by_model: Array.isArray(answer?.used_entries) ? answer.used_entries.filter((x: unknown) => typeof x === "string" && (kb.entries[x as string] || R.answers.includes(x as string))).slice(0, 20) : [],
+    public_sources_supplied: R.sourcesUsed, cards_named_in_text: R.detectedCards,
+    draw_sent: draw.map((c) => ({ id: c.id, rev: c.rev, pos: c.pos })), chart_sent: !!chart, mode, model,
+  });
+  // Dry run (testing): shows exactly what Trinorya would receive. No AI call, no credits.
+  if (dryRun) return json({ dry_run: true, trace: traceOf(null, "none"), prompt: user }, 200, h);
+
+  const begin = await rpc(env, "trn_begin", { p_user: uid, p_methods: [...new Set(methods.map((m) => (m === "oracle" || m === "lenormand") ? "tarot" : m))], p_depth: depth });
+  if (!begin?.ok) {
+    const code = begin?.reason === "credits" ? 429 : begin?.reason === "off" || begin?.reason === "cap" ? 503 : 400;
+    return json({ error: begin?.reason || "denied", credits: begin?.used !== undefined ? { used: begin.used, limit: begin.limit } : undefined }, code, h);
+  }
 
   let ok = false, tin = 0, tout = 0, answer: any = null;
   try {
@@ -212,13 +223,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   }
 
   await rpc(env, "trn_finish", { p_usage: begin.usage, p_user: uid, p_in: tin, p_out: tout, p_ok: ok }).catch(() => null);
-  const trace = {
-    knowledge_version: kb.knowledge_version, edition_date: kb.edition_date,
-    entries_supplied: R.entries, answers_supplied: R.answers, reasons: R.why,
-    entries_used_by_model: Array.isArray(answer?.used_entries) ? answer.used_entries.filter((x: unknown) => typeof x === "string" && (kb.entries[x as string] || R.answers.includes(x as string))).slice(0, 20) : [],
-    public_sources_supplied: R.sourcesUsed, cards_named_in_text: R.detectedCards,
-    draw_sent: draw.map((c) => ({ id: c.id, rev: c.rev, pos: c.pos })), chart_sent: !!chart, mode, model: begin.model,
-  };
+  const trace = traceOf(answer, begin.model);
   console.log(JSON.stringify({ trinorya: "request", ok, mode, knowledge: kb.knowledge_version, entries: R.entries, answers: R.answers }));
   if (!ok) return json({ error: "ai_failed", trace, credits: { used: begin.used - begin.credits, limit: begin.limit } }, 502, h);
 

@@ -24,6 +24,7 @@
   let lastTrace = null;
   // Developer trace: always in the console; on the page only with ?trace in the address or localStorage dt.dev = "1".
   const devOn = () => { try{ return /[?&]trace\b/.test(location.search) || localStorage.getItem("dt.dev") === "1"; }catch(e){ return false; } };
+  const dry = () => { try{ return localStorage.getItem("dt.trinoryaDry") === "1"; }catch(e){ return false; } };
   function traceBox(tr){
     if(!tr || !devOn()) return null;
     const d = document.createElement("details"); d.className = "trn-trace";
@@ -56,10 +57,14 @@
     try{
       r = await fetch(fnUrl, {method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer " + tok, "apikey":cfg.key},
         body:JSON.stringify({q:o.q, methods:o.methods, depth:o.depth, lang:o.lang, useProfile:!!o.useProfile, history:o.history || [],
-          mode:o.mode || "ask", draw:o.draw || [], spread:o.spread || "", deck:o.deck || "", chart:o.chart || null, context:o.context || ""})});
+          mode:o.mode || "ask", draw:o.draw || [], spread:o.spread || "", deck:o.deck || "", chart:o.chart || null, context:o.context || "",
+          dry_run:dry() || undefined})});
       j = await r.json().catch(() => null);
     }catch(e){ return {fallback:"failed"}; }
     if(j && j.trace){ lastTrace = j.trace; try{ console.info("[Trinorya trace]", j.trace); }catch(e){} }
+    // Tester dry run: the server shows what Trinorya would receive; no AI call and no credits.
+    if(r.ok && j && j.dry_run) return {answer:{overview:"[Dry run · no AI call · no credits]\n" + j.prompt, shared:"", different:"", methods:{}, followups:[]},
+      draw:(j.trace.draw_sent || []).map(c => ({card_id:c.id, position:c.pos, orientation:c.rev ? "reversed" : "upright"})), trace:j.trace, dryRun:true};
     if(j && j.credits){ status.used = j.credits.used; status.limit = j.credits.limit; }
     if(r.ok && j && j.answer){ status.live = true; return j; }
     const e = j && j.error;
