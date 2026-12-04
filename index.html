@@ -271,6 +271,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sheet h2.th{letter-spacing:0;font-family:var(--f-thai);font-size:16px}
 .sgroup{border-top:1px solid var(--line);padding-block:8px}
 .sgroup:first-of-type{border-top:0}
+.s-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;padding:10px 0 4px;border-top:1px solid var(--line);font-family:var(--f-inter);font-size:12px}
+.s-legal a{color:var(--muted);text-decoration:none}
+.s-legal a:hover{color:var(--platinum);text-decoration:underline;text-underline-offset:3px}
 .imports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .imp{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:12px;border:1px dashed var(--line-strong);font-family:var(--f-ui);font-size:10.5px;color:var(--ink-dim);text-align:center;cursor:pointer}
 .imp-art{position:relative;display:block;width:100%;overflow:hidden;border-radius:6px}
@@ -297,9 +300,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=32">
+<link rel="stylesheet" href="home.css?v=33">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
-<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
+<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
+/* the header never widens the page on small phones */#app>.top{min-width:0}.top .brand .beta-badge{flex:none}@media (max-width:400px){.top .brand-name{letter-spacing:.14em}.top .brand{gap:7px}}</style>
 <style>/* Chart tone: thicker, deeper-lavender wheel lines and muted signs (matches the login astrolabe) */
 .sky .lay-mid>line[stroke="rgba(200,209,220,.35)"]{stroke:#6E5FA6;stroke-width:1.5}
 .sky .lay-mid>line[stroke="rgba(200,209,220,.18)"]{stroke:#5E5296;stroke-width:1.6}
@@ -500,6 +504,9 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
     <section class="view scroll" id="v-calendar" aria-label="Cosmic Calendar"><div class="cal" id="cal"></div></section>
     <section class="view scroll" id="v-academy" aria-label="Academy"><div class="acad" id="acad"></div></section>
 
+    <!-- COSMIC LIBRARY · every tradition's signs, planets, cards and symbols (code in library.js, text in library/*.js) -->
+    <section class="view scroll" id="v-library" aria-label="Library"><div class="lib" id="lib"></div></section>
+
     <!-- FOUNDER CONTROL CENTER (private, outside the customer navigation) -->
     <section class="view scroll" id="v-founder" aria-label="Founder Control Center"><div class="fc" id="fc"></div></section>
 
@@ -661,13 +668,14 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
       <button class="btn" type="button" id="s-home" data-i18n="backCollection">RETURN TO COLLECTION</button>
     </div>
   </div>
+  <nav class="s-legal" aria-label="Legal"><a href="legal.html#privacy" data-i18n="lgPrivacy">Privacy policy</a><a href="legal.html#terms" data-i18n="lgTerms">Terms of use</a><a href="legal.html#cookies" data-i18n="lgCookies">Cookies</a></nav>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
 
 <div class="gform" id="gform" role="dialog" aria-modal="true" aria-labelledby="gf-title" hidden data-tmode="unknown">
   <form class="gf-card" id="gf-form" novalidate>
-    <div class="h-eyebrow" data-i18n="hSample">Sample data</div>
+    <div class="h-eyebrow" id="gf-tag" data-i18n="gfTag">Your own chart</div>
     <h2 id="gf-title" data-i18n="gfTitle">Discover Who I am</h2>
     <p class="gf-why" data-i18n="gfWhy">Your birth date lets Trinorya match your Who I am card.</p>
     <label class="gf-f"><span data-i18n="gfDate">Birth date</span><input type="date" id="gf-date" required></label>
@@ -684,7 +692,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 <div class="obs" id="obs" role="dialog" aria-modal="true" aria-labelledby="o-title" hidden>
   <div class="obs-head">
     <span class="crumb">DIVINE TRINITY / OBSERVATORY</span>
-    <div style="display:flex;gap:8px;align-items:center"><span class="tag" data-i18n="hSample">Sample data</span><button class="chip" type="button" data-gfx="1"><span data-i18n="gfxBtn">Graphics</span></button><button class="chip" id="o-close" type="button"><span aria-hidden="true">✕</span> <span data-i18n="close">Close</span></button></div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="tag" id="o-tag" data-i18n="hSample">Sample data</span><button class="chip" type="button" data-gfx="1"><span data-i18n="gfxBtn">Graphics</span></button><button class="chip" id="o-close" type="button"><span aria-hidden="true">✕</span> <span data-i18n="close">Close</span></button></div>
   </div>
   <div class="obs-body">
     <div class="obs-ctrl">
@@ -706,6 +714,8 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 </div>
 
 <script src="vendor/astronomy.browser.min.js"></script>
+<script src="natal.js?v=1"></script>
+<script src="horoscope.js?v=1"></script>
 <script>
 (() => {
 "use strict";
@@ -1718,12 +1728,13 @@ function setLang(l){
   if(dailyPick && dailyPick.date === today()) showDailyText(dailyPick.ci, dailyPick.a); else $("#drawBtn").textContent = t("draw");
   changed();
   homeOnLang();
+  if(currentView === "library" && window.DTLibrary) DTLibrary.render();
 }
 function showView(v){
   if(v === "founder" && H.persona !== "founder"){ toast(t("founderOnly")); v = "home"; if(location.hash === "#founder") history.replaceState(null, "", location.pathname + location.search); }
-  currentView = v;
+  const prevView = currentView; currentView = v;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-"+v));
-  const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination") ? "explore" : v === "calendar" ? "home" : v;
+  const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination" || v === "library") ? "explore" : v === "calendar" ? "home" : v;
   if(v === "universe") renderUniverse();
   if(v === "account" && window.DTAccount) DTAccount.render();
   if(v === "tarot") renderTarot();
@@ -1732,6 +1743,8 @@ function showView(v){
   if(v === "founder") renderFounder();
   if(v === "divination") renderDivination();
   if(v === "academy") renderAcademy();
+  if(v === "library" && window.DTLibrary) DTLibrary.render();
+  if(v !== "library" && prevView === "library" && (location.hash || "").startsWith("#lib")) history.replaceState(null, "", location.pathname + location.search);
   $$(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.view===navV ? "true":"false"));
   $$(".mainnav button").forEach(b => { if(b.dataset.view===navV) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   $("#h-dailyFab").hidden = v !== "home";
@@ -1851,22 +1864,36 @@ const VS = "︎";
 const SIGN_G = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"].map(g => g + VS);
 const PLANETS = [
   {k:"sun", g:"☉", c:"#E6CF9A"}, {k:"moon", g:"☽", c:"#EEF2F7"}, {k:"mercury", g:"☿", c:"#9FD6D2"}, {k:"venus", g:"♀", c:"#E3C0DF"},
-  {k:"mars", g:"♂", c:"#E3A3A8"}, {k:"jupiter", g:"♃", c:"#D8C6A7"}, {k:"saturn", g:"♄", c:"#B7A7DA"}];
+  {k:"mars", g:"♂", c:"#E3A3A8"}, {k:"jupiter", g:"♃", c:"#D8C6A7"}, {k:"saturn", g:"♄", c:"#B7A7DA"},
+  {k:"uranus", g:"♅", c:"#A1C7DE"}, {k:"neptune", g:"♆", c:"#9DB0E6"}, {k:"pluto", g:"♇", c:"#C9A3C7"}];
 const SAMPLE = {
-  now:{sun:250.4, moon:47.8, mercury:236.1, venus:204.6, mars:128.3, jupiter:95.2, saturn:351.7},
-  natal:{sun:117.9, moon:302.4, mercury:131.5, venus:87.2, mars:171.0, jupiter:21.6, saturn:281.3}
+  now:{sun:250.4, moon:47.8, mercury:236.1, venus:204.6, mars:128.3, jupiter:95.2, saturn:351.7, uranus:58.9, neptune:359.6, pluto:303.2},
+  natal:{sun:117.9, moon:302.4, mercury:131.5, venus:87.2, mars:171.0, jupiter:21.6, saturn:281.3, uranus:276.4, neptune:283.1, pluto:225.9}
 };
-const ASC = 0; // fictional Aries rising (Whole Sign)
+const SAMPLE_EX = JSON.parse(JSON.stringify(SAMPLE.natal)); // the fictional example profile, kept for visitors and the Vedic sample
+let ASC = 0;          // fictional Aries rising for the example; the real Ascendant once a chart is calculated
+let MY_CUSPS = null;  // real house cusps (Placidus) when the birth time and place are known
+let MY_NOHOUSE = false; // a real chart without birth time or place: no houses at all
 const signOf = lon => Math.floor(((lon%360)+360)%360/30);
 const degIn = lon => Math.floor(((lon%360)+360)%360 % 30);
 const fmtPos = lon => `${degIn(lon)}° ${t("signs")[signOf(lon)]}`;
-const houseOf = lon => ((signOf(lon) - signOf(ASC) + 12) % 12) + 1;
+const houseOf = lon => MY_CUSPS ? DTChart.houseOf(lon, MY_CUSPS) : MY_NOHOUSE ? null : ((signOf(lon) - signOf(ASC) + 12) % 12) + 1;
+const houseTxt = lon => { const h = houseOf(lon); return h ? ` · ${t("lHouse")} ${h}` : ""; };
 function aspectOf(a, b){
   let d = Math.abs(((a - b) % 360 + 360) % 360); if(d > 180) d = 360 - d;
   for(const ang of [0,60,90,120,180]) if(Math.abs(d - ang) <= 8) return {ang, orb:Math.abs(d-ang)};
   return null;
 }
 
+/* keep planet discs from overlapping: spread display positions around the circle (the true degree stays marked by a tick on the ring) */
+function spreadLons(lons, gap){
+  const n = lons.length; gap = Math.min(gap, 360 / n * .95);
+  const idx = lons.map((l, i) => [((l % 360) + 360) % 360, i]).sort((a, b) => a[0] - b[0]), pos = idx.map(x => x[0]);
+  for(let it = 0; it < 60; it++){ let moved = false;
+    for(let j = 0; j < n; j++){ const k = (j + 1) % n; const d = pos[k] - pos[j] + (k === 0 ? 360 : 0); if(d < gap - .01){ const push = (gap - d) / 2; pos[j] -= push; pos[k] += push; moved = true; } }
+    if(!moved) break; }
+  const out = new Array(n); idx.forEach((x, j) => out[x[1]] = pos[j]); return out;
+}
 const SVGNS = "http://www.w3.org/2000/svg";
 function sv(tag, attrs, parent){ const el = document.createElementNS(SVGNS, tag); for(const k in attrs) el.setAttribute(k, attrs[k]); if(parent) parent.appendChild(el); return el; }
 
@@ -1960,8 +1987,18 @@ function SkyChart(svg, {interactive=true, onSelect=null, swipe=false, onSwipe=nu
     const pg = sv("g", {}, L.near);
     const sets = st.view === "transits" ? [["natal", dim?150:158, .78], ["now", dim?212:206, 1]] : [[st.view === "birth" ? "natal" : "now", dim?190:178, 1]];
     const nextPrev = {};
-    sets.forEach(([src, r, sc], si) => PLANETS.forEach((p, pi) => {
-      const lon = SAMPLE[src][p.k];
+    // house cusps of your own chart (Placidus); the Ascendant and Midheaven reach out to the zodiac ring
+    if(!dim && MY_CUSPS && st.view !== "now"){
+      const hg = sv("g", {class:"cusps", "pointer-events":"none"}, L.mid);
+      MY_CUSPS.forEach((c, i) => { const ax = i === 0 || i === 9; const [x1, y1] = pt(110, c, 1), [x2, y2] = pt(ax ? 284 : 236, c, 1);
+        sv("line", {x1:x1.toFixed(1), y1:y1.toFixed(1), x2:x2.toFixed(1), y2:y2.toFixed(1), stroke:ax ? "rgba(230,207,154,.85)" : "rgba(230,207,154,.34)", "stroke-width":ax ? 1.6 : 1, "stroke-dasharray":ax ? "" : "3 4"}, hg);
+        const mid = c + ((MY_CUSPS[(i + 1) % 12] - c + 360) % 360) / 2, [hx, hy] = pt(124, mid, 1);
+        sv("text", {x:hx.toFixed(1), y:hy.toFixed(1), "font-size":10, fill:"rgba(230,207,154,.75)", "text-anchor":"middle", "dominant-baseline":"central"}, hg).textContent = String(i + 1);
+        if(ax){ const [lx, ly] = pt(293, c, 1); sv("text", {x:lx.toFixed(1), y:ly.toFixed(1), "font-size":11, "font-weight":600, fill:"#E6CF9A", "text-anchor":"middle", "dominant-baseline":"central"}, hg).textContent = i === 0 ? "AC" : "MC"; } });
+    }
+    sets.forEach(([src, r, sc], si) => { const disp = spreadLons(PLANETS.map(p => SAMPLE[src][p.k]), 46*sc/r*180/Math.PI); PLANETS.forEach((p, pi) => {
+      const lon = SAMPLE[src][p.k], dlon = disp[pi];
+      if(!dim){ const [a1, b1] = pt(236, lon, 1), [a2, b2] = pt(226, lon, 1); sv("line", {x1:a1.toFixed(1), y1:b1.toFixed(1), x2:a2.toFixed(1), y2:b2.toFixed(1), stroke:p.c, "stroke-width":1.6, opacity:.85}, L.mid); }
       const g = sv("g", {class:"pl", "data-k":p.k, "data-src":src}, pg);
       const inner = sv("g", {class:"pl-float"}, g); inner.style.animationDelay = (-(pi*0.9 + si*0.4)).toFixed(2)+"s";
       if(interactive){ g.setAttribute("tabindex", src==="natal" && st.view==="transits" ? "-1" : "0"); g.setAttribute("role","button"); }
@@ -1976,9 +2013,9 @@ function SkyChart(svg, {interactive=true, onSelect=null, swipe=false, onSwipe=nu
       if(src==="natal" && st.view==="transits") sv("circle", {r:3, cy:-22*sc-5, fill:p.c, opacity:.8}, inner);
       const from = st.prevLon[p.k];
       const primary = si === sets.length - 1;
-      st.items.push({el:g, r, lon:from != null ? from : lon, to:lon, k:K, kind:"pl"});
-      if(primary) nextPrev[p.k] = lon;
-    }));
+      st.items.push({el:g, r, lon:from != null ? from : dlon, to:dlon, k:K, kind:"pl"});
+      if(primary) nextPrev[p.k] = dlon;
+    }); });
     const animate = st.animNext && Object.keys(st.prevLon).length && !reducedNow(); st.animNext = false;
     if(animate){ st.tween = {t0:performance.now(), dur:900}; svg.classList.add("switching"); }
     else st.items.forEach(it => it.lon = it.to);
@@ -2101,7 +2138,7 @@ function SkyChart(svg, {interactive=true, onSelect=null, swipe=false, onSwipe=nu
 /* ---------- state ---------- */
 const H = Object.assign({persona:"member", trio:["MA14","MA01","MA03"], history:[], sel:2, guestRevealed:false, view:{}, topic:"abundance", flipped:[false,false,false]}, store.get("home", {}));
 H.flipped = [false,false,false];
-const saveH = () => store.set("home", {persona:H.persona, trio:H.trio, history:H.history.slice(-30), sel:H.sel, guestRevealed:H.guestRevealed, guest:H.guest || null, view:H.view, topic:H.topic});
+const saveH = () => store.set("home", {persona:H.persona, trio:H.trio, trioKey:H.trioKey || null, history:H.history.slice(-30), sel:H.sel, guestRevealed:H.guestRevealed, guest:H.guest || null, view:H.view, topic:H.topic});
 const DECK = {cards:[], byId:{}, back:null, meanings:{}};
 const LEGACY = {MA14:0, MA01:1, MA03:2}; // deck id -> existing CARDS index (approved affirmation library)
 const TOPICS = ["love","career","abundance","growth"];
@@ -2166,7 +2203,7 @@ function renderSkyCap(){
   if(st.sel){
     const p = PLANETS.find(x => x.k===st.sel); const src = st.view==="birth" ? "natal" : "now";
     const b = document.createElement("b"); b.textContent = `${p.g}${VS} ${t("planets")[p.k][0]}`; cap.appendChild(b);
-    cap.appendChild(document.createTextNode(` ${fmtPos(SAMPLE[src][p.k])}` + (src === "natal" ? ` · ${t("lHouse")} ${houseOf(SAMPLE[src][p.k])}` : "") + (src === "now" && LIVE.retro[p.k] ? ` · ℞ ${t("retro")}` : "") + (st.view==="transits" ? ` · ${t("lNatal")} ${fmtPos(SAMPLE.natal[p.k])}` : "")));
+    cap.appendChild(document.createTextNode(` ${fmtPos(SAMPLE[src][p.k])}` + (src === "natal" ? houseTxt(SAMPLE[src][p.k]) : "") + (src === "now" && LIVE.retro[p.k] ? ` · ℞ ${t("retro")}` : "") + (st.view==="transits" ? ` · ${t("lNatal")} ${fmtPos(SAMPLE.natal[p.k])}` : "")));
     const m = document.createElement("span"); m.className = "capm"; m.textContent = t("planets")[p.k][1]; cap.appendChild(m);
   } else if(st.selAsp != null && st.aspects[st.selAsp]){
     const A = st.aspects[st.selAsp]; const P = k => PLANETS.find(x => x.k===k);
@@ -2174,9 +2211,9 @@ function renderSkyCap(){
     cap.appendChild(document.createTextNode(` ${A.ang}° · orb ${A.orb.toFixed(1)}°`));
     const m = document.createElement("span"); m.className = "capm"; m.textContent = t("asp"+A.ang); cap.appendChild(m);
   } else { const hn = document.createElement("span"); hn.className = "caph"; hn.textContent = t(matchMedia("(hover:hover)").matches ? "skyHintPc" : "skyHintTouch"); cap.appendChild(hn); }
-  { const parts = []; if(st.view !== "birth" && LIVE.ok) parts.push(tf("calcFor", {d:liveFmtDate(LIVE.date)})); if(st.view !== "now") parts.push(t("exampleNatal"));
+  { const parts = []; if(st.view !== "birth" && LIVE.ok) parts.push(tf("calcFor", {d:liveFmtDate(LIVE.date)})); if(st.view !== "now") parts.push(MYC.chart ? t("myNatal") : t("exampleNatal"));
     if(parts.length){ const cf = document.createElement("span"); cf.className = "capd"; cf.textContent = parts.join(" · "); cap.appendChild(cf); } }
-  const tag = document.createElement("span"); tag.className = "tag soft"; tag.textContent = (st.view !== "birth" && LIVE.ok) ? t("liveTag") : t("hSample"); cap.appendChild(tag);
+  const tag = document.createElement("span"); tag.className = "tag soft"; tag.textContent = (st.view !== "birth" && LIVE.ok) ? t("liveTag") : MYC.chart ? t("myTag") : t("hSample"); cap.appendChild(tag);
 }
 function setHomeView(v){
   if(isVisitor() && v !== "now"){ toast(t("lockedView")); return; }
@@ -2198,8 +2235,10 @@ function renderTopics(){
   const box = $("#h-topics"); box.textContent = "";
   TOPICS.forEach((k, n) => { if(n){ const d = document.createElement("span"); d.className = "dot-sep"; d.setAttribute("aria-hidden","true"); d.textContent = "·"; box.appendChild(d); } const b = document.createElement("button"); b.type = "button"; b.textContent = t("t"+cap(k)); b.setAttribute("aria-pressed", H.topic===k ? "true":"false");
     b.onclick = () => { H.topic = k; saveH(); renderTopics(); }; box.appendChild(b); });
-  const g = $("#h-guide"); g.textContent = t("g"+cap(H.topic)) + " ";
-  const tag = document.createElement("span"); tag.className = "tag soft"; tag.textContent = t("hSample"); g.appendChild(tag);
+  const g = $("#h-guide"); const real = LIVE.ok && window.DTRead;
+  let gtxt = t("g"+cap(H.topic)); try{ if(real) gtxt = DTRead.guidance(MYC.chart, H.topic, S.lang); }catch(e){}
+  g.textContent = gtxt + " ";
+  const tag = document.createElement("span"); tag.className = "tag soft"; tag.textContent = real ? (MYC.chart ? t("myTag") : t("skyGeneral")) : t("hSample"); g.appendChild(tag);
   g.classList.toggle("th", S.lang==="th");
   $("#h-lead").firstElementChild.textContent = isVisitor() ? t("hLeadVisitor") : t("hLead");
 }
@@ -2271,10 +2310,11 @@ function renderWhy(){
   const det = $("#h-why"); det.classList.toggle("th", S.lang==="th");
   det.hidden = vis && !H.guestRevealed;
   const head = $("#h-whyHead"); head.textContent = tf("whyHead", {card:cardInfo(id).title}) + " ";
-  const tg = document.createElement("span"); tg.className = "tag soft"; tg.textContent = t("hSample"); head.appendChild(tg);
+  const tg = document.createElement("span"); tg.className = "tag soft"; tg.textContent = myWhy(id, i) ? t("myTag") : t("hSample"); head.appendChild(tg);
   const body = $("#h-whyBody"); body.textContent = "";
   const p = document.createElement("p");
-  if(T.en["why"+id]) p.textContent = t("why"+id);
+  if(myWhy(id, i)) p.textContent = myWhy(id, i);
+  else if(T.en["why"+id]) p.textContent = t("why"+id);
   else { const m = DECK.meanings[id]; p.textContent = t("whyOther") + " " + (m ? m.upright : ""); }
   body.appendChild(p);
   const r = document.createElement("p"); r.className = "rule"; r.textContent = vis ? t("whyGuest") : t("whyRule"); body.appendChild(r);
@@ -2284,7 +2324,7 @@ function renderWhy(){
     const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (rematchArm ? " confirm" : ""); b.textContent = rematchArm ? t("rematchConfirm") : t("rematch");
     b.onclick = () => { if(!rematchArm){ rematchArm = setTimeout(() => { rematchArm = 0; renderWhy(); }, 5000); renderWhy(); $("#h-whyBody .chip").focus(); return; } clearTimeout(rematchArm); rematchArm = 0; rematch(H.sel); };
     row.appendChild(b);
-    if(H.trio.join() !== "MA14,MA01,MA03"){ const rs = document.createElement("button"); rs.type = "button"; rs.className = "chip"; rs.textContent = t("restoreTrio"); rs.onclick = () => { H.trio = ["MA14","MA01","MA03"]; H.history.push({at:Date.now(), restore:true}); saveH(); buildCards(); renderAff(); toast(t("toastRestore")); }; row.appendChild(rs); }
+    if(H.trio.join() !== baseTrio().join()){ const rs = document.createElement("button"); rs.type = "button"; rs.className = "chip"; rs.textContent = MYC.trio ? t("restoreMine") : t("restoreTrio"); rs.onclick = () => { H.trio = baseTrio(); H.history.push({at:Date.now(), restore:true}); saveH(); buildCards(); renderAff(); toast(t("toastRestore")); }; row.appendChild(rs); }
     body.appendChild(row);
   }
 }
@@ -2361,13 +2401,13 @@ function renderInspector(){
   const dl = document.createElement("dl");
   const add = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd); };
   if(st.view === "transits"){
-    add(t("lNatal"), `${fmtPos(SAMPLE.natal[p.k])} · ${t("lHouse")} ${houseOf(SAMPLE.natal[p.k])}`);
+    add(t("lNatal"), `${fmtPos(SAMPLE.natal[p.k])}${houseTxt(SAMPLE.natal[p.k])}`);
     add(t("lTransit"), `${fmtPos(SAMPLE.now[p.k])}${LIVE.retro[p.k] ? " · ℞ " + t("retro") : ""}`);
     const a = aspectOf(SAMPLE.now[p.k], SAMPLE.natal[p.k]);
     add(t("lAspect"), a ? `${t("aspects")[a.ang]} (${a.ang}°, orb ${a.orb.toFixed(1)}°)` : t("noAspect"));
   } else {
     const lon = SAMPLE[st.view==="birth" ? "natal" : "now"][p.k];
-    add(t("lSign"), fmtPos(lon) + (st.view === "now" && LIVE.retro[p.k] ? " · ℞ " + t("retro") : "")); if(st.view === "birth") add(t("lHouse"), String(houseOf(lon)));
+    add(t("lSign"), fmtPos(lon) + (st.view === "now" && LIVE.retro[p.k] ? " · ℞ " + t("retro") : "")); if(st.view === "birth" && houseOf(lon)) add(t("lHouse"), String(houseOf(lon)));
   }
   const lead = document.createElement("p"); lead.style.margin = "10px 0 0"; lead.style.color = "var(--pearl)"; lead.textContent = st.view==="birth" ? t("pNatal") : st.view==="now" ? t("pNow") : t("pCompare");
   box.append(lead, dl);
@@ -2400,7 +2440,7 @@ function renderPersona(){
   $("#h-persona").hidden = ok.length < 2;
 }
 function applyPersona(){
-  renderPersona(); if(!homeSky) return;
+  renderPersona(); if(typeof myRefresh === "function") setTimeout(myRefresh, 0); if(!homeSky) return;
   renderViewTabs(); homeSky.set({view:curView(), sel:null}); renderSkyCap(); renderTopics(); buildCards(); renderAff(); updateWallButtons();
   if(currentView === "founder" && !isFounder()) showView("home");
   if(currentView === "universe") renderUniverse();
@@ -2439,6 +2479,7 @@ $$(".mainnav button").forEach(b => b.addEventListener("click", () => showView(b.
 
 function homeOnLang(){
   $$("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  if(typeof myPaintBar === "function") myPaintBar();
   if(!homeSky) return;
   if(typeof exploreInit === "function" && $("#ex-pane")){ renderExplore(); renderSaved(); }
   if(typeof askInit === "function" && $("#ask-methods")) renderAskControls();
@@ -2490,21 +2531,21 @@ Object.assign(T.th, {exEyebrow:"ภูมิปัญญาโบราณ · �
   exAsk:"ถาม Trinorya", exPlanned:"วางแผนไว้"});
 
 const TRAD = [
-  {id:"western", g:"☉", acc:"#B7A7DA", name:{en:"Western Astrology", th:"โหราศาสตร์ตะวันตก"}, region:"west", lat:48, lon:5,
+  {id:"western", g:"☉", acc:"#B7A7DA", name:{zh:"西方占星", zht:"西方占星", en:"Western Astrology", th:"โหราศาสตร์ตะวันตก"}, region:"west", lat:48, lon:5,
    m:[["Birth Chart","Natal positions, houses and aspects"],["Horoscopes","Daily, weekly, monthly and yearly"],["Personal Transits","Today's sky against your chart"],["Synastry","Compatibility between two charts"],["Astrocartography","Planetary lines across the map"]]},
-  {id:"chinese", g:"八", acc:"#9DBFAC", name:{en:"Chinese Metaphysics", th:"ศาสตร์จีน"}, region:"east", lat:35, lon:110,
+  {id:"chinese", g:"八", acc:"#9DBFAC", name:{zh:"中华玄学", zht:"中華玄學", en:"Chinese Metaphysics", th:"ศาสตร์จีน"}, region:"east", lat:35, lon:110,
    m:[["BaZi · 八字","Four Pillars of Destiny"],["Zi Wei Dou Shu · 紫微斗數","Purple Star astrology"],["Qi Men Dun Jia · 奇門遁甲","Strategic timing"],["I Ching · 易經","Book of Changes"],["Chinese Zodiac · 生肖","Animal signs and elements"]]},
-  {id:"thai", g:"๑", acc:"#D8C6A7", name:{en:"Thai Astrology", th:"โหราศาสตร์ไทย"}, region:"sea", lat:14, lon:101,
+  {id:"thai", g:"๑", acc:"#D8C6A7", name:{zh:"泰国占星", zht:"泰國占星", en:"Thai Astrology", th:"โหราศาสตร์ไทย"}, region:"sea", lat:14, lon:101,
    m:[["โหราศาสตร์ไทย","Thai astrology charts"],["เลข 7 ตัว 9 ฐาน","Seven Numbers, Nine Bases"],["กราฟชีวิต","Life Graph"],["สีประจำวัน","Colours of the day"]]},
-  {id:"vedic", g:"ॐ", acc:"#D8B5AA", name:{en:"Vedic Astrology", th:"โหราศาสตร์พระเวท"}, region:"south", lat:22, lon:79,
+  {id:"vedic", g:"ॐ", acc:"#D8B5AA", name:{zh:"吠陀占星", zht:"吠陀占星", en:"Vedic Astrology", th:"โหราศาสตร์พระเวท"}, region:"south", lat:22, lon:79,
    m:[["Janma Kundali","Vedic birth chart, North or South Indian style"],["Nakshatras","The 27 lunar mansions"],["Divisional Charts","Vargas such as D9 Navamsa"],["Dashas","Planetary periods"]]},
-  {id:"tarot", g:"✧", acc:"#DCD5FF", name:{en:"Tarot & Divination", th:"ไพ่ทาโรต์และการพยากรณ์"}, region:"west", lat:45, lon:12,
+  {id:"tarot", g:"✧", acc:"#DCD5FF", name:{zh:"塔罗与占卜", zht:"塔羅與占卜", en:"Tarot & Divination", th:"ไพ่ทาโรต์และการพยากรณ์"}, region:"west", lat:45, lon:12,
    m:[["Tarot","Celestial Genesis, 78 cards"],["Oracle Cards","Intuitive guidance decks"],["Lenormand","36-card European tradition"],["Runes","Norse symbols"]]},
-  {id:"numerology", g:"九", acc:"#AFCBD9", name:{en:"Numerology", th:"เลขศาสตร์"}, region:"world", lat:38, lon:23,
+  {id:"numerology", g:"九", acc:"#AFCBD9", name:{zh:"数字命理", zht:"數字命理", en:"Numerology", th:"เลขศาสตร์"}, region:"world", lat:38, lon:23,
    m:[["Pythagorean Numerology","Life path and core numbers"],["Chaldean Numerology","Name vibrations"],["Destiny Matrix","Numbers and Tarot archetypes in one map"]]},
-  {id:"fengshui", g:"☯", acc:"#9DBFAC", name:{en:"Feng Shui", th:"ฮวงจุ้ย"}, region:"east", lat:30, lon:118,
+  {id:"fengshui", g:"☯", acc:"#9DBFAC", name:{zh:"风水", zht:"風水", en:"Feng Shui", th:"ฮวงจุ้ย"}, region:"east", lat:30, lon:118,
    m:[["Form School · 巒頭","Landforms and surroundings"],["Eight Mansions · 八宅","Personal directions"],["Flying Stars · 玄空飛星","Time-based energy maps"]]},
-  {id:"world", g:"◎", acc:"#A1C7DE", name:{en:"World Traditions", th:"ศาสตร์ทั่วโลก"}, region:"world", lat:17, lon:-89,
+  {id:"world", g:"◎", acc:"#A1C7DE", name:{zh:"世界传统", zht:"世界傳統", en:"World Traditions", th:"ศาสตร์ทั่วโลก"}, region:"world", lat:17, lon:-89,
    m:[["Korean Saju · 사주","Four pillars, Korean school"],["Nine Star Ki · 九星気学","Japanese nine-star astrology"],["Tibetan Astrology","Elements and animal years"],["Maya Tzolk'in","Sacred 260-day calendar"]]}
 ];
 const TOPICS2 = [
@@ -2533,6 +2574,8 @@ const L2 = o => o[S.lang] || o.en;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
 function tradByMethod(name){ return TRAD.find(tr => tr.m.some(m => m[0] === name)); }
 function openMethod(tr, name){
+  const route = window.DTLibrary && DTLibrary.METHOD_ROUTE[name];
+  if(route){ EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved(); DTLibrary.route(route); return; }
   if(/^Runes/.test(name) || /^I Ching/.test(name)){ EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved(); openDivination(/^Runes/.test(name) ? "runes" : "iching"); return; }
   if(PRM[tr.id] && tr.id !== "tarot"){ EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); openPractice(tr.id); return; }
   if(name === "Tarot" || tr.id === "tarot" && name === "Tarot"){ EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved(); showView("tarot"); return; }
@@ -2578,10 +2621,18 @@ function renderExplore(openId){
   if(q){
     const hits = [];
     TRAD.forEach(tr => { const tn = (tr.name.en + " " + tr.name.th).toLowerCase(); tr.m.forEach(m => { if((m[0] + " " + m[1] + " " + tn).toLowerCase().includes(q)) hits.push([tr, m]); }); });
-    PLANETS.forEach(p => { const nm = t("planets")[p.k]; if((nm[0] + " " + T.en.planets[p.k][0]).toLowerCase().includes(q)) hits.push([TRAD[0], [p.g + VS + " " + nm[0], nm[1]]]); });
-    (DECK.cards || []).forEach(c => { if(c.title.toLowerCase().includes(q)) hits.push([TRAD[4], [c.title, "Celestial Genesis · " + c.group]]); });
-    pane.appendChild(el("h2", "ex-h", hits.length ? tf("exHits", {n:hits.length}) : t("exNoHits")));
-    const grid = el("div", "ex-chips"); hits.slice(0, 30).forEach(([tr, m]) => grid.appendChild(methodChip(tr, m))); pane.appendChild(grid);
+    const lib = window.DTLibrary && DTLibrary.E.aries && window.DTLibText && DTLibText.en ? DTLibrary.search(q).slice(0, 40) : [];
+    if(!lib.length){
+      PLANETS.forEach(p => { const nm = t("planets")[p.k]; if((nm[0] + " " + T.en.planets[p.k][0]).toLowerCase().includes(q)) hits.push([TRAD[0], [p.g + VS + " " + nm[0], nm[1]]]); });
+      (DECK.cards || []).forEach(c => { if(c.title.toLowerCase().includes(q)) hits.push([TRAD[4], [c.title, "Celestial Genesis · " + c.group]]); });
+    }
+    const n = hits.length + lib.length;
+    pane.appendChild(el("h2", "ex-h", n ? tf("exHits", {n}) : t("exNoHits")));
+    const grid = el("div", "ex-chips"); hits.slice(0, 30).forEach(([tr, m]) => grid.appendChild(methodChip(tr, m)));
+    lib.forEach(id => { const sh = DTLibrary.SHELVES.find(x => x.groups.some(g => g[1].includes(id))) || DTLibrary.SHELVES[0]; const tx = (DTLibText[S.lang] || DTLibText.en).e[id] || DTLibText.en.e[id] || [DTLibrary.entryName(id), ""];
+      const b = el("button", "ex-chip"); b.type = "button"; b.style.setProperty("--acc", sh.acc); b.append(el("b", null, DTLibrary.entryName(id)), el("small", null, t("libWord") + " · " + (tx[1] || ""))); b.onclick = () => DTLibrary.openEntry(id); grid.appendChild(b); });
+    pane.appendChild(grid);
+    if(window.DTLibrary && !(window.DTLibText && DTLibText.en)) DTLibrary.ready().then(() => { if(($("#ex-q").value || "").trim()) renderExplore(); });
     return;
   }
   if(EX.tab === "traditions"){
@@ -2607,9 +2658,15 @@ function renderExplore(openId){
     wrap.append(gw, side); pane.appendChild(wrap);
     initGlobe();
   } else {
+    pane.appendChild(el("h2", "ex-h", t("libHead")));
+    const lg = el("div", "ex-learn lib-entry-cards");
+    const lc = el("button", "ex-card lib-open"); lc.type = "button"; lc.append(el("span", "ex-g", "❖"), el("b", null, t("libOpen")), el("small", null, t("libOpenT"))); lc.onclick = () => DTLibrary.open(); lg.appendChild(lc);
+    TRAD.forEach(tr => { const c = el("button", "ex-card"); c.type = "button"; c.style.setProperty("--acc", tr.acc); const g = el("span", "ex-g", tr.g); g.style.setProperty("--acc", tr.acc);
+      c.append(g, el("b", null, L2(tr.name)), el("small", null, t("libShelfT"))); c.onclick = () => DTLibrary.openShelf(tr.id); lg.appendChild(c); });
+    pane.appendChild(lg);
     pane.appendChild(el("h2", "ex-h", t("exLearnHead")));
-    const grid = el("div", "ex-learn"); LEARN.forEach(L => { const c = el("button", "ex-card"); c.type = "button"; const [h, d] = L2(L);
-      c.append(el("span", "ex-g", L.g), el("b", null, h), el("small", null, d)); c.onclick = () => showView("academy"); grid.appendChild(c); }); pane.appendChild(grid);
+    const grid = el("div", "ex-learn"); LEARN.forEach((L, i) => { const c = el("button", "ex-card"); c.type = "button"; const [h, d] = L2(L);
+      c.append(el("span", "ex-g", L.g), el("b", null, h), el("small", null, d)); c.onclick = () => i === 0 ? DTLibrary.open() : i === 1 ? DTLibrary.openShelf("western") : i === 3 ? showView("ask") : showView("academy"); grid.appendChild(c); }); pane.appendChild(grid);
   }
 }
 /* rotating wireframe globe (orthographic). Illustrative only. */
@@ -2764,7 +2821,9 @@ function scopeCard(q){
 function askCredits(){ const st = window.DTTrinorya ? DTTrinorya.status : null; const live = !!(st && st.live);
   const c = $(".ask-credit"); if(!c) return; $("#ask-cred").textContent = live ? Math.max(0, st.limit - st.used) : 10;
   const b = c.querySelector("b"); if(b && b.childNodes[1]) b.childNodes[1].textContent = " / " + (live ? st.limit : 10) + " ";
-  const tg = c.querySelector(".tag"); if(tg) tg.hidden = live; }
+  const tg = c.querySelector(".tag"); if(tg) tg.hidden = live;
+  let wx = c.querySelector(".ask-wallet"); const CR = window.DTCredits;
+  if(live && CR && CR.live){ if(!wx){ wx = el("small", "ask-wallet"); c.appendChild(wx); } wx.textContent = tf("askWallet", {n:CR.balance}); } else if(wx) wx.remove(); }
 async function answer(q, ms){
   const th = $("#ask-thread"); let live = null;
   const TR = window.DTTrinorya;
@@ -2772,7 +2831,7 @@ async function answer(q, ms){
     crystal("thinking"); const wait = el("p", "ask-prev", TR.msg("thinking", S.lang)); th.appendChild(wait);
     const hist = ASKS.convs.slice(-3).filter(c => c.a).map(c => ({q:c.q, a:c.a}));
     live = await TR.ask({q, methods:ms, depth:ASKS.depth, lang:S.lang, useProfile:$("#ask-ctx").checked, history:hist});
-    wait.remove(); askCredits();
+    wait.remove(); askCredits(); if(window.DTCredits) DTCredits.refresh().then(askCredits);
     if(live.fallback){ toast(TR.msg(live.fallback, S.lang)); live = null; }
   }
   const A = live && live.answer;
@@ -2894,11 +2953,17 @@ function renderToday(pane){
     const m = DECK.meanings[claim.id];
     info.append(el("h3", "dc-name", card ? card.title : claim.id));
     info.append(el("div", "dc-status " + (claim.dup ? "dup" : "new"), claim.dup ? t("dcDup") : t("dcNew")));
-    info.append(el("div", "dc-claim", "✦ " + t("dcClaim")));
+    info.append(el("div", "dc-claim", "✦ " + (window.DTCredits && DTCredits.live ? tf("dcClaimLive", {n:DTCredits.status.dailyCard}) : t("dcClaim"))));
     if(m){ const box = el("div", "dc-msg"); box.append(el("b", null, t("dcMsg")), el("p", null, m.upright), el("b", null, t("dcQ")), el("p", "q", m.question), el("span", "tag soft", t("dcDraft"))); info.appendChild(box); }
   }
-  const wal = el("div", "dc-wallet"); wal.append(el("span", null, t("dcWallet")), el("b", null, (claim ? 10 : 0) + " / 10"), el("span", null, tf("dcCollected", {n:MF.collected.length})), el("span", "tag soft", t("hSample")));
+  const CR = window.DTCredits; const crLive = !!(CR && CR.live);
+  // a card revealed before signing in (or while offline) still earns today's credits once
+  if(crLive && claim && !CR.claimedToday) CR.claimDaily().then(r => { if(r && r.ok && !r.already && MF.tab === "today") renderMF(); });
+  const wal = el("div", "dc-wallet");
+  if(crLive) wal.append(el("span", null, t("dcWalletLive")), el("b", null, String(CR.balance)), el("span", null, tf("dcCollected", {n:MF.collected.length})));
+  else wal.append(el("span", null, t("dcWallet")), el("b", null, (claim ? 10 : 0) + " / 10"), el("span", null, tf("dcCollected", {n:MF.collected.length})), el("span", "tag soft", t("hSample")));
   info.appendChild(wal);
+  if(!crLive && !(CR && CR.status.signedIn) && claim) info.appendChild(el("p", "note", t("dcGuestKeep")));
   info.appendChild(el("p", "note dc-rules", t("dcRules")));
   dc.appendChild(info);
   // Ritual column
@@ -2925,6 +2990,7 @@ function revealDaily(day, id, wrap, btn){
   const dup = MF.collected.includes(id);
   MF.claims[day] = {id, dup, credits:10, at:Date.now()}; // one idempotent claim per day (device-local sample)
   if(!dup) MF.collected.push(id); saveMF();
+  if(window.DTCredits && DTCredits.live) DTCredits.claimDaily();
   const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
   wrap.classList.add("revealing");
   setTimeout(() => { wrap.classList.remove("hidden"); }, fast ? 0 : 450);
@@ -3071,8 +3137,8 @@ function uniHub(){
   if(!roleOpen(UNI.role)){ const info = el("div", "uni-info"); info.append(el("h2", null, roleName(UNI.role)), el("p", "prc-p", t("guestNone"))); const gb = el("button", "pill", t("discover")); gb.type = "button"; gb.onclick = () => showView("home"); info.appendChild(gb); stage.appendChild(info); wrap.appendChild(stage); return wrap; }
   const id = H.trio[UNI.role]; const info = el("div", "uni-info");
   info.append(el("h2", null, cardInfo(id).title), el("div", "uni-sub", t("uRole" + UNI.role)));
-  const why = el("details", "why"); const sm = el("summary"); sm.append(el("span", null, t("uWhy") + " "), el("span", "tag soft", t("hSample"))); why.appendChild(sm);
-  const wb = el("div", "wbody"); const m = DECK.meanings[id]; wb.appendChild(el("p", null, T.en["why"+id] ? t("why"+id) : t("whyOther") + " " + (m ? m.upright : ""))); why.appendChild(wb); info.appendChild(why);
+  const why = el("details", "why"); const sm = el("summary"); sm.append(el("span", null, t("uWhy") + " "), el("span", "tag soft", myWhy(id, UNI.role) ? t("myTag") : t("hSample"))); why.appendChild(sm);
+  const wb = el("div", "wbody"); const m = DECK.meanings[id]; wb.appendChild(el("p", null, myWhy(id, UNI.role) || (T.en["why"+id] ? t("why"+id) : t("whyOther") + " " + (m ? m.upright : "")))); why.appendChild(wb); info.appendChild(why);
   const sig = el("details", "why"); const s2 = el("summary"); s2.append(el("span", null, t("uSig"))); sig.appendChild(s2);
   const sb = el("div", "wbody"); const f = affFor(id); sb.appendChild(el("p", "uni-aff", f ? (S.lang==="th" ? affText(f.li, f.a) : `“${affText(f.li, f.a)}”`) : t("noAff"))); sig.appendChild(sb); sig.open = true; info.appendChild(sig);
   const hs = el("details", "why"); const s3 = el("summary"); s3.append(el("span", null, t("uHist"))); hs.appendChild(s3);
@@ -3099,7 +3165,9 @@ function uniPage(k){
   const box = el("div", "uni-box"); const dl = (pairs) => { const d = el("dl", "uni-dl"); pairs.forEach(([a, b]) => d.append(el("dt", null, a), el("dd", null, b))); return d; };
   const go = (label, fn) => { const b = el("button", "chip", label); b.type = "button"; b.onclick = fn; return b; };
   if(k === "pProfile"){ const A = window.DTAccount, ub = A && A.user && A.profile && A.profile.birth;
-    if(A && A.user){ box.append(dl([[t("prReal"), ub && ub.date ? A.birthLine(ub) : t("prNone")], [t("prCharts"), t("prChartsV")]]), go(t("prEdit") + " ↗", () => A.open("birth"))); }
+    if(MYC.chart){ box.append(dl([[t(MYC.src === "account" ? "prReal" : "prDevice"), myBirthLine()]])); if(A && A.user) box.append(go(t("prEdit") + " ↗", () => A.open("birth")));
+      myNatalWords(box); box.appendChild(myMethodNote()); box.appendChild(go(t("myOpenChart") + " ↗", () => openPractice("western"))); }
+    else if(A && A.user){ box.append(dl([[t("prReal"), ub && ub.date ? A.birthLine(ub) : t("prNone")], [t("prCharts"), t("prChartsV")]]), go(t("prEdit") + " ↗", () => A.open("birth"))); }
     else box.append(dl([[t("prBirth"), t("prBirthV")], [t("prCharts"), t("prChartsV")]]), el("p", "note", t("prNote")), el("span", "tag soft", t("hSample"))); }
   else if(k === "pReadings"){ readingsList(box); box.appendChild(go(t("navAsk") + " ↗", () => showView("ask"))); }
   else if(k === "pFav"){ const a = store.get("savedAff", []); const ex = EX.saved.map(id => TRAD.find(x => x.id === id)).filter(Boolean);
@@ -3141,12 +3209,22 @@ function uniPage(k){
       d.append(big, el("h3", null, sel.title));
       d.appendChild(dl([[t("dkEdition"), "Celestial Genesis · Divine"], [t("dkGroup"), sel.group + (sel.number ? " · " + sel.number : "")],
         [t("dkStatus"), owned ? t("dkOwned") + (dups > 1 ? " · " + tf("dkDup", {n:dups}) : "") : t("dkLocked")], [t("dkSel"), sel.working_selection ? t("dkWorking") : t("dkApproved")]]));
-      if(!owned){
+      const CR = window.DTCredits;
+      if(!owned && CR && CR.live && !isVisitor()){
+        const bal = CR.balance, price = CR.price("deck_artwork");
+        const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPriceLive", {p:price, b:bal})));
+        if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("crShort", {n:price - bal})));
+        const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = bal < price;
+        b.onclick = async () => { b.disabled = true; const r = await CR.spend("deck_artwork", sel.id);
+          if(r && r.ok){ toast(t("dkDone")); renderUniverse(); }
+          else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, (r.price || price) - (r.balance || 0))}) : t("crFail")); b.disabled = false; } };
+        u.append(b, el("p", "note", t("dkLiveNote"))); d.appendChild(u);
+      } else if(!owned){
         const bal = MF.claims[today()] ? 10 : 0, price = 40;
         const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPrice", {p:price, b:bal})));
         if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("dkShort", {n:price - bal})));
         const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = true; u.appendChild(b);
-        u.append(el("p", "note", t("dkUnlockNote")), el("span", "tag soft", t("hSample"))); d.appendChild(u);
+        u.append(el("p", "note", isVisitor() ? t("dkUnlockNote") : t("dkSignIn")), el("span", "tag soft", t("hSample"))); d.appendChild(u);
       } else { const w = go(t("hStudio") + " ↗", () => openStudioFor(sel.id)); d.appendChild(w); }
       d.appendChild(el("p", "note", t("dkMeaningFree")));
       lay.appendChild(d);
@@ -3283,7 +3361,14 @@ function tarotSetup(){
   rv.querySelector("input").onchange = e => { TR.rev = e.target.checked; saveTR(); };
   row.append(md, rv); box.appendChild(row);
   const go = el("button", "pill", t("trStart")); go.type = "button";
-  if(TR.sessions <= 0){ go.disabled = true; box.appendChild(el("p", "ask-warn", t("noSessions"))); }
+  if(TR.sessions <= 0){ go.disabled = true; box.appendChild(el("p", "ask-warn", t("noSessions")));
+    const CR = window.DTCredits;
+    if(CR && CR.live){ const p = CR.price("tarot_session"); const ex = el("button", "btn ghost", tf("trExtra", {p})); ex.type = "button"; ex.disabled = CR.balance < p;
+      ex.onclick = async () => { ex.disabled = true; const x = store.get("tarotExtra", {}); const n = x.day === today() ? (x.n || 0) + 1 : 1;
+        const r = await CR.spend("tarot_session", CR.dayISO() + "#" + n);
+        if(r && r.ok){ store.set("tarotExtra", {day:today(), n}); const s0 = store.get("tarot", {}); store.set("tarot", Object.assign({}, s0, {sessions:trLeft() + 1, day:today()})); TR.sessions = trLeft(); toast(t("trExtraDone")); renderTarot(); }
+        else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, p - CR.balance)}) : t("crFail")); ex.disabled = false; } };
+      box.appendChild(ex); } }
   const recent = TH().slice(-3).reverse(); if(recent.length){ const hl = el("div", "tr-hist"); hl.appendChild(el("div", "h-eyebrow", t("earlier"))); recent.forEach(r => { const b2 = el("button", "uni-item rd-row"); b2.type = "button"; b2.append(el("b", null, t(SPREADS[r.spread].l) + (r.q ? " · “" + r.q + "”" : "")), el("small", null, r.drawn.map(d => (DECK.byId[d.id] || {}).title + (d.rev ? " ↺" : "")).join(", "))); b2.onclick = () => openTarotReading(r); hl.appendChild(b2); }); setTimeout(() => box.appendChild(hl), 0); }
   go.onclick = () => { if(!DECK.cards.length) return; if(trLeft() <= 0){ toast(t("noSessions")); renderTarot(); return; }
     TRQ = ""; store.set("tarotQ", ""); TS = {q:qi.value.trim(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()}; saveTR(true); renderTarot(); };
@@ -3403,14 +3488,16 @@ function renderPractice(){
   const body = el("div", "prc-body"); root.appendChild(body);
   if(PR.tab === 0){ const list = el("div", "ex-chips"); tr.m.forEach(m => list.appendChild(methodChip(tr, m))); body.appendChild(list); }
   else if(PR.tab === 1){ ({western:pWestern, chinese:pBazi, thai:pThai, vedic:pVedic, numerology:pNum, fengshui:pFeng}[PR.m] || pWestern)(body); }
-  else if(PR.tab === 2){ body.appendChild(el("p", "prc-p", t("prReadT"))); const g2 = el("div", "ex-topics"); t("wTop").forEach(x => { const b = el("button", null, x); b.type = "button"; b.onclick = () => toast(t("soonToast")); g2.appendChild(b); }); body.appendChild(g2); }
+  else if(PR.tab === 2){ body.appendChild(el("p", "prc-p", t("prReadT"))); const g2 = el("div", "ex-topics"); t("wTop").forEach((x, i) => { const b = el("button", null, x); b.type = "button";
+    b.onclick = () => { if(PR.m === "western"){ PR.horoT = i; PR.tab = 1; savePR(); renderPractice(); } else { PR.tab = 3; savePR(); renderPractice(); } }; g2.appendChild(b); }); body.appendChild(g2);
+    if(PR.m !== "western") body.appendChild(el("p", "note", t("prReadNote"))); }
   else if(PR.tab === 3){ body.appendChild(el("p", "prc-p", tf("prAskT", {m:PRM[PR.m]}))); const b = el("button", "pill", t("prOpenAsk") + " ↗"); b.type = "button";
     b.onclick = () => { const map = {western:"western", chinese:"bazi", thai:"thai", vedic:"vedic", numerology:"numerology", fengshui:"fengshui"}; ASKS.mode = "manual"; ASKS.methods = [map[PR.m]]; saveASK(); renderAskControls(); showView("ask"); }; body.appendChild(b); }
-  else { body.appendChild(el("p", "prc-p", t("prLearnT"))); }
+  else { body.appendChild(el("p", "prc-p", t("prLearnLib"))); const b = el("button", "pill", t("libOpenShelf") + " ↗"); b.type = "button"; b.onclick = () => DTLibrary.openShelf(PR.m); body.appendChild(b); }
   const dep = el("div", "prc-depth"); dep.appendChild(el("span", null, t("prDepth")));
   const sg = el("div", "seg"); [["simple","dSimple"],["tech","dTech"]].forEach(([k, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-pressed", PR.depth === k ? "true" : "false"); b.onclick = () => { PR.depth = k; savePR(); renderPractice(); }; sg.appendChild(b); });
   dep.appendChild(sg); root.appendChild(dep);
-  const n = el("p", "note"); n.textContent = t("prSampleNote") + " "; n.appendChild(el("span", "tag soft", t("hSample"))); root.appendChild(n);
+  const n = el("p", "note"); const mine = PR.m === "western" && MYC.chart; n.textContent = (mine ? t("myNote") : t("prSampleNote")) + " "; n.appendChild(el("span", "tag soft", mine ? t("myTag") : t("hSample"))); root.appendChild(n);
 }
 const box2 = (cls) => el("div", "prc-card " + (cls || ""));
 /* --- Western: same chart engine as Home, birth chart + horoscope navigation --- */
@@ -3424,10 +3511,15 @@ function pWestern(body){
   const s1 = el("div", "seg"); t("wPer").forEach((x, i) => { const b = el("button", null, x); b.type = "button"; b.setAttribute("aria-pressed", PR.horoP === i ? "true" : "false"); b.onclick = () => { PR.horoP = i; savePR(); renderPractice(); }; s1.appendChild(b); });
   const s2 = el("div", "ex-topics"); t("wTop").forEach((x, i) => { const b = el("button", null, x); b.type = "button"; b.setAttribute("aria-pressed", PR.horoT === i ? "true" : "false"); b.onclick = () => { PR.horoT = i; savePR(); renderPractice(); }; s2.appendChild(b); });
   side.append(el("p", "note", t("hsLine") + " · " + t("mvLine")));
-  side.append(s1, s2, el("p", "prc-p", tf("wHoroT", {p:t("wPer")[PR.horoP].toLowerCase(), t:t("wTop")[PR.horoT].toLowerCase()})));
-  if(PR.depth === "tech"){ const dl = el("dl", "uni-dl"); PLANETS.forEach(p => { dl.append(el("dt", null, p.g + VS + " " + t("planets")[p.k][0]), el("dd", null, fmtPos(SAMPLE.natal[p.k]) + " · " + t("lHouse") + " " + houseOf(SAMPLE.natal[p.k]))); }); side.appendChild(dl); }
+  side.append(s1, s2);
+  if(LIVE.ok && window.DTRead) side.appendChild(myReadingBox(PR.horoP, ["love","career","wealth","opportunities","home","growth"][PR.horoT] || "growth"));
+  else side.appendChild(el("p", "prc-p", tf("wHoroT", {p:t("wPer")[PR.horoP].toLowerCase(), t:t("wTop")[PR.horoT].toLowerCase()})));
+  if(PR.depth === "tech"){ const dl = el("dl", "uni-dl"); PLANETS.forEach(p => { dl.append(el("dt", null, p.g + VS + " " + t("planets")[p.k][0]), el("dd", null, fmtPos(SAMPLE.natal[p.k]) + houseTxt(SAMPLE.natal[p.k]))); });
+    if(MYC.chart && MYC.chart.asc != null) [["asc", MYC.chart.asc], ["mc", MYC.chart.mc]].forEach(([k, l]) => dl.append(el("dt", null, DTRead.names(S.lang)[k]), el("dd", null, fmtPos(l))));
+    side.appendChild(dl); if(MYC.chart) side.appendChild(myMethodNote()); }
   grid.appendChild(side); body.appendChild(grid);
-  wSky = SkyChart(w.querySelector("svg"), {onSelect:k => { cap.textContent = k ? `${t("planets")[k][0]} · ${fmtPos(SAMPLE.natal[k])} · ${t("planets")[k][1]}` : t("selectHint"); }, wheelZoom:false});
+  if(MYC.chart){ const nb = box2("my-natal"); myNatalWords(nb); body.appendChild(nb); }
+  wSky = SkyChart(w.querySelector("svg"), {onSelect:k => { cap.textContent = k ? `${t("planets")[k][0]} · ${fmtPos(SAMPLE.natal[k])}${houseTxt(SAMPLE.natal[k])} · ${t("planets")[k][1]}` : t("selectHint"); }, wheelZoom:false});
   wSky.set({view:"birth"}); cap.textContent = t("selectHint");
 }
 /* --- BaZi Four Pillars --- */
@@ -3476,7 +3568,7 @@ function pThai(body){
 }
 /* --- Vedic: North / South Indian chart styles, D1 / D9 --- */
 const VD_P = [["Su","sun"],["Mo","moon"],["Ma","mars"],["Me","mercury"],["Ju","jupiter"],["Ve","venus"],["Sa","saturn"]];
-function vedicSigns(div){ const ay = 24.1; const out = {}; VD_P.forEach(([ab, k]) => { let lon = ((SAMPLE.natal[k] - ay) % 360 + 360) % 360; if(div === "D9") lon = (lon * 9) % 360; out[ab] = Math.floor(lon / 30); });
+function vedicSigns(div){ const ay = 24.1; const out = {}; VD_P.forEach(([ab, k]) => { let lon = ((SAMPLE_EX[k] - ay) % 360 + 360) % 360; if(div === "D9") lon = (lon * 9) % 360; out[ab] = Math.floor(lon / 30); });
   out.Ra = div === "D9" ? 4 : 1; out.Ke = div === "D9" ? 10 : 7; return out; }
 function pVedic(body){
   const grid = el("div", "prc-grid"); const c = box2();
@@ -3706,7 +3798,7 @@ function renderCalendar(){
       acts.append(rb2, ic); it.appendChild(acts); sec.appendChild(it); });
     det.appendChild(sec); });
   lay.appendChild(det); root.appendChild(lay);
-  const n = el("p", "note"); n.textContent = t(LIVE.ok ? "calNoteLive" : "calNote") + " "; n.appendChild(el("span", "tag soft", t("hSample"))); root.appendChild(n);
+  const n = el("p", "note"); n.textContent = (MYC.chart ? t("calNoteLive").replace(" Personal events are samples.", "").replace(" เหตุการณ์ส่วนตัวเป็นตัวอย่าง", "") + " " + t("calNoteMine") : t(LIVE.ok ? "calNoteLive" : "calNote")) + " "; n.appendChild(el("span", "tag soft", MYC.chart ? t("myTag") : t("hSample"))); root.appendChild(n);
 }
 const AC = Object.assign({tab:0, level:0, quiz:null}, store.get("academy", {}));
 const saveAC = () => store.set("academy", AC);
@@ -3717,6 +3809,7 @@ const COURSES = [
 const GLOSS = [["Ascendant","The zodiac sign rising on the eastern horizon at birth."],["Aspect","An angle between two planets, such as a trine or square."],["Day Master · 日主","The heavenly stem of the BaZi day pillar, representing the self."],
   ["Nakshatra · नक्षत्र","One of 27 lunar mansions in Vedic astrology."],["Dasha · दशा","A planetary period in Vedic timing."],["ฐาน · Base","A row in the Thai Seven Numbers, Nine Bases table."],["Lo Shu · 洛書","The 3 × 3 magic square used in Feng Shui."],
   ["Major Arcana","The 22 archetypal cards of the tarot, from The Fool to The World."],["Transit","A current planetary position compared with a birth chart."],["Whole Sign houses","A house system where each sign is one house."]];
+const GLOSS_LIB = ["lib:h1","shelf:western/aspects","lib:c-bazi","shelf:vedic/nakshatras","lib:v-dashas","lib:t-lek7","lib:fs-luoshu","shelf:tarot/majors","lib:w-transits","lib:w-housesys"];
 function renderAcademy(){
   const root = $("#acad"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("acEyebrow")), el("h1", null, t("acTitle")), el("p", null, t("acPrepared"))); root.appendChild(head);
@@ -3728,7 +3821,7 @@ function renderAcademy(){
     const g = el("div", "ex-learn"); list.forEach(([gl, acc, h, d, n, prog]) => { const c = el("button", "ex-card"); c.type = "button"; c.style.setProperty("--acc", acc);
       const ic = el("span", "ex-g", gl); ic.style.setProperty("--acc", acc); c.append(ic, el("b", null, h), el("small", null, d), el("small", null, `${n} ${t("acLesson")} · ${n*6} ${t("acMin")}`));
       const pr = el("i", "ac-prog"); pr.style.setProperty("--w", prog[AC.level] + "%"); c.appendChild(pr); if(prog[AC.level]) c.appendChild(el("small", null, tf("acProgress", {n:prog[AC.level]})));
-      c.onclick = () => toast(t("soonToast")); g.appendChild(c); }); body.appendChild(g);
+      c.onclick = () => DTLibrary.openShelf(["western","chinese","thai","vedic","tarot","numerology","fengshui"][COURSES.findIndex(x => x[2] === h)] || "western"); g.appendChild(c); }); body.appendChild(g);
   } else if(AC.tab === 2){
     const q = el("div", "ac-quiz"); q.appendChild(el("b", null, t("acQuizQ")));
     const opts = el("div", "ac-opts"); PLANETS.forEach(p => { const b = el("button", "ask-fub", p.g + VS + " " + t("planets")[p.k][0]); b.type = "button";
@@ -3738,7 +3831,7 @@ function renderAcademy(){
     body.appendChild(q);
   } else {
     const s = el("label", "ex-search"); s.innerHTML = `<span aria-hidden="true">⌕</span>`; const inp = el("input"); inp.type = "search"; inp.placeholder = t("acGloss"); s.appendChild(inp); body.appendChild(s);
-    const list = el("dl", "ac-gloss"); const draw = () => { list.textContent = ""; const q2 = inp.value.toLowerCase(); GLOSS.filter(g => (g[0] + g[1]).toLowerCase().includes(q2)).forEach(([a, b]) => list.append(el("dt", null, a), el("dd", null, b))); };
+    const list = el("dl", "ac-gloss"); const draw = () => { list.textContent = ""; const q2 = inp.value.toLowerCase(); GLOSS.filter(g => (g[0] + g[1]).toLowerCase().includes(q2)).forEach(([a, b], i) => { const dt = el("dt"); const lk = el("button", "linkbtn", a + " ↗"); lk.type = "button"; lk.onclick = () => DTLibrary.route(GLOSS_LIB[GLOSS.findIndex(x => x[0] === a)]); dt.appendChild(lk); list.append(dt, el("dd", null, b)); }); };
     inp.oninput = draw; draw(); body.appendChild(list);
   }
   root.appendChild(body);
@@ -3746,10 +3839,10 @@ function renderAcademy(){
 
 /* ================= BATCH A (audit 3 Dec 2026) ================= */
 Object.assign(T.en, {rtHead:"Reading theme", rtMid:"Celestial Midnight", rtPearl:"Luminous Pearl", rtComf:"Soft Comfort",
-  gfTitle:"Discover Who I am", gfWhy:"Your birth date lets Trinorya match your Who I am card. Time and place make the chart more precise, but they are optional. Nothing is invented.",
-  gfDate:"Birth date", gfTime:"Birth time", gfExact:"Exact", gfApprox:"Approximate", gfUnknown:"Unknown", gfPlace:"Birth place (optional)", gfPlacePh:"City, country", gfNick:"Nickname (optional)",
-  gfGo:"Reveal my card", gfLater:"Do this later", gfNeedDate:"Please enter your birth date.", gfUnknownNote:"Birth time unknown: Ascendant and houses are not used.", gfStored:"Stored only in this browser for the preview.",
-  hsLine:"Houses: Whole Sign (reference) · Placidus and Equal House after validation", mvLine:"Method version: sample 0.1 · not validated",
+  gfTag:"Your own chart", gfTitle:"Your birth chart", gfWhy:"Your birth date gives you a real chart and your own card. A birth time and place add the Ascendant and the houses, and make everything more precise. Nothing is invented.",
+  gfDate:"Birth date", gfTime:"Birth time", gfExact:"Exact", gfApprox:"Approximate", gfUnknown:"Unknown", gfPlace:"Birth place (optional)", gfPlacePh:"Start typing a city, then choose it", gfNick:"Nickname (optional)",
+  gfGo:"Reveal my card", gfLater:"Do this later", gfNeedDate:"Please enter your birth date.", gfUnknownNote:"Birth time unknown: Ascendant and houses are not used.", gfStored:"Kept only in this browser. Your chart is calculated here on your device; nothing is sent anywhere.",
+  hsLine:"Houses: Placidus (Porphyry above the polar circles)", mvLine:"Method: natal 1.0 · Astronomy Engine, checked against the Swiss Ephemeris",
   stPreview:"Preview", stUpcoming:"Upcoming", stLearn:"Learn only",
   dcReady:"Daily Card · ready to reveal", dcDone:"Daily Card · claimed today ✓",
   lunar:"Lunar cycle", phases:["New Moon","Waxing crescent","First quarter","Waxing gibbous","Full Moon","Waning gibbous","Last quarter","Waning crescent"], lit:"{n}% lit",
@@ -3759,10 +3852,10 @@ Object.assign(T.en, {rtHead:"Reading theme", rtMid:"Celestial Midnight", rtPearl
   pf1:"10 daily credits via Daily Card · 2 Tarot sessions a day", pf2:"400 credits a month", pf3:"1,500 credits a month", pf4:"Standard use under fair-use terms", perMonth:"/ month", current:"Sample current plan",
   gfxBtn:"Graphics", calTz:"Timezone: {tz}", calLoc:"Location: not set (example profile: Bangkok)"});
 Object.assign(T.th, {rtHead:"ธีมการอ่าน", rtMid:"Celestial Midnight", rtPearl:"Luminous Pearl", rtComf:"Soft Comfort",
-  gfTitle:"ค้นพบตัวตนของฉัน", gfWhy:"วันเกิดช่วยให้ Trinorya จับคู่ไพ่ตัวตนของคุณ เวลาและสถานที่เกิดทำให้ผังแม่นยำขึ้นแต่ไม่บังคับ ไม่มีการเดาข้อมูล",
-  gfDate:"วันเกิด", gfTime:"เวลาเกิด", gfExact:"แน่นอน", gfApprox:"โดยประมาณ", gfUnknown:"ไม่ทราบ", gfPlace:"สถานที่เกิด (ไม่บังคับ)", gfPlacePh:"เมือง ประเทศ", gfNick:"ชื่อเล่น (ไม่บังคับ)",
-  gfGo:"เปิดไพ่ของฉัน", gfLater:"ไว้ทีหลัง", gfNeedDate:"กรุณากรอกวันเกิด", gfUnknownNote:"ไม่ทราบเวลาเกิด: จะไม่ใช้ลัคนาและเรือน", gfStored:"เก็บไว้ในเบราว์เซอร์นี้เท่านั้นสำหรับตัวอย่าง",
-  hsLine:"เรือน: Whole Sign (อ้างอิง) · Placidus และ Equal House หลังผ่านการตรวจสอบ", mvLine:"เวอร์ชันวิธีคำนวณ: ตัวอย่าง 0.1 · ยังไม่ผ่านการตรวจสอบ",
+  gfTitle:"ผังดวงกำเนิดของคุณ", gfWhy:"วันเกิดทำให้คุณได้ผังดวงจริงและไพ่ประจำตัว เวลาและสถานที่เกิดเพิ่มลัคนาและเรือน และทำให้ทุกอย่างแม่นยำขึ้น ไม่มีการเดาข้อมูล",
+  gfDate:"วันเกิด", gfTime:"เวลาเกิด", gfExact:"แน่นอน", gfApprox:"โดยประมาณ", gfUnknown:"ไม่ทราบ", gfPlace:"สถานที่เกิด (ไม่บังคับ)", gfPlacePh:"พิมพ์ชื่อเมืองแล้วเลือกจากรายการ", gfNick:"ชื่อเล่น (ไม่บังคับ)",
+  gfGo:"เปิดไพ่ของฉัน", gfLater:"ไว้ทีหลัง", gfNeedDate:"กรุณากรอกวันเกิด", gfUnknownNote:"ไม่ทราบเวลาเกิด: จะไม่ใช้ลัคนาและเรือน", gfStored:"เก็บไว้ในเบราว์เซอร์นี้เท่านั้น ผังคำนวณบนอุปกรณ์ของคุณ ไม่มีการส่งข้อมูลออกไป",
+  hsLine:"เรือน: Placidus (ใช้ Porphyry เหนือเส้นวงกลมขั้วโลก)", mvLine:"วิธีคำนวณ: natal 1.0 · Astronomy Engine ตรวจเทียบกับ Swiss Ephemeris แล้ว",
   stPreview:"ตัวอย่าง", stUpcoming:"เร็ว ๆ นี้", stLearn:"เรียนรู้เท่านั้น",
   dcReady:"ไพ่ประจำวัน · พร้อมเปิด", dcDone:"ไพ่ประจำวัน · รับแล้ววันนี้ ✓",
   lunar:"วัฏจักรดวงจันทร์", phases:["จันทร์ดับ","ข้างขึ้นเสี้ยว","ขึ้นครึ่งดวง","ข้างขึ้นค่อนดวง","จันทร์เต็มดวง","ข้างแรมค่อนดวง","แรมครึ่งดวง","ข้างแรมเสี้ยว"], lit:"สว่าง {n}%",
@@ -3781,6 +3874,7 @@ $$("#s-theme button").forEach(b => b.addEventListener("click", () => { store.set
 function openGuestForm(){
   const d = $("#gform"); d.hidden = false; requestAnimationFrame(() => d.classList.add("show"));
   const g = H.guest || {}; $("#gf-date").value = g.date || ""; $("#gf-time").value = g.time || ""; $("#gf-place").value = g.place || ""; $("#gf-nick").value = g.nick || "";
+  GF_GEO = g.place && isFinite(parseFloat(g.lat)) ? {place:g.place, lat:g.lat, lon:g.lon, tz:g.tz} : null; if(gfPick) gfPick.setNote(GF_GEO);
   setTimeMode(g.tmode || "unknown"); $("#gf-date").focus();
 }
 function closeGuestForm(){ const d = $("#gform"); d.classList.remove("show"); setTimeout(() => { d.hidden = true; }, 250); }
@@ -3792,8 +3886,9 @@ $("#gform").addEventListener("click", e => { if(e.target.id === "gform") closeGu
 $("#gf-form").addEventListener("submit", e => {
   e.preventDefault(); const date = $("#gf-date").value; if(!date){ toast(t("gfNeedDate")); $("#gf-date").focus(); return; }
   const tmode = $("#gform").dataset.tmode;
-  H.guest = {date, tmode, time:tmode === "unknown" ? null : ($("#gf-time").value || null), place:$("#gf-place").value.trim() || null, nick:$("#gf-nick").value.trim() || null};
-  H.guestRevealed = true; H.sel = 0; saveH(); closeGuestForm();
+  const place = $("#gf-place").value.trim() || null, geo = place && GF_GEO && GF_GEO.place === place ? GF_GEO : null;
+  H.guest = {date, tmode, time:tmode === "unknown" ? null : ($("#gf-time").value || null), place, lat:geo ? geo.lat : null, lon:geo ? geo.lon : null, tz:geo ? geo.tz : null, nick:$("#gf-nick").value.trim() || null};
+  H.guestRevealed = true; H.sel = 0; saveH(); closeGuestForm(); myRefresh();
   if(hEls[0]){ hEls[0].classList.remove("flipped"); hEls[0].querySelector(".hc-name").textContent = cardInfo(H.trio[0]).title; }
   renderAff();
 });
@@ -3806,7 +3901,7 @@ function updDailyLink(){ const b = $("#h-dailyFab span"); if(!b) return; const d
 function moonPhase(src){ const e = ((SAMPLE[src].moon - SAMPLE[src].sun) % 360 + 360) % 360; const lit = Math.round((1 - Math.cos(e*Math.PI/180))/2*100); return {name:t("phases")[Math.round(e/45) % 8], lit}; }
 
 /* A11 · calendar labels */
-function calLabels(){ let tz = "—"; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){} return tf("calTz", {tz}) + " · " + t("calLoc"); }
+function calLabels(){ let tz = "—"; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){} return tf("calTz", {tz}) + " · " + (MYC.chart && MYC.birth && MYC.birth.place ? tf("calBirthPlace", {p:MYC.birth.place}) : t("calLoc")); }
 
 /* A8 · plan comparison */
 function planTable(){
@@ -3844,6 +3939,7 @@ function obsDrawer(open){ const s = $(".obs-side"); if(!s) return; s.classList.t
 $("#o-drawer").addEventListener("click", () => obsDrawer(!$(".obs-side").classList.contains("open")));
 function renderTransitTimeline(){
   const box = $("#o-tl"); if(!box) return; box.textContent = "";
+  if(MYC.chart && myTimeline(box)) return;
   { const hh = el("div", "h-eyebrow", t("tlHead") + " "); hh.appendChild(el("span", "tag soft", t("illus"))); box.appendChild(hh); }
   const A = aspectsFor("transits"); const base = new Date();
   A.slice(0, 6).forEach((a, i) => {
@@ -4055,6 +4151,8 @@ const DV = Object.assign({m:"runes", mode:"ritual", spread:3, merk:false, histor
 const saveDV = () => store.set("divination", {m:DV.m, mode:DV.mode, spread:DV.spread, merk:DV.merk, history:DV.history.slice(-20)});
 let DS = null; // current session
 function openDivination(m){ DV.m = m; saveDV(); DS = null; showView("divination"); }
+/* Used by library.js to jump from a library page to a practice or divination tool. */
+window.DTNav = {openPractice, openDivination};
 function renderDivination(){
   const root = $("#dv"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("dvEyebrow")), el("h1", null, t(DV.m === "runes" ? "dvRunes" : "dvIching"))); root.appendChild(head);
@@ -4196,6 +4294,9 @@ T.zh = Object.assign({}, T.en, {
   dvEyebrow:"世界传统 · 占卜", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
   zhReview:"中文界面为草稿翻译，发布前需母语审核。"
 });
+Object.assign(T.en, {lgPrivacy:"Privacy policy", lgTerms:"Terms of use", lgCookies:"Cookies"});
+Object.assign(T.th, {lgPrivacy:"นโยบายความเป็นส่วนตัว", lgTerms:"ข้อกำหนดการใช้งาน", lgCookies:"คุกกี้"});
+Object.assign(T.zh, {lgPrivacy:"隐私政策", lgTerms:"使用条款", lgCookies:"Cookie"});
 const S2T = {"义":"義","书":"書","为":"為","乐":"樂","习":"習","这":"這","个":"個","们":"們","发":"發","现":"現","运":"運","时":"時","会":"會","员":"員","据":"據","档":"檔","览":"覽","释":"釋","计":"計","盘":"盤","页":"頁","问":"問",
   "宇":"宇","宙":"宙","显":"顯","选":"選","择":"擇","请":"請","对":"對","话":"話","个":"個","设":"設","语":"語","图":"圖","轻":"輕","衡":"衡","沉":"沉","动":"動","启":"啟","卢":"盧","恩":"恩","经":"經","卦":"卦",
   "导":"導","仪":"儀","结":"結","阵":"陣","绪":"緒","读":"讀","学":"學","辰":"辰","间":"間","线":"線","历":"曆","认":"認","识":"識","创":"創","思":"思","管":"管","记":"記","愿":"願","景":"景","板":"板",
@@ -4213,31 +4314,49 @@ const S2T = {"义":"義","书":"書","为":"為","乐":"樂","习":"習","这":"
   "发":"發","布":"佈","母":"母","语":"語"};
 function toTrad(v){ if(typeof v === "string") return [...v].map(ch => S2T[ch] || ch).join(""); if(Array.isArray(v)) return v.map(toTrad); if(v && typeof v === "object"){ const o = {}; for(const k in v) o[k] = toTrad(v[k]); return o; } return v; }
 T.zht = Object.assign({}, T.en, toTrad(Object.fromEntries(Object.entries(T.zh).filter(([k, v]) => T.en[k] !== v))));
+Object.assign(T.zht, {lgPrivacy:"隱私政策", lgTerms:"使用條款", lgCookies:"Cookie"});
 T.zht.dvIching = "易經"; T.zht.navAsk = "問 Trinorya";
 CARDS.forEach((c, i) => { c.role.zh = ["我是谁","我创造什么","我吸引什么"][i]; c.role.zht = ["我是誰","我創造什麼","我吸引什麼"][i]; });
 const LANGS = [["en","English"],["th","ไทย"],["zh","简体中文"],["zht","繁體中文"]];
+/* Cosmic Library links (library.js) */
+Object.assign(T.en, {libWord:"Library", libHead:"The Cosmic Library", libOpen:"Open the Library", libOpenT:"Signs, planets, houses, nakshatras, animals, cards, numbers and more: every tradition, linked together.",
+  libShelfT:"Browse this tradition in the Library", libOpenShelf:"Open this tradition in the Library", prLearnLib:"Lessons are coming to the Academy. Meanwhile the Library explains every symbol, term and method of this tradition.",
+  prReadNote:"Personal readings for this tradition are prepared in a later step. Until then, Trinorya can answer within this method.",
+  exNote:"Every method opens its practice page, a tool or its Library article. Method names keep their original terms with an explanation nearby."});
+Object.assign(T.th, {libWord:"คลังความรู้", libHead:"คลังความรู้จักรวาล", libOpen:"เปิดคลังความรู้", libOpenT:"ราศี ดาว เรือน นักษัตร ปีนักษัตร ไพ่ ตัวเลข และอีกมากมาย ทุกศาสตร์เชื่อมโยงถึงกัน",
+  libShelfT:"ดูศาสตร์นี้ในคลังความรู้", libOpenShelf:"เปิดศาสตร์นี้ในคลังความรู้", prLearnLib:"บทเรียนจะมาใน Academy ระหว่างนี้คลังความรู้อธิบายทุกสัญลักษณ์ ศัพท์ และวิธีของศาสตร์นี้",
+  prReadNote:"การอ่านดวงส่วนตัวของศาสตร์นี้จะมาในขั้นตอนถัดไป ระหว่างนี้ Trinorya ตอบภายในศาสตร์นี้ได้",
+  exNote:"ทุกศาสตร์เปิดไปยังหน้าฝึก เครื่องมือ หรือบทความในคลังความรู้ ชื่อศาสตร์คงคำดั้งเดิมไว้พร้อมคำอธิบาย"});
+Object.assign(T.zh, {libWord:"知识库", libHead:"宇宙知识库", libOpen:"打开知识库", libOpenT:"星座、行星、宫位、星宿、生肖、塔罗牌、数字等：所有传统，彼此相连。",
+  libShelfT:"在知识库中浏览这一传统", libOpenShelf:"在知识库中打开这一传统", prLearnLib:"课程即将在学院推出。在此之前，知识库会解释这一传统的每个符号、术语和方法。",
+  prReadNote:"这一传统的个人解读将在后续阶段推出。在此之前，Trinorya 可以在这一方法内回答。",
+  exNote:"每个方法都会打开它的练习页、工具或知识库文章。方法名称保留原文术语，并附有说明。"});
+Object.assign(T.zht, {libWord:"知識庫", libHead:"宇宙知識庫", libOpen:"打開知識庫", libOpenT:"星座、行星、宮位、星宿、生肖、塔羅牌、數字等：所有傳統，彼此相連。",
+  libShelfT:"在知識庫中瀏覽這一傳統", libOpenShelf:"在知識庫中打開這一傳統", prLearnLib:"課程即將在學院推出。在此之前，知識庫會解釋這一傳統的每個符號、術語和方法。",
+  prReadNote:"這一傳統的個人解讀將在後續階段推出。在此之前，Trinorya 可以在這一方法內回答。",
+  exNote:"每個方法都會打開它的練習頁、工具或知識庫文章。方法名稱保留原文術語，並附有說明。"});
 const HTML_LANG = {en:"en", th:"th", zh:"zh-Hans", zht:"zh-Hant"};
 
 /* ================= LIVE SKY · Astronomy Engine (MIT, v2.1.19, vendor/astronomy.browser.min.js) =================
    The plan's first prototype engine candidate (07 roadmap; Personal Trinity Foundation v0.1, source S1).
    Apparent geocentric tropical ecliptic longitudes of date. NOT YET VALIDATED against the planned reference cases.
    The birth chart stays a fictional example profile; houses are only shown for it. */
-Object.assign(T.en, {liveTag:"Live sky · not yet validated", liveNote:"Current positions: Astronomy Engine, apparent geocentric tropical longitudes for {d}. Not yet validated against reference cases.",
-  liveBar:"Sky Now and the transits show real planet positions from Astronomy Engine (not yet validated). The birth chart, guidance texts and card explanations are fictional examples.",
+Object.assign(T.en, {liveTag:"Live sky", liveNote:"Current positions: Astronomy Engine, apparent geocentric tropical longitudes for {d}. Checked against the Swiss Ephemeris (differences under 1′).",
+  liveBar:"Sky Now shows real planet positions. Add your birth details to see your own birth chart, transits, horoscopes and cards; until then the birth chart is a fictional example profile.",
   retro:"Retrograde", tlReturn:"Return to present", tlNoteLive:"Drag to travel up to a year back or ahead. Positions are recalculated for each day.",
-  calLive:"Calculated with Astronomy Engine · not yet validated", newMoon:"New Moon", firstQ:"First Quarter Moon", fullMoon:"Full Moon", lastQ:"Last Quarter Moon",
+  calLive:"Calculated with Astronomy Engine", newMoon:"New Moon", firstQ:"First Quarter Moon", fullMoon:"Full Moon", lastQ:"Last Quarter Moon",
   eqMar:"March equinox", solJun:"June solstice", eqSep:"September equinox", solDec:"December solstice", inSign:"in {s}"});
-Object.assign(T.th, {liveTag:"ท้องฟ้าจริง · ยังไม่ผ่านการตรวจสอบ", liveNote:"ตำแหน่งปัจจุบัน: Astronomy Engine ลองจิจูดสุริยวิถีแบบทรอปิคอลเมื่อ {d} ยังไม่ผ่านการตรวจสอบกับกรณีอ้างอิง",
-  liveBar:"ท้องฟ้าตอนนี้และดาวจรใช้ตำแหน่งดาวจริงจาก Astronomy Engine (ยังไม่ผ่านการตรวจสอบ) ผังดวงกำเนิด คำแนะนำ และคำอธิบายไพ่เป็นตัวอย่างสมมติ",
+Object.assign(T.th, {liveTag:"ท้องฟ้าจริง", liveNote:"ตำแหน่งปัจจุบัน: Astronomy Engine ลองจิจูดสุริยวิถีแบบทรอปิคอลเมื่อ {d} ตรวจเทียบกับ Swiss Ephemeris แล้ว (ต่างกันไม่ถึง 1′)",
+  liveBar:"ท้องฟ้าตอนนี้แสดงตำแหน่งดาวจริง เพิ่มข้อมูลวันเกิดเพื่อดูผังดวง ดาวจร คำทำนาย และไพ่ของคุณเอง ก่อนหน้านั้นผังดวงกำเนิดเป็นโปรไฟล์ตัวอย่างสมมติ",
   retro:"ถอยหลัง", tlReturn:"กลับสู่ปัจจุบัน", tlNoteLive:"ลากเพื่อเดินทางย้อนหลังหรือล่วงหน้าได้หนึ่งปี ตำแหน่งคำนวณใหม่ทุกวัน",
-  calLive:"คำนวณด้วย Astronomy Engine · ยังไม่ผ่านการตรวจสอบ", newMoon:"จันทร์ดับ", firstQ:"ขึ้นครึ่งดวง", fullMoon:"จันทร์เต็มดวง", lastQ:"แรมครึ่งดวง",
+  calLive:"คำนวณด้วย Astronomy Engine", newMoon:"จันทร์ดับ", firstQ:"ขึ้นครึ่งดวง", fullMoon:"จันทร์เต็มดวง", lastQ:"แรมครึ่งดวง",
   eqMar:"วิษุวัตเดือนมีนาคม", solJun:"ครีษมายัน", eqSep:"วิษุวัตเดือนกันยายน", solDec:"เหมายัน", inSign:"ใน{s}"});
-Object.assign(T.zh, {liveTag:"实时星空 · 尚未验证", liveBar:"此刻星空和行运使用 Astronomy Engine 计算的真实行星位置（尚未验证）。本命盘、指引文字和卡牌说明为虚构示例。", retro:"逆行", tlReturn:"回到现在",
+Object.assign(T.zh, {liveTag:"实时星空", liveBar:"此刻星空显示真实的行星位置。添加出生资料即可看到你自己的本命盘、行运、运势和牌；在此之前，本命盘是虚构的示例档案。", retro:"逆行", tlReturn:"回到现在",
   newMoon:"新月", firstQ:"上弦月", fullMoon:"满月", lastQ:"下弦月"});
-Object.assign(T.zht, {liveTag:"即時星空 · 尚未驗證", liveBar:"此刻星空和行運使用 Astronomy Engine 計算的真實行星位置（尚未驗證）。本命盤、指引文字和卡牌說明為虛構示例。", retro:"逆行", tlReturn:"回到現在",
+Object.assign(T.zht, {liveTag:"即時星空", liveBar:"此刻星空顯示真實的行星位置。添加出生資料即可看到你自己的本命盤、行運、運勢和牌；在此之前，本命盤是虛構的示例檔案。", retro:"逆行", tlReturn:"回到現在",
   newMoon:"新月", firstQ:"上弦月", fullMoon:"滿月", lastQ:"下弦月"});
 const LIVE = {ok: typeof Astronomy !== "undefined", offset:0, retro:{}, date:new Date()};
-const AE_BODIES = [["mercury","Mercury"],["venus","Venus"],["mars","Mars"],["jupiter","Jupiter"],["saturn","Saturn"]];
+const AE_BODIES = [["mercury","Mercury"],["venus","Venus"],["mars","Mars"],["jupiter","Jupiter"],["saturn","Saturn"],["uranus","Uranus"],["neptune","Neptune"],["pluto","Pluto"]];
 function liveLon(date){
   const A = Astronomy, o = {};
   o.sun = A.SunPosition(date).elon; o.moon = A.EclipticGeoMoon(date).lon;
@@ -4303,7 +4422,8 @@ function calEvents(y, m){
   const now = new Date(); if(y == null){ y = now.getFullYear(); m = now.getMonth(); }
   const cur = y === now.getFullYear() && m === now.getMonth();
   if(!LIVE.ok) return cur ? CAL_EV : []; // without the astronomy engine only this month's samples exist
-  return [...liveCalEvents(y, m), ...(cur ? CAL_EV.filter(e => e[1] === "personal") : [])]; // personal items are still samples for the example profile
+  if(MYC.chart) return [...liveCalEvents(y, m), ...myCalEvents(y, m)]; // personal items: your real transits
+  return [...liveCalEvents(y, m), ...(cur ? CAL_EV.filter(e => e[1] === "personal") : [])]; // without your chart: samples for the example profile
 }
 
 for(const L of ["en","th","zh","zht"]) if(LIVE.ok && T[L] && T[L].liveBar) T[L].hSampleBar = T[L].liveBar;
@@ -4316,7 +4436,7 @@ Object.assign(T.en, {calPrev:"Previous month", calNext:"Next month", calTodayBtn
   thHolyT:"Observance day in the Thai lunar calendar. Worked out from the Moon's phase, so the official Thai calendar can differ by one day.",
   vdPurnima:"Purnima · पूर्णिमा", vdPurnimaT:"Full moon day in the Vedic calendar.", vdAmavasya:"Amavasya · अमावस्या", vdAmavasyaT:"New moon day, traditionally for honouring ancestors.",
   vdEkS:"Shukla Ekadashi · एकादशी", vdEkK:"Krishna Ekadashi · एकादशी", vdEkT:"Eleventh lunar day, traditionally for fasting and reflection.",
-  calNoteLive:"Moon phases, seasons and the Chinese solar terms are calculated with Astronomy Engine in your time zone (not yet validated). Thai holy days and Vedic days are worked out from the Moon's phase and can differ by a day from local almanacs. Personal events are samples."});
+  calNoteLive:"Moon phases, seasons and the Chinese solar terms are calculated with Astronomy Engine in your time zone. Thai holy days and Vedic days are worked out from the Moon's phase and can differ by a day from local almanacs. Personal events are samples."});
 Object.assign(T.th, {calPrev:"เดือนก่อน", calNext:"เดือนถัดไป", calTodayBtn:"วันนี้", calMyRem:"การเตือนของฉัน", calRemEmpty:"แตะ “เตือนฉัน” ที่เหตุการณ์ใดก็ได้เพื่อเก็บไว้ที่นี่",
   calRemind:"เตือนฉัน", calRemOn:"เปิดการเตือนแล้ว", calRemOff:"ลบการเตือนแล้ว", calReminded:"บันทึกการเตือนแล้ว คุณจะเห็นที่นี่และเมื่อเปิด Divine Trinity ในวันนั้น เพิ่มลงปฏิทินในโทรศัพท์เพื่อรับการแจ้งเตือนแม้ปิดเว็บไซต์",
   calIcs:"เพิ่มลงปฏิทิน", calIcsT:"ดาวน์โหลดไฟล์ปฏิทินสำหรับ Apple Calendar, Google Calendar หรือ Outlook พร้อมแจ้งเตือนเวลา 9:00 ของวันนั้น", calIcsAll:"เพิ่มทั้งหมดลงปฏิทิน",
@@ -4325,26 +4445,26 @@ Object.assign(T.th, {calPrev:"เดือนก่อน", calNext:"เดื�
   thHolyT:"วันธรรมสวนะตามปฏิทินจันทรคติไทย คำนวณจากข้างขึ้นข้างแรม จึงอาจต่างจากปฏิทินหลวงได้หนึ่งวัน",
   vdPurnima:"ปูรณิมา · पूर्णिमा", vdPurnimaT:"วันจันทร์เต็มดวงในปฏิทินพระเวท", vdAmavasya:"อมาวสยา · अमावस्या", vdAmavasyaT:"วันจันทร์ดับ ตามธรรมเนียมเป็นวันระลึกถึงบรรพบุรุษ",
   vdEkS:"ศุกลเอกาทศี · एकादशी", vdEkK:"กฤษณเอกาทศี · एकादशी", vdEkT:"ดิถีที่สิบเอ็ด ตามธรรมเนียมเป็นวันถือศีลอดและใคร่ครวญ",
-  calNoteLive:"ข้างขึ้นข้างแรม ฤดูกาล และ 24 节气 ของจีน คำนวณด้วย Astronomy Engine ตามเขตเวลาของคุณ (ยังไม่ผ่านการตรวจสอบ) วันพระและวันสำคัญแบบพระเวทคำนวณจากข้างขึ้นข้างแรม อาจต่างจากปฏิทินท้องถิ่นได้หนึ่งวัน เหตุการณ์ส่วนตัวเป็นตัวอย่าง"});
+  calNoteLive:"ข้างขึ้นข้างแรม ฤดูกาล และ 24 节气 ของจีน คำนวณด้วย Astronomy Engine ตามเขตเวลาของคุณ วันพระและวันสำคัญแบบพระเวทคำนวณจากข้างขึ้นข้างแรม อาจต่างจากปฏิทินท้องถิ่นได้หนึ่งวัน เหตุการณ์ส่วนตัวเป็นตัวอย่าง"});
 /* ================= INSPECTION 2 FIXES (3 Dec 2026) ================= */
 Object.assign(T.en, {hFounder:"Founder", founderOnly:"The Founder Control Center is only available in founder mode.", roleLocked:"Unlocks with a free account",
   guestStudio:"As a guest you can use your Who I am card once it is revealed.", guestNone:"Reveal your Who I am card on Home first.",
   noSessions:"No free Tarot sessions left today. They reset tomorrow.", studioWait:"Loading the card image… export starts when it is ready.",
   earlier:"Earlier readings", earlierCasts:"Earlier casts", openReading:"Open", calcFor:"Calculated for {d}", exampleNatal:"Natal chart: fictional example profile",
-  illus:"Illustrative periods", rnRevNext:"Next rune lies reversed", sampleShort:"Example profile · live sky not yet validated", sbMore:"Details", sbLess:"Hide",
+  illus:"Illustrative periods", rnRevNext:"Next rune lies reversed", sampleShort:"Example profile · add your birth details for your own chart", sbMore:"Details", sbLess:"Hide",
   trHistTarot:"Tarot", trHistRunes:"Runes", trHistIching:"I Ching", dvSym:"This rune looks the same both ways, so it has no reversed meaning."});
 Object.assign(T.th, {hFounder:"ผู้ก่อตั้ง", founderOnly:"Founder Control Center ใช้ได้เฉพาะในโหมดผู้ก่อตั้ง", roleLocked:"เปิดได้เมื่อสร้างบัญชีฟรี",
   guestStudio:"ผู้เยี่ยมชมใช้ได้เฉพาะไพ่ตัวตนของฉันหลังเปิดไพ่", guestNone:"เปิดไพ่ตัวตนของฉันที่หน้าแรกก่อน", noSessions:"สิทธิ์อ่านไพ่ฟรีวันนี้หมดแล้ว จะรีเซ็ตพรุ่งนี้",
   studioWait:"กำลังโหลดภาพไพ่… บันทึกได้เมื่อภาพพร้อม", earlier:"การอ่านก่อนหน้า", earlierCasts:"ผลเสี่ยงทายก่อนหน้า", openReading:"เปิด", calcFor:"คำนวณสำหรับ {d}",
-  exampleNatal:"ผังกำเนิด: โปรไฟล์ตัวอย่างสมมติ", illus:"ช่วงเวลาตัวอย่าง", rnRevNext:"รูนถัดไปวางกลับหัว", sampleShort:"โปรไฟล์ตัวอย่าง · ท้องฟ้าจริงยังไม่ผ่านการตรวจสอบ", sbMore:"รายละเอียด", sbLess:"ซ่อน"});
-Object.assign(T.zh, {hFounder:"创始人", sampleShort:"示例档案 · 实时星空尚未验证", sbMore:"详情", sbLess:"收起", roleLocked:"免费注册后解锁"});
-Object.assign(T.zht, {hFounder:"創始人", sampleShort:"示例檔案 · 即時星空尚未驗證", sbMore:"詳情", sbLess:"收起", roleLocked:"免費註冊後解鎖", hVisitor:"訪客"});
+  exampleNatal:"ผังกำเนิด: โปรไฟล์ตัวอย่างสมมติ", illus:"ช่วงเวลาตัวอย่าง", rnRevNext:"รูนถัดไปวางกลับหัว", sampleShort:"โปรไฟล์ตัวอย่าง · เพิ่มข้อมูลวันเกิดเพื่อดูผังของคุณ", sbMore:"รายละเอียด", sbLess:"ซ่อน"});
+Object.assign(T.zh, {hFounder:"创始人", sampleShort:"示例档案 · 添加出生资料查看你的星盘", sbMore:"详情", sbLess:"收起", roleLocked:"免费注册后解锁"});
+Object.assign(T.zht, {hFounder:"創始人", sampleShort:"示例檔案 · 添加出生資料查看你的星盤", sbMore:"詳情", sbLess:"收起", roleLocked:"免費註冊後解鎖", hVisitor:"訪客"});
 
 /* ---- 1 · one access rule for Home, My Universe, the collection and Wallpaper Studio ---- */
 const isFounder = () => H.persona === "founder";
 function ownedIds(){
   if(isVisitor()) return H.guestRevealed ? [H.trio[0]] : [];
-  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? MF.collected : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
+  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? MF.collected : []), ...(window.DTCredits ? DTCredits.unlocks : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
 }
 const roleOpen = i => !isVisitor() || (i === 0 && H.guestRevealed);
 function openStudioFor(id, aff){
@@ -4407,6 +4527,154 @@ function readingsList(box){
 /* ---- 5 · compact sample banner on phones ---- */
 $("#sb-more").addEventListener("click", () => { const sb = $(".samplebar"); const o = sb.classList.toggle("open"); $("#sb-more").setAttribute("aria-expanded", o ? "true" : "false"); $("#sb-more").textContent = t(o ? "sbLess" : "sbMore"); });
 
+/* ================= MY CHART · your real birth chart, horoscopes and cards (natal.js + horoscope.js, 4 Dec 2026) =================
+   Built from your own birth details: the account's (Supabase profiles.birth) or, for visitors, the ones saved on this device.
+   Planets: Astronomy Engine; houses: Placidus; checked against the Swiss Ephemeris (tools/check-natal.js, differences under 1′).
+   Without birth details the fictional example profile stays, clearly labelled. */
+Object.assign(T.en.planets, {uranus:["Uranus","Change, freedom and awakening"], neptune:["Neptune","Dreams, intuition and compassion"], pluto:["Pluto","Power, depth and transformation"]});
+Object.assign(T.th.planets, {uranus:["ดาวยูเรนัส","การเปลี่ยนแปลง อิสรภาพ และการตื่นรู้"], neptune:["ดาวเนปจูน","ความฝัน ญาณหยั่งรู้ และความเมตตา"], pluto:["ดาวพลูโต","พลัง ความลึกซึ้ง และการเปลี่ยนแปลงครั้งใหญ่"]});
+Object.assign(T.zh.planets, {uranus:["天王星","变革、自由与觉醒"], neptune:["海王星","梦想、直觉与慈悲"], pluto:["冥王星","力量、深度与转化"]});
+T.zht.planets = Object.assign({}, T.en.planets, toTrad(T.zh.planets));
+const MY_T = {
+  en:{myTag:"Your chart", myNatal:"Natal chart: your birth details", skyGeneral:"Today's sky · general", restoreMine:"Restore the cards from your chart",
+    myNote:"Calculated from your birth details: planets with Astronomy Engine, Placidus houses, checked against the Swiss Ephemeris.",
+    prDevice:"Birth details on this device", myOpenChart:"Open your full birth chart", calBirthPlace:"Birth place: {p}",
+    myBarShort:"Your own chart · calculated from your birth details", myBarLong:"Your birth chart, horoscopes, card matches and personal calendar are calculated from your own birth details and today's real planet positions. Astrology is for reflection, not a prediction or advice.",
+    myWords:"Your birth chart in words", myMethod:"Calculated for {d} {tm} local time ({u} UTC{o}){geo}. Houses: {hs}. Planets: Astronomy Engine. Node: mean.",
+    myNoTime:"birth time unknown, so no houses or Ascendant", myNoPlace:"no birth place, so no houses and the time zone of this device is assumed",
+    myGuess:"Place read as {g}. Pick it from the list in My account to be sure.", tlNoteReal:"Your real transits for the coming year: when each one begins, is exact and ends.", tlExact:"exact",
+    myErr:"This reading could not be calculated right now.", calNoteMine:"Personal events are your real transits: the day each one is exact.", calPersonalT:"{a} {asp} your natal {b}"},
+  th:{myTag:"ผังของคุณ", myNatal:"ผังกำเนิด: ข้อมูลวันเกิดของคุณ", skyGeneral:"ท้องฟ้าวันนี้ · ทั่วไป", restoreMine:"คืนไพ่ตามผังดวงของคุณ",
+    myNote:"คำนวณจากข้อมูลวันเกิดของคุณ: ตำแหน่งดาวจาก Astronomy Engine เรือนแบบ Placidus ตรวจเทียบกับ Swiss Ephemeris แล้ว",
+    prDevice:"ข้อมูลวันเกิดในอุปกรณ์นี้", myOpenChart:"เปิดผังดวงกำเนิดฉบับเต็ม", calBirthPlace:"สถานที่เกิด: {p}",
+    myBarShort:"ผังดวงของคุณเอง · คำนวณจากข้อมูลวันเกิด", myBarLong:"ผังดวงกำเนิด คำทำนาย ไพ่ประจำตัว และปฏิทินส่วนตัว คำนวณจากข้อมูลวันเกิดของคุณและตำแหน่งดาวจริงวันนี้ โหราศาสตร์มีไว้เพื่อการทบทวนตนเอง ไม่ใช่คำพยากรณ์หรือคำแนะนำ",
+    myWords:"ผังดวงกำเนิดของคุณเป็นคำพูด", myMethod:"คำนวณสำหรับ {d} {tm} เวลาท้องถิ่น ({u} UTC{o}){geo} เรือน: {hs} ดาว: Astronomy Engine โหนด: ค่าเฉลี่ย",
+    myNoTime:"ไม่ทราบเวลาเกิด จึงไม่มีเรือนและลัคนา", myNoPlace:"ไม่มีสถานที่เกิด จึงไม่มีเรือนและใช้เขตเวลาของอุปกรณ์นี้",
+    myGuess:"อ่านสถานที่เป็น {g} เลือกจากรายการในบัญชีของฉันเพื่อความแม่นยำ", tlNoteReal:"ดาวจรจริงของคุณในปีข้างหน้า: เริ่ม ตรงเป๊ะ และสิ้นสุดเมื่อใด", tlExact:"ตรงเป๊ะ",
+    myErr:"ตอนนี้คำนวณคำทำนายนี้ไม่ได้", calNoteMine:"เหตุการณ์ส่วนตัวคือดาวจรจริงของคุณ: วันที่แต่ละมุมตรงเป๊ะ", calPersonalT:"{a}{asp}{b}กำเนิดของคุณ"},
+  zh:{myTag:"你的星盘", myNatal:"本命盘：你的出生资料", skyGeneral:"今日星空 · 一般", restoreMine:"恢复按你星盘匹配的牌",
+    myNote:"根据你的出生资料计算：行星位置来自 Astronomy Engine，宫位为普拉西德制，已与瑞士星历表核对。",
+    prDevice:"本设备上的出生资料", myOpenChart:"打开完整本命盘", calBirthPlace:"出生地：{p}",
+    myBarShort:"你自己的星盘 · 根据出生资料计算", myBarLong:"你的本命盘、运势、牌的匹配与个人日历，都根据你的出生资料和今日真实的行星位置计算。占星用于自我反思，不是预言或建议。",
+    myWords:"用文字读你的本命盘", myMethod:"计算时间：当地 {d} {tm}（UTC {u}{o}）{geo}。宫位：{hs}。行星：Astronomy Engine。交点：平均。",
+    myNoTime:"出生时间未知，因此没有宫位和上升点", myNoPlace:"没有出生地，因此没有宫位，并使用本设备的时区",
+    myGuess:"地点识别为 {g}。请在我的账户中从列表选择以确保准确。", tlNoteReal:"你未来一年的真实行运：何时开始、何时精确、何时结束。", tlExact:"精确",
+    myErr:"目前无法计算此解读。", calNoteMine:"个人事件是你真实的行运：每个相位精确的那一天。", calPersonalT:"{a}{asp}你的本命{b}"}};
+["en","th","zh"].forEach(l => Object.assign(T[l], MY_T[l])); Object.assign(T.zht, toTrad(MY_T.zh));
+const MY_ZH = {prTabs:["概览","我的星盘","解读","问 Trinorya","学习"], prDepth:"解释深度", dSimple:"简明", dTech:"专业",
+  wHoro:"运势", wPer:["每日","每周","每月","年度"], wTop:["爱情","事业","财富","机遇","家庭","成长"],
+  hsLine:"宫位：普拉西德制（极圈以上使用波菲制）", mvLine:"方法：natal 1.0 · Astronomy Engine，已与瑞士星历表核对",
+  prSampleNote:"虚构的示例档案与示例数值。真实星盘使用你自己的出生资料和经过核对的方法。",
+  prReadT:"按目的、主题、时间范围和深度选择解读。", prLearnT:"这一传统的课程、术语表与历史将随学院一同推出。",
+  prAskT:"只就这一门方法询问 Trinorya。除非你选择合并方法，Trinorya 会留在{m}之内。", prOpenAsk:"打开问 Trinorya",
+  selectHint:"选择一颗行星", prReal:"你保存的出生资料", prNone:"在我的账户中添加出生资料以计算星盘。", prEdit:"编辑出生资料",
+  tlHead:"行运时间线", calPersonal:"个人", uWhy:"为什么是这张牌", lHouse:"宫", lNatal:"本命", lTransit:"行运"};
+Object.assign(T.zh, MY_ZH); Object.assign(T.zht, toTrad(MY_ZH));
+
+if(window.DTRead) DTRead.setTrad(toTrad);
+
+const MYC = {chart:null, birth:null, key:"", src:null, guessed:null, trio:null, calCache:{}, tl:null};
+function myBirthSource(){
+  const A = window.DTAccount, ub = A && A.user && A.profile && A.profile.birth;
+  if(ub && ub.date) return {b:ub, src:"account"};
+  if(H.guest && H.guest.date) return {b:H.guest, src:"device"};
+  return null;
+}
+let myBusy = null;
+async function myRefresh(){
+  if(!window.DTChart || !window.DTRead || !LIVE.ok) return;
+  const m = myBirthSource(); const b = m ? Object.assign({}, m.b) : null; let guessed = null;
+  if(b && b.place && !isFinite(parseFloat(b.lat))){ try{ const g = await DTChart.resolvePlace(b.place); if(g){ b.lat = g.lat; b.lon = g.lon; b.tz = g.tz; guessed = g.guessed; } }catch(e){} }
+  if(b && !b.tz){ try{ b.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; b.tzGuess = true; }catch(e){} }
+  const key = b ? JSON.stringify([b.date, b.tmode, b.time, b.lat, b.lon, b.tz]) : "";
+  if(key === MYC.key && (MYC.chart || !b)) { MYC.src = m && m.src; return; }
+  MYC.key = key; MYC.src = m && m.src; MYC.guessed = guessed; MYC.birth = b;
+  try{ MYC.chart = b ? DTChart.compute(b) : null; }catch(e){ MYC.chart = null; }
+  applyMyChart();
+}
+function applyMyChart(){
+  const ch = MYC.chart;
+  if(ch){ PLANETS.forEach(p => SAMPLE.natal[p.k] = ch.lon[p.k]); ASC = ch.asc != null ? ch.asc : 0; MY_CUSPS = ch.cusps; MY_NOHOUSE = !ch.cusps; }
+  else { Object.assign(SAMPLE.natal, SAMPLE_EX); ASC = 0; MY_CUSPS = null; MY_NOHOUSE = false; }
+  MYC.trio = ch ? DTRead.trio(ch) : null; MYC.calCache = {}; MYC.tl = null;
+  if(MYC.trio && H.trioKey !== MYC.key){ H.trio = MYC.trio.map(x => x.id); H.trioKey = MYC.key; saveH(); }
+  myRerender();
+}
+function myRerender(){
+  try{ if(homeSky){ homeSky.rebuild(); renderSkyCap(); renderTopics(); buildCards(); renderAff(); renderWhy(); } }catch(e){}
+  try{ if(OBS.open){ obsSky.rebuild(); renderObsCtl(); renderInspector(); renderTransitTimeline(); } }catch(e){}
+  try{ if(currentView === "universe") renderUniverse(); if(currentView === "practice") renderPractice(); if($("#cal") && $("#cal").childElementCount) renderCalendar(); }catch(e){}
+  myPaintBar();
+}
+const baseTrio = () => MYC.trio ? MYC.trio.map(x => x.id) : ["MA14","MA01","MA03"];
+function myWhy(id, role){ const it = MYC.trio && MYC.trio[role]; if(!it || it.id !== id) return ""; try{ return DTRead.trioWhy(it, S.lang, cardInfo(id).title); }catch(e){ return ""; } }
+function myPaintBar(){
+  const bar = $(".samplebar"); if(!bar) return; const on = !!MYC.chart;
+  bar.classList.toggle("mine", on);
+  const tg = bar.querySelector(".tag"), sh = bar.querySelector(".sb-short"), p = bar.querySelector("p");
+  if(tg) tg.textContent = on ? t("myTag") : t(tg.dataset.i18n); if(sh) sh.textContent = on ? t("myBarShort") : t(sh.dataset.i18n); if(p) p.textContent = on ? t("myBarLong") : t(p.dataset.i18n);
+  const ot = $("#o-tag"); if(ot) ot.textContent = on ? t("myTag") : t("hSample");
+}
+function myBirthLine(){ const b = MYC.birth; if(!b) return ""; return [b.date, b.tmode === "unknown" || !b.time ? t("acUnknown") : b.time, b.place].filter(Boolean).join(" · "); }
+function myMethodNote(){
+  const ch = MYC.chart, b = MYC.birth || {}; const o = ch.utcOffset; const off = o == null ? "" : (o >= 0 ? "+" : "−") + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ":" + String(Math.abs(o) % 60).padStart(2, "0") : "");
+  const geo = ch.hasPlace ? ` · ${Math.abs(b.lat).toFixed(2)}°${b.lat >= 0 ? "N" : "S"} ${Math.abs(b.lon).toFixed(2)}°${b.lon >= 0 ? "E" : "W"} · ${b.tz}` : "";
+  const hs = ch.cusps ? ch.houseSystem : (!ch.timeKnown ? t("myNoTime") : t("myNoPlace"));
+  const n = el("p", "note my-method", tf("myMethod", {d:b.date, tm:ch.timeKnown ? b.time : "12:00", u:ch.utc.toISOString().slice(11, 16), o:off ? " " + off : "", geo, hs}));
+  if(MYC.guessed) n.appendChild(el("span", null, " " + tf("myGuess", {g:MYC.guessed})));
+  return n;
+}
+function myNatalWords(box){
+  let r; try{ r = DTRead.natalReport(MYC.chart, S.lang); }catch(e){ return; }
+  box.appendChild(el("h3", null, t("myWords")));
+  r.big3.forEach(x => box.appendChild(el("p", "prc-p", x)));
+  const ul = el("ul", "my-pl"); r.planets.forEach(x => { const p = PLANETS.find(q => q.k === x.k); const li = el("li"); const g = el("span", "my-g", p ? p.g + VS : ""); if(p) g.style.color = p.c; li.append(g, el("span", null, x.text)); ul.appendChild(li); });
+  box.appendChild(ul); r.extra.forEach(x => box.appendChild(el("p", "note", x)));
+}
+function myReadingBox(period, topic){
+  const box = el("div", "my-reading"); let r = null;
+  try{ r = DTRead.reading(MYC.chart, {period, topic, lang:S.lang}); }catch(e){}
+  if(!r){ box.appendChild(el("p", "prc-p", t("myErr"))); return box; }
+  box.appendChild(el("p", "my-head", r.head)); r.paras.forEach(x => box.appendChild(el("p", "prc-p", x)));
+  const n = el("p", "note"); n.appendChild(el("span", "tag soft", r.basis === "personal" ? t("myTag") : t("skyGeneral"))); box.appendChild(n);
+  return box;
+}
+const myPName = k => (t("planets")[k] || [DTRead.names(S.lang)[k]])[0];
+function myCalEvents(y, m){
+  const key = y + "-" + m + "-" + S.lang; if(MYC.calCache[key]) return MYC.calCache[key];
+  const days = new Date(y, m + 1, 0).getDate(); let out = [];
+  try{
+    const spans = DTChart.transitSpans(MYC.chart, new Date(y, m, 1, 12), days - 1, ["sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"], 1);
+    out = spans.filter(x => !(x.open0 && +x.exact === +x.start && !x.applying) && !(x.openEnd && +x.exact === +x.end && x.applying)).map(x => {
+      const g = (PLANETS.find(p => p.k === x.tp) || {}).g || "";
+      return [x.exact.getDate(), "personal", g + VS + " " + tf("calPersonalT", {a:myPName(x.tp), asp:(t("aspects")[x.ang] || "").toLowerCase(), b:myPName(x.np)}), DTRead.transitText(x, MYC.chart, S.lang, false), true, x.exact.getTime()]; });
+  }catch(e){}
+  return MYC.calCache[key] = out;
+}
+function myTimeline(box){
+  try{
+    const now = new Date(), from = new Date(now.getTime() - 120 * 864e5);
+    if(!MYC.tl || MYC.tl.key !== MYC.key) MYC.tl = {key:MYC.key, spans:DTChart.transitSpans(MYC.chart, from, 490, ["mars","jupiter","saturn","uranus","neptune","pluto"], 2)};
+    const W = {pluto:5, neptune:4.5, uranus:4.5, saturn:4, jupiter:3.5, mars:1.5}, horizon = now.getTime() + 365 * 864e5;
+    const list = MYC.tl.spans.filter(x => +x.end >= +now && +x.start <= horizon).map(x => Object.assign({w:W[x.tp] * (["sun","moon","asc","mc"].includes(x.np) ? 1.3 : 1)}, x))
+      .sort((a, b) => b.w - a.w).slice(0, 8).sort((a, b) => a.start - b.start);
+    const hh = el("div", "h-eyebrow", t("tlHead") + " "); hh.appendChild(el("span", "tag soft", t("myTag"))); box.appendChild(hh);
+    const loc = calLocale(), fm = d => d.toLocaleDateString(loc, {day:"numeric", month:"short", year:"numeric"});
+    list.forEach(x => { const p = PLANETS.find(q => q.k === x.tp);
+      const r = el("button", "tl-row"); r.type = "button"; r.style.setProperty("--acc", ASP_COL[x.ang] || "#E6CF9A");
+      r.append(el("b", null, `${p.g}${VS} ${myPName(x.tp)} ${t("aspects")[x.ang]} ${myPName(x.np)} (${t("lNatal")})`), el("span", null, `${fm(x.start)} – ${fm(x.end)} · ${t("tlExact")} ${x.exact.toLocaleDateString(loc, {day:"numeric", month:"short"})}`));
+      r.onclick = () => { obsSky.set({view:"transits", sel:x.tp}); renderObsCtl(); renderInspector(); };
+      box.appendChild(r); });
+    box.appendChild(el("p", "note", t("tlNoteReal")));
+    return true;
+  }catch(e){ box.textContent = ""; return false; }
+}
+/* the visitor form on Home: pick the birth place from the list so time zone and coordinates are right */
+let GF_GEO = null;
+const gfPick = window.DTChart ? DTChart.attachPlaces($("#gf-place"), {lang:() => S.lang, onPick:g => { GF_GEO = g; }}) : null;
+document.addEventListener("dt-profile", () => myRefresh());
+setTimeout(() => myRefresh(), 0);
+
 /* ================= BOOT ================= */
 const fontsReady = (document.fonts && document.fonts.load) ? Promise.all([
   document.fonts.load('500 40px "Cinzel"'), document.fonts.load('italic 500 40px "Cormorant Garamond"'), document.fonts.load('400 40px "Noto Serif Thai"', "ก")
@@ -4437,7 +4705,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
 /* Small bridge for account.js (the account page behind the profile picture). */
-window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, get view(){ return currentView; }};
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, get view(){ return currentView; }};
 })();
 </script>
 
@@ -4447,9 +4715,11 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="trinorya.js" defer></script>
-<script src="account.js?v=1" defer></script>
+<script src="credits.js?v=1" defer></script>
+<script src="account.js?v=3" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
+<script src="library.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {

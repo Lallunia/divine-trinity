@@ -517,6 +517,9 @@
       invalidate();
       return { ok: true };
     }
+    if (p === '/credits' && method === 'GET') return rpc('adm_credit_overview');
+    if (p === '/credits' && method === 'PUT') { await rpc('adm_credit_set', { p: body || {} }); return rpc('adm_credit_overview'); }
+    if (p === '/credits/grant' && method === 'POST') return rpc('adm_credit_grant', { p_email: String(body.email || ''), p_amount: Number(body.amount), p_note: String(body.note || '') });
     if (p === '/trinorya' && method === 'GET') return rpc('adm_trinorya_stats');
     if (p === '/trinorya' && method === 'PUT') { await rpc('adm_trinorya_set', { p: body || {} }); return rpc('adm_trinorya_stats'); }
     if (p === '/audit') {

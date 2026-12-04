@@ -4,6 +4,7 @@ Live at https://lallunia.github.io/divine-trinity/ (deployed from `main` by `.gi
 
 - The site lives at the repository root. The admin portal is in `admin/`.
 - The original holographic tarot card app is kept in `tarot-app/` (https://lallunia.github.io/divine-trinity/tarot-app/).
+- `legal.html` shows the privacy policy, terms of use and cookie information (`#privacy`, `#terms`, `#cookies`) in English, Swedish, Thai and Chinese. The texts live in `legal-text.js` and `legal-text-asia.js`; fill in `config.owner` and `config.email` at the top of `legal-text.js` before the full launch. Beta draft: to be reviewed by a lawyer.
 - `preview/` only holds redirects: old `/preview/...` links forward to the same page at the root, and `404.html` catches any other old `/preview/` link.
 
 # The Divine Trinity — standalone iPhone web app

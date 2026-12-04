@@ -11,6 +11,7 @@ const A = window.DTApp; if(!A) return;
 const {T, t, tf, el, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse} = A;
 
 Object.assign(T.en, {
+  acCookies:"Cookies & local storage", acRead:"Read ↗", acLegalT:"How we handle your data, and the rules for using Divine Trinity.",
   acTitle:"My account", acEyebrow:"Account & settings", acSub:"Your profile, credits and choices. Your astrology lives in My Universe.",
   acOverview:"Overview", acProfile:"Profile", acBirth:"Birth details", acCredits:"Credits & membership", acSettings:"Settings",
   acPrivacy:"Privacy & security", acHelp:"Help & terms", acSignOut:"Sign out", acSignedOut:"You are signed out.",
@@ -21,7 +22,7 @@ Object.assign(T.en, {
   acName:"Display name", acNameHint:"Shown in the menu and when Trinorya greets you.", acEmail:"E-mail", acSymbol:"Profile symbol",
   acSymbolHint:"Pick a sign or symbol for your profile picture. Uploading your own photo comes in a later step.", acSave:"Save", acSaved:"Saved ✓",
   acSaveErr:"Could not save. Please try again.", acBirthHint:"Used to calculate your charts in My Universe, and by Trinorya when you allow personal context. Only you can see it.",
-  acDate:"Date of birth", acTime:"Time of birth", acPlace:"Place of birth", acPlaceHint:"City and country", acExact:"Exact", acApprox:"Approximate", acUnknown:"Unknown",
+  acDate:"Date of birth", acTime:"Time of birth", acPlace:"Place of birth", acPlaceHint:"City and country", acPlacePick:"Type and choose your city from the list, so the time zone and houses are right.", acPlaceFail:"The place list could not load. You can still save the name.", acExact:"Exact", acApprox:"Approximate", acUnknown:"Unknown",
   acUseGuest:"Use the details from this device ({d})", acNoBirth:"No birth details saved yet.", acToUni:"See your cosmic profile in My Universe ↗",
   acTriLive:"Free daily AI credits · real balance", acDailyCard:"Daily Card claim today", acDailyCardV:"{n} credits · sample, stored on this device",
   acPlan:"Membership", acGet:"Get more credits", acManage:"Manage membership", acPayLater:"Buying credits and plans comes in a later step. No payment can be made yet.",
@@ -32,13 +33,14 @@ Object.assign(T.en, {
   acPw:"Change password", acPwNew:"New password", acPwRep:"Repeat new password", acPwShort:"Use at least 8 characters.", acPwMatch:"The passwords do not match.", acPwDone:"Password changed ✓",
   acExport:"Download my data", acExportT:"A file with your profile, birth details, saved items and this device's settings.", acExportBtn:"Download (.json)",
   acDevice:"This device", acDeviceT:"Clear the preview data saved in this browser (journal, wallpapers, settings). Your account is not affected.", acDeviceBtn:"Clear this device's data",
-  acDelete:"Delete account", acDeleteT:"Permanently deletes your account, birth details and saved items.", acDeleteLater:"Self-service deletion comes in a later step.",
-  acTerms:"Terms of service", acPrivPol:"Privacy policy", acContact:"Contact & support", acFaq:"Questions & answers", acLegalLater:"Being written · later step",
+  acDelete:"Delete account", acDeleteT:"Permanently deletes your account, birth details and saved items.", acDeleteLater:"During the beta, e-mail us and we delete everything within 30 days (see the privacy policy).",
+  acTerms:"Terms of use", acPrivPol:"Privacy policy", acContact:"Contact & support", acFaq:"Questions & answers", acLegalLater:"Being written · later step",
   acDisclaimer:"Divine Trinity is for reflection and inspiration, not a replacement for medical, legal or financial advice.",
   askMemoryV:"Off in this preview · manage it in My account → Settings",
   uMoreAcc:"Account & settings ↗", prEdit:"Edit birth details", prReal:"Your saved birth details", prNone:"Add your birth details in My account to calculate your charts."
 });
 Object.assign(T.th, {
+  acCookies:"คุกกี้และการจัดเก็บในเครื่อง", acRead:"อ่าน ↗", acLegalT:"วิธีที่เราดูแลข้อมูลของคุณ และกฎการใช้งาน Divine Trinity",
   acTitle:"บัญชีของฉัน", acEyebrow:"บัญชีและการตั้งค่า", acSub:"โปรไฟล์ เครดิต และตัวเลือกของคุณ ส่วนดวงของคุณอยู่ในจักรวาลของฉัน",
   acOverview:"ภาพรวม", acProfile:"โปรไฟล์", acBirth:"ข้อมูลวันเกิด", acCredits:"เครดิตและสมาชิก", acSettings:"การตั้งค่า",
   acPrivacy:"ความเป็นส่วนตัวและความปลอดภัย", acHelp:"ช่วยเหลือและข้อกำหนด", acSignOut:"ออกจากระบบ", acSignedOut:"ออกจากระบบแล้ว",
@@ -49,7 +51,7 @@ Object.assign(T.th, {
   acName:"ชื่อที่แสดง", acNameHint:"แสดงในเมนูและเมื่อ Trinorya ทักทายคุณ", acEmail:"อีเมล", acSymbol:"สัญลักษณ์โปรไฟล์",
   acSymbolHint:"เลือกราศีหรือสัญลักษณ์เป็นรูปโปรไฟล์ การอัปโหลดรูปของคุณเองจะมาในขั้นตอนถัดไป", acSave:"บันทึก", acSaved:"บันทึกแล้ว ✓",
   acSaveErr:"บันทึกไม่ได้ ลองอีกครั้ง", acBirthHint:"ใช้คำนวณผังดวงในจักรวาลของฉัน และให้ Trinorya ใช้เมื่อคุณอนุญาต มีเพียงคุณที่เห็น",
-  acDate:"วันเกิด", acTime:"เวลาเกิด", acPlace:"สถานที่เกิด", acPlaceHint:"เมืองและประเทศ", acExact:"แน่นอน", acApprox:"โดยประมาณ", acUnknown:"ไม่ทราบ",
+  acDate:"วันเกิด", acTime:"เวลาเกิด", acPlace:"สถานที่เกิด", acPlaceHint:"เมืองและประเทศ", acPlacePick:"พิมพ์แล้วเลือกเมืองจากรายการ เพื่อให้เขตเวลาและเรือนถูกต้อง", acPlaceFail:"โหลดรายการสถานที่ไม่ได้ ยังบันทึกชื่อได้", acExact:"แน่นอน", acApprox:"โดยประมาณ", acUnknown:"ไม่ทราบ",
   acUseGuest:"ใช้ข้อมูลจากอุปกรณ์นี้ ({d})", acNoBirth:"ยังไม่มีข้อมูลวันเกิด", acToUni:"ดูโปรไฟล์ดวงในจักรวาลของฉัน ↗",
   acTriLive:"เครดิต AI ฟรีรายวัน · ยอดจริง", acDailyCard:"เครดิตจากไพ่ประจำวันวันนี้", acDailyCardV:"{n} เครดิต · ตัวอย่าง เก็บในอุปกรณ์นี้",
   acPlan:"สมาชิก", acGet:"รับเครดิตเพิ่ม", acManage:"จัดการสมาชิก", acPayLater:"การซื้อเครดิตและแพ็กเกจจะมาในขั้นตอนถัดไป ยังชำระเงินไม่ได้",
@@ -60,12 +62,73 @@ Object.assign(T.th, {
   acPw:"เปลี่ยนรหัสผ่าน", acPwNew:"รหัสผ่านใหม่", acPwRep:"ยืนยันรหัสผ่านใหม่", acPwShort:"ใช้อย่างน้อย 8 ตัวอักษร", acPwMatch:"รหัสผ่านไม่ตรงกัน", acPwDone:"เปลี่ยนรหัสผ่านแล้ว ✓",
   acExport:"ดาวน์โหลดข้อมูลของฉัน", acExportT:"ไฟล์ที่มีโปรไฟล์ ข้อมูลวันเกิด รายการที่บันทึก และการตั้งค่าของอุปกรณ์นี้", acExportBtn:"ดาวน์โหลด (.json)",
   acDevice:"อุปกรณ์นี้", acDeviceT:"ล้างข้อมูลตัวอย่างในเบราว์เซอร์นี้ (บันทึก วอลเปเปอร์ การตั้งค่า) บัญชีของคุณไม่ได้รับผลกระทบ", acDeviceBtn:"ล้างข้อมูลในอุปกรณ์นี้",
-  acDelete:"ลบบัญชี", acDeleteT:"ลบบัญชี ข้อมูลวันเกิด และรายการที่บันทึกอย่างถาวร", acDeleteLater:"การลบบัญชีด้วยตัวเองจะมาในขั้นตอนถัดไป",
+  acDelete:"ลบบัญชี", acDeleteT:"ลบบัญชี ข้อมูลวันเกิด และรายการที่บันทึกอย่างถาวร", acDeleteLater:"ระหว่างช่วงเบต้า ส่งอีเมลถึงเรา แล้วเราจะลบทุกอย่างภายใน 30 วัน (ดูนโยบายความเป็นส่วนตัว)",
   acTerms:"ข้อกำหนดการใช้งาน", acPrivPol:"นโยบายความเป็นส่วนตัว", acContact:"ติดต่อและช่วยเหลือ", acFaq:"คำถามที่พบบ่อย", acLegalLater:"กำลังเขียน · ขั้นตอนถัดไป",
   acDisclaimer:"Divine Trinity มีไว้เพื่อการไตร่ตรองและแรงบันดาลใจ ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน",
   askMemoryV:"ปิดอยู่ในตัวอย่างนี้ · จัดการได้ที่ บัญชีของฉัน → การตั้งค่า",
   uMoreAcc:"บัญชีและการตั้งค่า ↗", prEdit:"แก้ไขข้อมูลวันเกิด", prReal:"ข้อมูลวันเกิดที่บันทึกไว้", prNone:"เพิ่มข้อมูลวันเกิดในบัญชีของฉันเพื่อคำนวณผังดวง"
 });
+
+/* Beta credits (credits.js). Real balance in Supabase; buying is "Coming soon". */
+Object.assign(T.en, {
+  crTitle:"Your credits", crBeta:"Beta credits · free while we test", crN:"{n} credits", crBuy:"Buy credits", crSoon:"Coming soon",
+  crSoonT:"Buying credits opens after the beta. Until then your credits are free.", crUse:"What credits are for", crEarn:"How to get credits",
+  crEarnStart:"Welcome gift when you join", crEarnDaily:"Daily Card, once a day", crEarnGift:"Gifts from Divine Trinity during the beta",
+  crPDeck:"Unlock a card artwork", crPTarot:"Extra Tarot session, after the 2 free ones", crPTri:"Trinorya, after today's free credits", crPTriV:"1 to 3 credits per method",
+  crHistory:"Credit history", crNoHistory:"No credit activity yet.", crOffline:"Your credits could not be loaded right now. Try again in a moment.",
+  crOff:"Beta credits are being switched on. Your balance appears here soon.",
+  crK_start:"Welcome credits", crK_daily:"Daily Card", crK_spend:"Spent", crK_grant:"Gift from Divine Trinity", crK_trinorya:"Trinorya reading", crK_refund:"Refund",
+  crI_deck_artwork:"Card artwork", crI_tarot_session:"Extra Tarot session",
+  crShort:"Not enough credits: {n} more needed.", crFail:"That did not work. No credits were used.",
+  dkPriceLive:"Price {p} credits · your balance {b}", dkLiveNote:"Beta credits are free. An unlocked artwork stays in your collection.", dkDone:"Unlocked ✓ The artwork is now in your collection.",
+  dkSignIn:"Sign in to unlock artworks with free beta credits.",
+  trExtra:"Extra session for {p} credits", trExtraDone:"An extra Tarot session is ready.", dcWalletLive:"Your credits", dcClaimLive:"+{n} credits added to your balance",
+  dcGuestKeep:"Sign in to keep the credits from your Daily Card.", askWallet:"+ {n} beta credits",
+  askCostV:"{n} credits · today's free credits first, then your beta credits"
+});
+Object.assign(T.th, {
+  crTitle:"เครดิตของคุณ", crBeta:"เครดิตเบต้า · ฟรีระหว่างทดสอบ", crN:"{n} เครดิต", crBuy:"ซื้อเครดิต", crSoon:"เร็ว ๆ นี้",
+  crSoonT:"การซื้อเครดิตจะเปิดหลังช่วงเบต้า ระหว่างนี้เครดิตของคุณฟรี", crUse:"ใช้เครดิตทำอะไรได้", crEarn:"รับเครดิตได้อย่างไร",
+  crEarnStart:"ของขวัญต้อนรับเมื่อสมัคร", crEarnDaily:"ไพ่ประจำวัน วันละครั้ง", crEarnGift:"ของขวัญจาก Divine Trinity ระหว่างช่วงเบต้า",
+  crPDeck:"ปลดล็อกภาพไพ่", crPTarot:"อ่านไพ่ทาโรต์เพิ่ม หลังจาก 2 ครั้งฟรี", crPTri:"Trinorya หลังเครดิตฟรีวันนี้หมด", crPTriV:"1 ถึง 3 เครดิตต่อศาสตร์",
+  crHistory:"ประวัติเครดิต", crNoHistory:"ยังไม่มีรายการเครดิต", crOffline:"โหลดเครดิตไม่ได้ในตอนนี้ ลองอีกครั้งในอีกสักครู่",
+  crOff:"กำลังเปิดใช้เครดิตเบต้า ยอดของคุณจะแสดงที่นี่เร็ว ๆ นี้",
+  crK_start:"เครดิตต้อนรับ", crK_daily:"ไพ่ประจำวัน", crK_spend:"ใช้ไป", crK_grant:"ของขวัญจาก Divine Trinity", crK_trinorya:"คำทำนายจาก Trinorya", crK_refund:"คืนเครดิต",
+  crI_deck_artwork:"ภาพไพ่", crI_tarot_session:"อ่านไพ่ทาโรต์เพิ่ม",
+  crShort:"เครดิตไม่พอ: ต้องการอีก {n}", crFail:"ทำไม่สำเร็จ ไม่มีการใช้เครดิต",
+  dkPriceLive:"ราคา {p} เครดิต · ยอดของคุณ {b}", dkLiveNote:"เครดิตเบต้าฟรี ภาพที่ปลดล็อกแล้วจะอยู่ในคอลเลกชันของคุณ", dkDone:"ปลดล็อกแล้ว ✓ ภาพนี้อยู่ในคอลเลกชันของคุณแล้ว",
+  dkSignIn:"เข้าสู่ระบบเพื่อปลดล็อกภาพด้วยเครดิตเบต้าฟรี",
+  trExtra:"อ่านเพิ่มอีกครั้งด้วย {p} เครดิต", trExtraDone:"พร้อมอ่านไพ่ทาโรต์เพิ่มอีกครั้งแล้ว", dcWalletLive:"เครดิตของคุณ", dcClaimLive:"+{n} เครดิตเข้าบัญชีแล้ว",
+  dcGuestKeep:"เข้าสู่ระบบเพื่อเก็บเครดิตจากไพ่ประจำวัน", askWallet:"+ เครดิตเบต้า {n}",
+  askCostV:"{n} เครดิต · ใช้เครดิตฟรีวันนี้ก่อน แล้วจึงใช้เครดิตเบต้า"
+});
+{ const zh = {
+  crTitle:"你的积分", crBeta:"测试版积分 · 测试期间免费", crN:"{n} 积分", crBuy:"购买积分", crSoon:"即将推出",
+  crSoonT:"测试结束后才开放购买积分。在此之前你的积分是免费的。", crUse:"积分的用途", crEarn:"如何获得积分",
+  crEarnStart:"注册欢迎礼", crEarnDaily:"每日一牌，每天一次", crEarnGift:"测试期间 Divine Trinity 赠送",
+  crPDeck:"解锁一张卡牌插画", crPTarot:"额外塔罗占卜（2 次免费之后）", crPTri:"Trinorya（今日免费积分用完后）", crPTriV:"每种方法 1 至 3 积分",
+  crHistory:"积分记录", crNoHistory:"还没有积分记录。", crOffline:"暂时无法载入积分，请稍后再试。", crOff:"测试版积分正在开通，余额很快会显示在这里。",
+  crK_start:"欢迎积分", crK_daily:"每日一牌", crK_spend:"已使用", crK_grant:"Divine Trinity 赠送", crK_trinorya:"Trinorya 解读", crK_refund:"退回",
+  crI_deck_artwork:"卡牌插画", crI_tarot_session:"额外塔罗占卜",
+  crShort:"积分不足：还需要 {n}。", crFail:"没有成功，未使用任何积分。",
+  dkPriceLive:"价格 {p} 积分 · 你的余额 {b}", dkLiveNote:"测试版积分免费。解锁的插画会留在你的收藏中。", dkDone:"已解锁 ✓ 这张插画已加入你的收藏。",
+  dkSignIn:"登录后可用免费测试版积分解锁插画。",
+  trExtra:"用 {p} 积分额外占卜一次", trExtraDone:"额外的塔罗占卜已准备好。", dcWalletLive:"你的积分", dcClaimLive:"+{n} 积分已加入余额",
+  dcGuestKeep:"登录即可保留每日一牌的积分。", askWallet:"+ {n} 测试版积分", askCostV:"{n} 积分 · 先用今日免费积分，再用测试版积分"};
+  const zht = {
+  crTitle:"你的積分", crBeta:"測試版積分 · 測試期間免費", crN:"{n} 積分", crBuy:"購買積分", crSoon:"即將推出",
+  crSoonT:"測試結束後才開放購買積分。在此之前你的積分是免費的。", crUse:"積分的用途", crEarn:"如何獲得積分",
+  crEarnStart:"註冊歡迎禮", crEarnDaily:"每日一牌，每天一次", crEarnGift:"測試期間 Divine Trinity 贈送",
+  crPDeck:"解鎖一張卡牌插畫", crPTarot:"額外塔羅占卜（2 次免費之後）", crPTri:"Trinorya（今日免費積分用完後）", crPTriV:"每種方法 1 至 3 積分",
+  crHistory:"積分紀錄", crNoHistory:"還沒有積分紀錄。", crOffline:"暫時無法載入積分，請稍後再試。", crOff:"測試版積分正在開通，餘額很快會顯示在這裡。",
+  crK_start:"歡迎積分", crK_daily:"每日一牌", crK_spend:"已使用", crK_grant:"Divine Trinity 贈送", crK_trinorya:"Trinorya 解讀", crK_refund:"退回",
+  crI_deck_artwork:"卡牌插畫", crI_tarot_session:"額外塔羅占卜",
+  crShort:"積分不足：還需要 {n}。", crFail:"沒有成功，未使用任何積分。",
+  dkPriceLive:"價格 {p} 積分 · 你的餘額 {b}", dkLiveNote:"測試版積分免費。解鎖的插畫會留在你的收藏中。", dkDone:"已解鎖 ✓ 這張插畫已加入你的收藏。",
+  dkSignIn:"登入後可用免費測試版積分解鎖插畫。",
+  trExtra:"用 {p} 積分額外占卜一次", trExtraDone:"額外的塔羅占卜已準備好。", dcWalletLive:"你的積分", dcClaimLive:"+{n} 積分已加入餘額",
+  dcGuestKeep:"登入即可保留每日一牌的積分。", askWallet:"+ {n} 測試版積分", askCostV:"{n} 積分 · 先用今日免費積分，再用測試版積分"};
+  if(T.zh) Object.assign(T.zh, zh); if(T.zht) Object.assign(T.zht, zht); }
 
 // Text presentation (U+FE0E) so the signs never turn into colourful emoji on phones.
 const SYMS = ["✦","☉","☾","♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"].map(s => s.length === 1 && s !== "✦" ? s + "︎" : s);
@@ -80,6 +143,8 @@ const nameOf = () => (ACC.profile && ACC.profile.display_name) || meta(ACC.user)
 const symOf = () => meta(ACC.user).avatar || null;
 const initialOf = () => (nameOf() || "✦").trim().charAt(0).toUpperCase();
 const credits = () => (window.DTTrinorya && window.DTTrinorya.status) || {live:false, used:0, limit:10};
+const wallet = () => (window.DTCredits && window.DTCredits.status) || {live:false, balance:0};
+const walletText = () => { const w = wallet(); return w.live ? tf("crN", {n:w.balance}) : t("crOff"); };
 const fmtDate = iso => { try{ return new Date(iso).toLocaleDateString(document.documentElement.lang || "en", {year:"numeric", month:"long", day:"numeric"}); }catch(e){ return iso; } };
 const birthLine = b => !b || !b.date ? "" : [b.date, b.tmode === "unknown" || !b.time ? t("acUnknown").toLowerCase() : b.time + " (" + t(b.tmode === "approx" ? "acApprox" : "acExact").toLowerCase() + ")", b.place].filter(Boolean).join(" · ");
 
@@ -110,13 +175,14 @@ async function load(){
     if(window.DTTrinorya) await window.DTTrinorya.refresh().catch(() => {});
   }catch(e){ ACC.failed = true; }
   ACC.loaded = true;
+  document.dispatchEvent(new CustomEvent("dt-profile")); // index.html recalculates the birth chart
 }
 async function saveProfile(fields, metaFields){
   const c = sb(); if(!c || !ACC.user) return false;
   try{
     if(fields){ const { error } = await c.from("profiles").update(Object.assign({updated_at:new Date().toISOString()}, fields)).eq("id", ACC.user.id); if(error) return false; ACC.profile = Object.assign(ACC.profile || {}, fields); }
     if(metaFields){ const { data, error } = await c.auth.updateUser({data:metaFields}); if(error) return false; if(data && data.user) ACC.user = data.user; }
-    paintChip(); return true;
+    paintChip(); if(fields && fields.birth) document.dispatchEvent(new CustomEvent("dt-profile")); return true;
   }catch(e){ return false; }
 }
 async function exportData(){
@@ -143,6 +209,8 @@ function openMenu(){
   const m = el("div", "ac-menu" + (S.lang === "th" ? " th" : "")); m.setAttribute("role", "menu"); m.setAttribute("aria-label", t("acTitle"));
   const head = el("div", "ac-mhead"); const who = el("div", "ac-mwho");
   who.append(el("b", null, nameOf()), el("small", null, ACC.user.email || "")); head.append(avatar("md"), who); m.appendChild(head);
+  { const w = wallet(); const wb = el("button", "ac-mwallet"); wb.type = "button"; wb.setAttribute("role", "menuitem");
+    wb.append(el("span", null, t("crTitle")), el("b", null, w.live ? tf("crN", {n:w.balance}) : "–")); wb.onclick = () => { closeMenu(); go("credits"); }; m.appendChild(wb); }
   const c = credits(); const cr = el("div", "ac-mcred");
   cr.append(el("span", null, t("acToday")), el("b", null, c.live ? tf("acLeft", {n:Math.max(0, c.limit - c.used), m:c.limit}) : t("acResting")));
   const bar = el("i", "ac-bar"); bar.style.setProperty("--p", c.live ? Math.max(0, (c.limit - c.used) / (c.limit || 1)) : 0); cr.appendChild(bar); m.appendChild(cr);
@@ -161,7 +229,7 @@ function openMenu(){
   MENU.open = true; MENU.node = m; b.setAttribute("aria-expanded", "true");
   requestAnimationFrame(() => { m.classList.add("show"); const f = m.querySelector(".ac-mi"); f && f.focus({preventScroll:true}); });
   m.addEventListener("keydown", e => {
-    const items = [...m.querySelectorAll(".ac-mi")]; const i = items.indexOf(document.activeElement);
+    const items = [...m.querySelectorAll(".ac-mi, .ac-mwallet")]; const i = items.indexOf(document.activeElement);
     if(e.key === "ArrowDown"){ e.preventDefault(); items[(i + 1) % items.length].focus(); }
     else if(e.key === "ArrowUp"){ e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
     else if(e.key === "Escape"){ e.preventDefault(); closeMenu(true); }
@@ -199,13 +267,14 @@ function overview(){
   const id = el("div", "ac-id"); id.append(el("div", "h-eyebrow", t("acEyebrow")), el("h1", null, nameOf()), el("p", "ac-mail", ACC.user.email || ""));
   const facts = el("div", "ac-facts");
   facts.append(el("span", "tag soft", t("acPlanFree")));
+  if(wallet().live){ const wb = el("button", "ac-wchip", "✦ " + tf("crN", {n:wallet().balance})); wb.type = "button"; wb.onclick = () => go("credits"); facts.append(wb); }
   const since = (ACC.profile && ACC.profile.created_at) || ACC.user.created_at; if(since) facts.append(el("span", "ac-since", tf("acSince", {d:fmtDate(since)})));
   id.appendChild(facts); hero.append(av, id);
   hero.appendChild(creditDial()); w.appendChild(hero);
   w.appendChild(el("p", "ac-sub", t("acSub")));
   const grid = el("div", "ac-tiles");
   const b = ACC.profile && ACC.profile.birth;
-  [["profile", "acProfile", nameOf()], ["birth", "acBirth", birthLine(b) || t("acNoBirth")], ["credits", "acCredits", creditText()],
+  [["profile", "acProfile", nameOf()], ["birth", "acBirth", birthLine(b) || t("acNoBirth")], ["credits", "acCredits", walletText() + " · " + creditText()],
    ["settings", "acSettings", t("acLang") + " · " + t("acAppear")], ["privacy", "acPrivacy", t("acPw") + " · " + t("acExport")], ["help", "acHelp", t("acTerms") + " · " + t("acContact")]]
     .forEach(([k, l, s]) => { const x = el("button", "ac-tile"); x.type = "button"; x.append(el("b", null, t(l)), el("span", null, s)); x.onclick = () => go(k); grid.appendChild(x); });
   w.appendChild(grid);
@@ -254,34 +323,50 @@ function page(k){
   else if(k === "birth"){
     const b = (ACC.profile && ACC.profile.birth) || {};
     const dt = input("date", b.date || ""); const tm = input("time", b.time || ""); const pl = input("text", b.place || "", t("acPlaceHint")); pl.autocomplete = "off";
+    let geo = b.place && isFinite(parseFloat(b.lat)) ? {place:b.place, lat:b.lat, lon:b.lon, tz:b.tz} : null;
     let mode = b.tmode || (b.time ? "exact" : "exact");
     const seg = el("div", "seg"); [["exact","acExact"],["approx","acApprox"],["unknown","acUnknown"]].forEach(([v, l]) => { const x = el("button", null, t(l)); x.type = "button"; x.setAttribute("aria-pressed", mode === v ? "true" : "false");
       x.onclick = () => { mode = v; seg.querySelectorAll("button").forEach(y => y.setAttribute("aria-pressed", y === x ? "true" : "false")); tm.disabled = v === "unknown"; }; seg.appendChild(x); });
     tm.disabled = mode === "unknown";
     box.appendChild(el("p", "ac-hint", t("acBirthHint")));
     const g = typeof H !== "undefined" && H.guest && H.guest.date ? H.guest : null;
-    if(g && !b.date) box.appendChild(btn(tf("acUseGuest", {d:birthLine(g)}), () => { dt.value = g.date || ""; tm.value = g.time || ""; pl.value = g.place || ""; mode = g.tmode || "exact"; seg.querySelectorAll("button").forEach((y, i) => y.setAttribute("aria-pressed", ["exact","approx","unknown"][i] === mode ? "true" : "false")); tm.disabled = mode === "unknown"; }));
+    if(g && !b.date) box.appendChild(btn(tf("acUseGuest", {d:birthLine(g)}), () => { dt.value = g.date || ""; tm.value = g.time || ""; pl.value = g.place || ""; geo = g.place && isFinite(parseFloat(g.lat)) ? {place:g.place, lat:g.lat, lon:g.lon, tz:g.tz} : null; mode = g.tmode || "exact"; seg.querySelectorAll("button").forEach((y, i) => y.setAttribute("aria-pressed", ["exact","approx","unknown"][i] === mode ? "true" : "false")); tm.disabled = mode === "unknown"; }));
     sec(null, null, field(t("acDate"), dt));
     const tw = el("div", "ac-row"); tw.append(seg, tm); sec(null, null, field(t("acTime"), tw));
     sec(null, null, field(t("acPlace"), pl));
+    if(window.DTChart){ const pk = DTChart.attachPlaces(pl, {lang:() => S.lang, onPick:g => { geo = g; }, hint:() => t("acPlacePick"), failText:() => t("acPlaceFail")}); pk.setNote(geo); if(!geo) pk.setNote(null); }
     const save = btn(t("acSave"), async () => {
       if(!dt.value){ dt.focus(); return; }
-      save.disabled = true; const birth = Object.assign({}, b, {date:dt.value, tmode:mode, time:mode === "unknown" ? null : (tm.value || null), place:pl.value.trim() || null});
+      save.disabled = true; const place = pl.value.trim() || null, g2 = place && geo && geo.place === place ? geo : null;
+      const birth = Object.assign({}, b, {date:dt.value, tmode:mode, time:mode === "unknown" ? null : (tm.value || null), place, lat:g2 ? g2.lat : null, lon:g2 ? g2.lon : null, tz:g2 ? g2.tz : null});
       const ok = await saveProfile({birth}); save.disabled = false; flash(ok); }, "btn");
     box.append(save, status, btn(t("acToUni"), () => { if(typeof UNI !== "undefined") UNI.page = "pProfile"; showView("universe"); }));
   }
   else if(k === "credits"){
-    box.appendChild(creditDial());
-    const c = credits(); const claimed = typeof MF !== "undefined" && MF.claims && MF.claims[today()];
+    const w = wallet();
+    const top = el("div", "ac-wallet");
+    const bal = el("div", "ac-wbal"); bal.append(el("small", null, t("crTitle")), el("b", null, w.live ? String(w.balance) : "–"), el("span", null, t("crBeta")));
+    const buy = el("div", "ac-wbuy"); const bb = btn(t("crBuy"), () => toast(t("crSoonT")), "btn ghost"); bb.setAttribute("aria-describedby", "acSoon");
+    const soon = el("span", "tag soft", t("crSoon")); soon.id = "acSoon"; buy.append(bb, soon);
+    top.append(bal, buy); box.appendChild(top);
+    if(!w.live) box.appendChild(el("p", "ac-hint", w.signedIn && w.ready ? t("crOff") : t("acLoading")));
+    box.appendChild(el("p", "ac-hint", t("crSoonT")));
+    const pr = el("dl", "uni-dl"); const prow = (a, v) => pr.append(el("dt", null, a), el("dd", null, v));
+    const price = item => window.DTCredits ? DTCredits.price(item) : 0;
+    prow(t("crPDeck"), tf("crN", {n:price("deck_artwork")})); prow(t("crPTarot"), tf("crN", {n:price("tarot_session")})); prow(t("crPTri"), t("crPTriV"));
+    sec(t("crUse"), null, pr);
+    const er = el("dl", "uni-dl"); const erow = (a, v) => er.append(el("dt", null, a), el("dd", null, v));
+    erow(t("crEarnStart"), "+" + (w.startCredits || 100)); erow(t("crEarnDaily"), "+" + (w.dailyCard || 10)); erow(t("crEarnGift"), "✦");
+    sec(t("crEarn"), null, er);
     const dl = el("dl", "uni-dl"); const row = (a, v) => dl.append(el("dt", null, a), el("dd", null, v));
     row(t("acToday"), creditText()); row(t("acPlan"), t("acPlanFree"));
-    row(t("acDailyCard"), tf("acDailyCardV", {n:claimed ? 10 : 0}));
-    sec(t("acTriLive"), null, dl);
-    const r = el("div", "uni-act"); const a1 = btn(t("acGet"), () => {}); a1.disabled = true; const a2 = btn(t("acManage"), () => {}); a2.disabled = true; r.append(a1, a2);
-    sec(t("acPlan"), t("acPayLater"), r);
-    sec(t("acHistory"), t("acHistoryLater"), later());
+    const tri = sec(t("acTriLive"), null, dl); tri.insertBefore(creditDial(), tri.firstChild.nextSibling);
+    const hist = el("ol", "ac-hist");
+    (w.history || []).forEach(x => { const li = el("li");
+      const what = t("crK_" + x.kind) + (x.item && x.kind === "spend" ? " · " + t("crI_" + x.item) : "") + (x.kind === "grant" && x.note ? " · " + x.note : "");
+      li.append(el("span", null, what), el("small", null, fmtDate(x.at)), el("b", x.delta < 0 ? "neg" : "pos", (x.delta > 0 ? "+" : "") + x.delta)); hist.appendChild(li); });
+    sec(t("crHistory"), (w.history || []).length ? null : (w.live ? t("crNoHistory") : t("acHistoryLater")), (w.history || []).length ? hist : null);
     if(typeof planTable === "function") box.appendChild(planTable());
-    if(!c.live) box.appendChild(el("p", "note", t("acResting")));
   }
   else if(k === "settings"){
     const lg = el("div", "seg"); (typeof LANGS !== "undefined" ? LANGS : [["en","English"],["th","ไทย"]]).forEach(([v, l]) => { const x = el("button", null, l); x.type = "button"; x.setAttribute("aria-pressed", S.lang === v ? "true" : "false"); x.onclick = () => { setLang(v); render(); }; lg.appendChild(x); });
@@ -301,13 +386,16 @@ function page(k){
       pb.disabled = true; const r = await window.DTAuth.updatePassword(p1.value).catch(() => ({error:true})); pb.disabled = false;
       if(r && r.error){ ps.textContent = (r.error && r.error.message) || t("acSaveErr"); } else { ps.classList.remove("err"); ps.textContent = t("acPwDone"); p1.value = p2.value = ""; } });
     pw.append(pb, ps); sec(t("acPw"), null, pw);
+    { const a = el("a", "chip", t("acRead")); a.href = "legal.html#privacy"; a.target = "_blank"; a.rel = "noopener"; sec(t("acPrivPol"), t("acLegalT"), a); }
     sec(t("acExport"), t("acExportT"), btn(t("acExportBtn"), exportData));
     sec(t("acDevice"), t("acDeviceT"), btn(t("acDeviceBtn"), () => { if(!confirm(t("prefClearQ"))) return; Object.keys(localStorage).filter(x => x.startsWith("dt.") && x !== "dt.auth").forEach(x => localStorage.removeItem(x)); (typeof idb !== "undefined" ? idb.del() : Promise.resolve()).finally(() => location.reload()); }));
     const del = btn(t("acDelete"), () => {}); del.disabled = true; del.classList.add("danger");
-    const dw = el("div", "uni-act"); dw.append(del, later(t("acDeleteLater"))); sec(t("acDelete"), t("acDeleteT"), dw);
+    const dw = el("div", "uni-act"); dw.append(del); sec(t("acDelete"), t("acDeleteT"), dw).appendChild(el("p", "ac-hint", t("acDeleteLater")));
   }
   else if(k === "help"){
-    [["acFaq"],["acContact"],["acTerms"],["acPrivPol"]].forEach(([l]) => sec(t(l), null, later(t("acLegalLater"))));
+    const read = h => { const a = el("a", "chip", t("acRead")); a.href = "legal.html#" + h; a.target = "_blank"; a.rel = "noopener"; return a; };
+    [["acFaq"],["acContact"]].forEach(([l]) => sec(t(l), null, later(t("acLegalLater"))));
+    [["acPrivPol","privacy"],["acTerms","terms"],["acCookies","cookies"]].forEach(([l, h]) => sec(t(l), null, read(h)));
     box.appendChild(el("p", "note", t("acDisclaimer")));
   }
   p.appendChild(box); return p;
@@ -334,6 +422,13 @@ addEventListener("DOMContentLoaded", async () => {
     if(!ACC.user){ ACC.profile = null; closeMenu(); }
     paintChip(); if(A.view === "account") render(); if(A.view === "universe" && typeof renderUniverse === "function") renderUniverse();
   });
+});
+
+document.addEventListener("dt-credits", () => {
+  const v = A.view;
+  if(v === "account" && (ACC.page === "overview" || ACC.page === "credits")) render();
+  else if(v === "universe" && UNI && UNI.page === "pDeck" && typeof renderUniverse === "function") renderUniverse();
+  else if(v === "manifest" && MF && MF.tab === "today" && typeof A.renderMF === "function") A.renderMF();
 });
 
 window.DTAccount = {
