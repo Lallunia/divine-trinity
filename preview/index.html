@@ -298,7 +298,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 
 <link rel="stylesheet" href="home.css?v=30">
-<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
+<style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}</style>
 <style>/* Chart tone: thicker, deeper-lavender wheel lines and muted signs (matches the login astrolabe) */
 .sky .lay-mid>line[stroke="rgba(200,209,220,.35)"]{stroke:#6E5FA6;stroke-width:1.5}
 .sky .lay-mid>line[stroke="rgba(200,209,220,.18)"]{stroke:#5E5296;stroke-width:1.6}
@@ -503,6 +503,9 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 
     <!-- DIVINATION · Runes & I Ching -->
     <section class="view scroll" id="v-divination" aria-label="Divination"><div class="tr" id="dv"></div></section>
+
+    <!-- MY ACCOUNT (opened from the profile picture; code in account.js) -->
+    <section class="view scroll" id="v-account" aria-label="My account"><div class="uni acc" id="acc"></div></section>
 
     <!-- MY UNIVERSE -->
     <section class="view scroll" id="v-universe" aria-label="My Universe"><div class="uni" id="uni"></div></section>
@@ -1720,6 +1723,7 @@ function showView(v){
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-"+v));
   const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination") ? "explore" : v === "calendar" ? "home" : v;
   if(v === "universe") renderUniverse();
+  if(v === "account" && window.DTAccount) DTAccount.render();
   if(v === "tarot") renderTarot();
   if(v === "practice") renderPractice();
   if(v === "calendar") renderCalendar();
@@ -2439,6 +2443,7 @@ function homeOnLang(){
   if(typeof updDailyLink === "function") updDailyLink();
   if(typeof manifestInit === "function" && $("#mf-pane")) renderMF();
   if(typeof renderUniverse === "function" && currentView === "universe") renderUniverse();
+  if(window.DTAccount && currentView === "account") DTAccount.render();
   if(typeof renderTarot === "function" && currentView === "tarot") renderTarot();
   if(typeof renderPractice === "function" && currentView === "practice") renderPractice();
   if(typeof renderCalendar === "function" && currentView === "calendar") renderCalendar();
@@ -3027,7 +3032,8 @@ Object.assign(T.th, {uEyebrow:"พื้นที่ส่วนตัวขอ�
   deckPref:"สำรับที่ใช้อ่าน", deckN:"สะสมแล้ว {n} จาก 78 ภาพ", soonTag:"ขั้นตอนถัดไป"});
 
 const UNI = {role:0, page:null, flipped:false};
-const UGROUPS = [["g1",["pProfile","pReadings","pFav"]],["g2",["pJournal","pWall","pMani","pHomes","pDeck"]],["g3",["pCal","pMember","pPrefs"]]];
+/* My Universe = the astrology about you. Account, credits and settings live behind the profile picture (account.js). */
+const UGROUPS = [["g1",["pProfile","pReadings","pCal","pFav"]],["g2",["pJournal","pMani","pDeck","pWall","pHomes"]]];
 function renderUniverse(){
   const root = $("#uni"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   root.classList.toggle("paged", !!UNI.page);
@@ -3035,6 +3041,7 @@ function renderUniverse(){
   const nav = el("nav", "uni-nav"); nav.setAttribute("aria-label", t("uTitle"));
   const home = el("button", "uni-link" + (!UNI.page ? " on" : ""), "✦ " + t("uTitle")); home.type = "button"; home.onclick = () => { UNI.page = null; renderUniverse(); }; nav.appendChild(home);
   UGROUPS.forEach(([g, items]) => { nav.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-link" + (UNI.page === k ? " on" : ""), t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; renderUniverse(); $("#v-universe").scrollTop = 0; }; nav.appendChild(b); }); });
+  if(window.DTAccount && DTAccount.user){ const ac = el("button", "uni-link", t("uMoreAcc")); ac.type = "button"; ac.onclick = () => DTAccount.open("overview"); nav.appendChild(ac); }
   nav.appendChild(el("p", "note", t("uPrivacy")));
   const main = el("div", "uni-main");
   if(!UNI.page) main.appendChild(uniHub()); else main.appendChild(uniPage(UNI.page));
@@ -3079,6 +3086,7 @@ function uniHub(){
   // grouped menu (mobile) — the desktop sidebar holds the same links
   const groups = el("div", "uni-groups");
   UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; renderUniverse(); $("#v-universe").scrollTop = 0; }; gb.appendChild(b); }); groups.appendChild(gb); });
+  if(window.DTAccount && DTAccount.user){ const gb = el("div", "uni-group"); const b = el("button", "uni-row", t("uMoreAcc")); b.type = "button"; b.onclick = () => DTAccount.open("overview"); gb.appendChild(b); groups.appendChild(gb); }
   wrap.appendChild(groups); wrap.appendChild(el("p", "note", t("uPrivacy")));
   return wrap;
 }
@@ -3088,7 +3096,9 @@ function uniPage(k){
   p.append(back, el("h1", null, t(k)));
   const box = el("div", "uni-box"); const dl = (pairs) => { const d = el("dl", "uni-dl"); pairs.forEach(([a, b]) => d.append(el("dt", null, a), el("dd", null, b))); return d; };
   const go = (label, fn) => { const b = el("button", "chip", label); b.type = "button"; b.onclick = fn; return b; };
-  if(k === "pProfile"){ box.append(dl([[t("prBirth"), t("prBirthV")], [t("prCharts"), t("prChartsV")]]), el("p", "note", t("prNote")), el("span", "tag soft", t("hSample"))); }
+  if(k === "pProfile"){ const A = window.DTAccount, ub = A && A.user && A.profile && A.profile.birth;
+    if(A && A.user){ box.append(dl([[t("prReal"), ub && ub.date ? A.birthLine(ub) : t("prNone")], [t("prCharts"), t("prChartsV")]]), go(t("prEdit") + " ↗", () => A.open("birth"))); }
+    else box.append(dl([[t("prBirth"), t("prBirthV")], [t("prCharts"), t("prChartsV")]]), el("p", "note", t("prNote")), el("span", "tag soft", t("hSample"))); }
   else if(k === "pReadings"){ readingsList(box); box.appendChild(go(t("navAsk") + " ↗", () => showView("ask"))); }
   else if(k === "pFav"){ const a = store.get("savedAff", []); const ex = EX.saved.map(id => TRAD.find(x => x.id === id)).filter(Boolean);
     if(!a.length && !ex.length) box.appendChild(el("p", null, t("favEmpty")));
@@ -4275,6 +4285,8 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   fontsReady.then(() => { if(currentView==="studio") changed(); });
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
+/* Small bridge for account.js (the account page behind the profile picture). */
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, get view(){ return currentView; }};
 })();
 </script>
 
@@ -4284,6 +4296,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="trinorya.js" defer></script>
+<script src="account.js?v=1" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
 <script defer>
@@ -4310,14 +4323,7 @@ addEventListener("DOMContentLoaded", () => {
 </script>
 <script defer>addEventListener("DOMContentLoaded",()=>{const s=document.getElementById("h-skysvg");if(s&&window.DTOrbits)DTOrbits.attach(s.parentElement,{chart:.95});});</script>
 <script defer>
-/* Account chip: shows the signed-in initial, otherwise links to login.html. Guest mode never depends on it. */
-addEventListener("DOMContentLoaded", async () => {
-  const b = document.getElementById("acctBtn"); if(!b || !window.DTAuth) return;
-  const paint = u => { const i = b.querySelector(".acct-i"); b.classList.toggle("in", !!u);
-    if(u){ const n = (u.user_metadata && u.user_metadata.display_name) || u.email || "✦"; i.textContent = n.trim().charAt(0).toUpperCase(); i.hidden = false; b.setAttribute("aria-label", "Account: " + (u.email || "")); }
-    else { i.hidden = true; b.setAttribute("aria-label", "Sign in"); } };
-  try{ paint(await DTAuth.user()); DTAuth.onChange((e, s) => paint(s && s.user)); }catch(e){}
-});
+/* Account chip + profile menu: see account.js. */
 /* Access: guests stay in Visitor mode; personal cards need an account; Founder needs the owner account. */
 addEventListener("DOMContentLoaded", async () => {
   if(!window.DTAccess) return;
