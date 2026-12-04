@@ -320,10 +320,10 @@ mutable:["อุภัย (ทวิภาวะ)","ผู้ปรับตั�
 cardText(o, base, M){
   const m = M && M[o.card];
   if(o.rank){ const s = SUIT[o.suitKey]; const name = RANKN[o.rank] + s[0];
-    const body = s[2] + "\n" + "ตำแหน่ง " + RANKN[o.rank] + ": " + RANK[o.rank] + (m ? "\n## คำอธิบายเต็ม (ภาษาอังกฤษ)\nตั้งตรง: " + m.upright + "\nกลับหัว: " + m.reversed : "");
+    const body = s[2] + "\n" + "ตำแหน่ง " + RANKN[o.rank] + ": " + RANK[o.rank] + (m ? "\n## คำอธิบายเต็ม\nตั้งตรง: " + m.upright + "\nกลับหัว: " + m.reversed : "");
     return [name, RANK[o.rank], body, m ? m.question : ""]; }
   const x = MAJ[o.card] || [o.card, "", ""];
-  return [x[0], x[1], x[2] + (m ? "\n## คำอธิบายเต็ม (ภาษาอังกฤษ)\nตั้งตรง: " + m.upright + "\nกลับหัว: " + m.reversed : ""), m ? m.question : ""];
+  return [x[0], x[1], x[2] + (m ? "\n## คำอธิบายเต็ม\nตั้งตรง: " + m.upright + "\nกลับหัว: " + m.reversed : ""), m ? m.question : ""];
 },
 hexText(o, nameOf){ const up = o.f.find(f => f[0] === "upper")[1].slice(1), lo = o.f.find(f => f[0] === "lower")[1].slice(1);
   return ["เฮกซะแกรม " + o.num + " · " + o.nat, "", nameOf(up) + " อยู่บน " + nameOf(lo) + " อ่านภาพของตรีแกรมบนและล่างร่วมกัน แล้วจึงอ่านเส้นที่เปลี่ยนจากการเสี่ยงในเครื่องมืออี้จิง"]; }

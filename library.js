@@ -49,7 +49,7 @@ const WUX_OF = {fire:"x-fire", water:"x-water", air:"x-metal", earth:"x-earth"};
 SIGN_EL.forEach((k, j) => add(k, {g:ELG[k], f:[["signs", SIGN_IDS.filter((_, i) => i%4 === j).map(x => "@" + x)], ["suit", "@" + SUIT_OF[k]], ["quality", "#" + ["hotdry","colddry","hotwet","coldwet"][j]]]}));
 SIGN_MODE.forEach((k, j) => add(k, {g:["↗","■","∿"][j] + VS, f:[["signs", SIGN_IDS.filter((_, i) => i%3 === j).map(x => "@" + x)], ["houses", ["@h" + (j+1), "@h" + (j+4), "@h" + (j+7), "@h" + (j+10)]]]}));
 ["w-natal","w-horoscopes","w-transits","w-synastry","w-astrocarto","w-retro","w-housesys","w-progressions"].forEach((id, i) => add(id, {g:["◎","☀","↻","⚭","⌖","℞","⌂","↠"][i] + VS, art:true,
-  go:{"w-natal":"practice:western","w-horoscopes":"practice:western","w-transits":"home"}[id]}));
+  go:{"w-natal":"practice:western","w-horoscopes":"practice:western","w-transits":"home","w-synastry":"tool:compare","w-astrocarto":"tool:map"}[id]}));
 
 /* Vedic */
 const GR = [["g-surya","☉","sun",["r-simha"],6,0,"r-mesha"],["g-chandra","☽","moon",["r-karka"],10,1,"r-vrishabha"],["g-mangala","♂","mars",["r-mesha","r-vrishchika"],7,2,"r-makara"],
@@ -99,7 +99,7 @@ const tgByBits = b => TG.find(x => x[3] === b)[0];
 for(let up = 0; up < 8; up++) for(let lo = 0; lo < 8; lo++){ const n = KW[up][lo];
   add("hx-" + n, {g:String(n), hex:TRI_ORDER[lo] + TRI_ORDER[up], nat:HXZ[n-1], num:n, f:[["number", "=" + n], ["upper", "@tg-" + tgByBits(TRI_ORDER[up])], ["lower", "@tg-" + tgByBits(TRI_ORDER[lo])]]}); }
 const HX_IDS = Array.from({length:64}, (_, i) => "hx-" + (i+1));
-["c-bazi","c-ziwei","c-qimen","c-iching","c-shengxiao"].forEach((id, i) => add(id, {g:["八","紫","奇","易","生"][i], art:true, go:{"c-bazi":"practice:chinese","c-iching":"div:iching"}[id]}));
+["c-bazi","c-ziwei","c-qimen","c-iching","c-shengxiao"].forEach((id, i) => add(id, {g:["八","紫","奇","易","生"][i], art:true, go:{"c-bazi":"tool:bazi","c-iching":"div:iching","c-shengxiao":"tool:zodiac"}[id]}));
 
 /* Thai: planets numbered 1–8 (+9), each with a weekday and colour */
 const TH = [["t-sun","๑","sun","g-surya",0,"#D9534F"],["t-moon","๒","moon","g-chandra",1,"#E8C547"],["t-mars","๓","mars","g-mangala",2,"#EE9CC2"],["t-mercury","๔","mercury","g-budha",3,"#4FAE6E"],
@@ -189,7 +189,7 @@ function entryText(id){
   let x = (L.e && L.e[id]) || null;
   if(o.card && !(x && x[2])){ // composed minor/major text
     const c = (L.cardText || EN.cardText); const base = x || (EN.e && EN.e[id]) || null;
-    if(c) x = c(o, base, MEAN, lang());
+    const ML = MEAN_L[lang()]; if(c) x = c(o, base, ML && !ML.then ? ML : MEAN, lang());
   }
   if(!x && o.num && L.hexText) x = L.hexText(o, entryName);
   if(!x && o.num && EN.hexText) x = EN.hexText(o, entryName);
@@ -418,6 +418,7 @@ function goTarget(tg){
   else if(k === "div" && window.DTNav) DTNav.openDivination(v);
   else if(k === "tarot") showView("tarot");
   else if(k === "home") showView("home");
+  else if(k === "tool" && window.DTTools) DTTools.open(v);
 }
 function renderEntry(root){
   const id = LB.entry, o = E[id]; const sh = SHELVES.find(s => s.id === LB.shelf) || shelfOf(id); const acc = sh.acc; root.style.setProperty("--acc", acc);
@@ -442,7 +443,7 @@ function renderEntry(root){
   if(o.card && x[3]) { const q = el("blockquote", "lib-q"); q.textContent = x[3]; body.appendChild(q); }
   main.appendChild(body);
   if(o.calc) main.appendChild(calcBox(o.calc, acc));
-  if(o.go){ const b = el("button", "pill lib-go", U(o.go.startsWith("div") ? "openTool" : "openPractice") + " ↗"); b.type = "button"; b.onclick = () => goTarget(o.go); main.appendChild(b); }
+  if(o.go){ const b = el("button", "pill lib-go", U(o.go.startsWith("div") || o.go.startsWith("tool") ? "openTool" : "openPractice") + " ↗"); b.type = "button"; b.onclick = () => goTarget(o.go); main.appendChild(b); }
   const bt = el("button", "chip lib-ask", "✦ " + U("askAbout")); bt.type = "button"; bt.onclick = () => { showView("ask"); const q = document.getElementById("ask-q"); if(q){ q.value = U("askPrompt").replace("{x}", x[0]); q.focus(); } };
   main.appendChild(bt);
   art.appendChild(main); root.appendChild(art);
@@ -451,16 +452,19 @@ function renderEntry(root){
       b.append(el("small", null, U(cls)), el("b", null, cls === "prev" ? arrow + " " + nm : nm + " " + arrow)); b.onclick = () => openEntry(ids[j], sh.id); return b; };
     nav.append(mk(k - 1, "prev", "←"), mk(k + 1, "next", "→")); root.appendChild(nav); }
 }
-let MEAN_P = null;
+let MEAN_P = null; const MEAN_L = {};
 function ensure(){
   const ls = ["en"]; if(S.lang !== "en") ls.push(S.lang === "zht" ? "zht" : S.lang);
-  if(!MEAN_P) MEAN_P = fetch("deck/meanings.json").then(r => r.json()).then(m => { MEAN = {}; const P = {"Major Arcana":"MA", Wands:"WA", Cups:"CU", Swords:"SW", Pentacles:"PE"}; m.forEach(c => MEAN[P[c.suit] + String(c.number).padStart(2, "0")] = c); }).catch(() => { MEAN = {}; });
-  return Promise.all([...ls.map(loadLang), MEAN_P]);
+  const P = {"Major Arcana":"MA", Wands:"WA", Cups:"CU", Swords:"SW", Pentacles:"PE"}, key = c => P[c.suit] + String(c.number).padStart(2, "0");
+  if(!MEAN_P) MEAN_P = fetch("deck/meanings.json").then(r => r.json()).then(m => { MEAN = {}; m.forEach(c => MEAN[key(c)] = c); }).catch(() => { MEAN = {}; });
+  const ml = S.lang; // full card meanings in the reader's language
+  if(ml !== "en" && MEAN_L[ml] === undefined) MEAN_L[ml] = fetch("deck/meanings-" + ml + ".json?v=1").then(r => r.json()).then(m => { const o = {}; m.forEach(c => o[key(c)] = c); MEAN_L[ml] = o; }).catch(() => { MEAN_L[ml] = false; });
+  return Promise.all([...ls.map(loadLang), MEAN_P, MEAN_L[ml]]);
 }
 function render(){
   const root = document.getElementById("lib"); if(!root) return;
   if(!TX.en || MEAN == null){ root.textContent = ""; root.appendChild(el("p", "lib-loading", "…")); ensure().then(() => { if(A.view === "library") render(); }); return; }
-  if(S.lang !== "en" && !TX[S.lang]){ ensure().then(() => { if(A.view === "library") render(); }); }
+  if(S.lang !== "en" && (!TX[S.lang] || MEAN_L[S.lang] === undefined || (MEAN_L[S.lang] && MEAN_L[S.lang].then))){ ensure().then(() => { if(A.view === "library") render(); }); }
   root.textContent = ""; root.style.removeProperty("--acc"); root.classList.toggle("th", S.lang === "th");
   if(LB.entry) renderEntry(root); else if(LB.shelf) renderShelf(root); else renderHome(root);
   const sc = document.getElementById("v-library"); if(sc && !LB.group) sc.scrollTop = 0;
@@ -468,8 +472,8 @@ function render(){
 
 /* where every Explore method leads (see openMethod in index.html) */
 const METHOD_ROUTE = {
-  "Birth Chart":"practice:western", "Horoscopes":"practice:western", "Personal Transits":"lib:w-transits", "Synastry":"lib:w-synastry", "Astrocartography":"lib:w-astrocarto",
-  "BaZi · 八字":"practice:chinese", "Zi Wei Dou Shu · 紫微斗數":"lib:c-ziwei", "Qi Men Dun Jia · 奇門遁甲":"lib:c-qimen", "I Ching · 易經":"div:iching", "Chinese Zodiac · 生肖":"shelf:chinese/animals",
+  "Birth Chart":"practice:western", "Horoscopes":"practice:western", "Personal Transits":"lib:w-transits", "Synastry":"tool:compare", "Astrocartography":"tool:map",
+  "BaZi · 八字":"practice:chinese", "Zi Wei Dou Shu · 紫微斗數":"lib:c-ziwei", "Qi Men Dun Jia · 奇門遁甲":"lib:c-qimen", "I Ching · 易經":"div:iching", "Chinese Zodiac · 生肖":"tool:zodiac",
   "โหราศาสตร์ไทย":"lib:t-chart", "เลข 7 ตัว 9 ฐาน":"practice:thai", "กราฟชีวิต":"practice:thai", "สีประจำวัน":"lib:t-colours",
   "Janma Kundali":"practice:vedic", "Nakshatras":"shelf:vedic/nakshatras", "Divisional Charts":"lib:v-vargas", "Dashas":"lib:v-dashas",
   "Tarot":"tarot", "Oracle Cards":"lib:tr-oracle", "Lenormand":"shelf:tarot/lenormand", "Runes":"div:runes",
