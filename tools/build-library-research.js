@@ -99,6 +99,9 @@ for (const [id, e] of Object.entries(K.entries)) {
   if (!cl.length) { skipped++; continue; }
   let link = null;
   for (const [re, f] of DIRECT) { const m = id.match(re); if (m) { link = f(m); break; } }
+  // Only texts written for reading on a library page go in. Worked lessons (Academy study
+  // paths) and paired visitor answers (Trinorya) are left for those features.
+  if (!link) { skipped++; continue; }
   let rel = null;
   if (!link) for (const [re, to] of METHOD) if (re.test(e.method || "")) { rel = to; break; }
   OUT[id] = {t: e.title || id, s: shelfOf(id), d: link || undefined, r: rel || undefined, k: e.kind || undefined, w: /^worked|example|reading|case|exercise|lesson/.test(e.kind || "") || e.status === "editorial_worked_example" ? 1 : undefined, c: cl};
