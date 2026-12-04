@@ -4120,6 +4120,8 @@ const DV = Object.assign({m:"runes", mode:"ritual", spread:3, merk:false, histor
 const saveDV = () => store.set("divination", {m:DV.m, mode:DV.mode, spread:DV.spread, merk:DV.merk, history:DV.history.slice(-20)});
 let DS = null; // current session
 function openDivination(m){ DV.m = m; saveDV(); DS = null; showView("divination"); }
+/* Used by library.js to jump from a library page to a practice or divination tool. */
+window.DTNav = {openPractice, openDivination};
 function renderDivination(){
   const root = $("#dv"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("dvEyebrow")), el("h1", null, t(DV.m === "runes" ? "dvRunes" : "dvIching"))); root.appendChild(head);
@@ -4668,7 +4670,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
 /* Small bridge for account.js (the account page behind the profile picture). */
-window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, openPractice, openDivination, get view(){ return currentView; }};
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, get view(){ return currentView; }};
 })();
 </script>
 
@@ -4679,9 +4681,9 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="auth.js" defer></script>
 <script src="trinorya.js" defer></script>
 <script src="account.js?v=2" defer></script>
-<script src="library.js?v=1" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
+<script src="library.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {

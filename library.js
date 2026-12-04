@@ -414,8 +414,8 @@ function renderShelf(root){
 }
 function goTarget(tg){
   const [k, v] = tg.split(":");
-  if(k === "practice" && window.DTApp.openPractice) DTApp.openPractice(v);
-  else if(k === "div" && window.DTApp.openDivination) DTApp.openDivination(v);
+  if(k === "practice" && window.DTNav) DTNav.openPractice(v);
+  else if(k === "div" && window.DTNav) DTNav.openDivination(v);
   else if(k === "tarot") showView("tarot");
   else if(k === "home") showView("home");
 }
