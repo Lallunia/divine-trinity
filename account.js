@@ -420,13 +420,14 @@ addEventListener("hashchange", fromHash);
 addEventListener("DOMContentLoaded", async () => {
   if(!window.DTAuth || !window.DTAuth.configured){ ACC.loaded = true; paintChip(); fromHash(); return; }
   await load(); paintChip(); fromHash(); if(A.view === "universe" && typeof renderUniverse === "function") renderUniverse();
-  window.DTAuth.onChange(async (ev, s) => {
+  // Loading an account calls Supabase again, so start after the auth callback returns.
+  window.DTAuth.onChange((ev, s) => setTimeout(async () => {
     if(ev === "TOKEN_REFRESHED") return;
     const was = ACC.user && ACC.user.id; ACC.user = s && s.user || null;
     if(ACC.user && ACC.user.id !== was){ ACC.loaded = false; await load(); }
     if(!ACC.user){ ACC.profile = null; closeMenu(); }
     paintChip(); if(A.view === "account") render(); if(A.view === "universe" && typeof renderUniverse === "function") renderUniverse();
-  });
+  }, 0));
 });
 
 document.addEventListener("dt-credits", () => {

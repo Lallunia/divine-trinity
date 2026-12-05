@@ -448,7 +448,12 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
           <button class="pill ask-new" type="button" id="ask-new">+ <span data-i18n="askNew">New conversation</span></button>
           <div class="h-eyebrow" data-i18n="askRecent">Recent conversations</div>
           <ul class="ask-hist" id="ask-hist"></ul>
-          <div class="ask-credit"><span data-i18n="askAllowance">Daily AI allowance</span><b><span id="ask-cred">10</span> / 10 <span data-i18n="askCredits">credits</span></b><span class="tag soft" data-i18n="hSample">Sample data</span></div>
+          <div class="ask-credit" aria-live="polite" aria-atomic="true">
+            <span id="ask-credit-label">Your credits</span>
+            <b id="ask-cred">—</b>
+            <small id="ask-allowance" hidden></small>
+            <span class="tag soft" data-i18n="hSample" hidden>Sample data</span>
+          </div>
         </aside>
         <div class="ask-main">
           <button class="chip ask-histbtn" type="button" id="ask-histbtn" aria-controls="ask-side" aria-expanded="false">☰ <span data-i18n="askRecent">Recent conversations</span></button>
@@ -1735,6 +1740,7 @@ function setLang(l){
   if(dailyPick && dailyPick.date === today()) showDailyText(dailyPick.ci, dailyPick.a); else $("#drawBtn").textContent = t("draw");
   changed();
   homeOnLang();
+  askCredits();
   if(currentView === "library" && window.DTLibrary) DTLibrary.render();
   if(currentView === "tools" && window.DTTools) DTTools.render();
   loadMeanLang(l);
@@ -2853,12 +2859,27 @@ function scopeCard(q){
   $("#ask-q").value = ""; c.scrollIntoView({block:"nearest", behavior:S.reduced ? "auto" : "smooth"});
 }
 /* Real answers from Trinorya (trinorya.js → Supabase function → OpenAI) when signed in and switched on; otherwise the labelled sample. */
-function askCredits(){ const st = window.DTTrinorya ? DTTrinorya.status : null; const live = !!(st && st.live);
-  const c = $(".ask-credit"); if(!c) return; $("#ask-cred").textContent = live ? Math.max(0, st.limit - st.used) : 10;
-  const b = c.querySelector("b"); if(b && b.childNodes[1]) b.childNodes[1].textContent = " / " + (live ? st.limit : 10) + " ";
-  const tg = c.querySelector(".tag"); if(tg) tg.hidden = live;
-  let wx = c.querySelector(".ask-wallet"); const CR = window.DTCredits;
-  if(live && CR && CR.live){ if(!wx){ wx = el("small", "ask-wallet"); c.appendChild(wx); } wx.textContent = tf("askWallet", {n:CR.balance}); } else if(wx) wx.remove(); }
+function askCredits(){
+  const wallet = window.DTCredits?.status;
+  if(!wallet) return;
+  const guest = wallet.ready && !wallet.signedIn;
+  const status = window.DTTrinorya?.status;
+  const card = $(".ask-credit");
+  $("#ask-credit-label").textContent = t(guest ? "askAllowance" : "crTitle");
+  let balance = "—";
+  if(guest) balance = "10 / 10 " + t("askCredits");
+  else if(wallet.live) balance = tf("crN", {n:wallet.balance});
+  else if(wallet.ready) balance = t("crOffline");
+  $("#ask-cred").textContent = balance;
+  card.querySelector(".tag").hidden = !guest;
+  const allowance = $("#ask-allowance");
+  const showAllowance = wallet.signedIn && status?.userId === wallet.userId;
+  allowance.hidden = !showAllowance;
+  if(showAllowance) allowance.textContent = t("askAllowance") + " · " +
+    (status.live ? tf("acLeft", {n:Math.max(0, status.limit - status.used), m:status.limit}) : t("acResting"));
+}
+document.addEventListener("dt-credits", askCredits);
+document.addEventListener("dt-profile", askCredits);
 
 /* The verified chart for Western questions: positions from natal.js, never guessed. Unknown birth time → no Ascendant,
    no houses, and a Moon that changes sign during the day is marked uncertain with both signs. */
@@ -4897,9 +4918,9 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="vendor/supabase-2.45.4.min.js" defer></script>
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
-<script src="trinorya.js?v=3" defer></script>
-<script src="credits.js?v=1" defer></script>
-<script src="account.js?v=4" defer></script>
+<script src="trinorya.js?v=4" defer></script>
+<script src="credits.js?v=2" defer></script>
+<script src="account.js?v=5" defer></script>
 <script src="demo.js?v=2" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>

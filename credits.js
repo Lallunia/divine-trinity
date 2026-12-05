@@ -12,28 +12,42 @@
     prices:{deck_artwork:40, tarot_session:5}, lastDaily:null, unlocks:[], history:[]};
   let st = Object.assign({}, blank);
   let pending = null;
+  let generation = 0;
 
   // The visitor's own calendar day as YYYY-MM-DD (the Daily Card follows the local day).
   const dayISO = (d) => { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const emit = () => { try{ document.dispatchEvent(new CustomEvent("dt-credits", {detail:st})); }catch(e){} };
   const merge = (o) => { st = Object.assign({}, st, o); };
 
-  async function signedIn(){ try{ return !!(window.DTAuth && await window.DTAuth.session()); }catch(e){ return false; } }
-
   function refresh(){
+    if(!st.signedIn) return Promise.resolve(st);
     if(pending) return pending;
+    const version = generation;
     pending = (async () => {
-      const c = sb();
-      if(!c || !(await signedIn())){ st = Object.assign({}, blank, {ready:true}); return st; }
       try{
-        const { data, error } = await c.rpc("dt_my_wallet");
-        if(!error && data && data.signedIn){ merge(Object.assign({prices:blank.prices}, data, {ready:true, signedIn:true, live:true})); }
-        else merge({ready:true, signedIn:true, live:false});
-      }catch(e){ merge({ready:true, signedIn:true, live:false}); }
+        const { data, error } = await sb().rpc("dt_my_wallet");
+        if(version !== generation) return st;
+        if(!error && data?.signedIn && Number.isFinite(data.balance)){
+          merge(Object.assign({prices:blank.prices}, data, {ready:true, live:true}));
+        } else merge({ready:true, live:false});
+      }catch(e){ if(version === generation) merge({ready:true, live:false}); }
       return st;
-    })();
-    pending.finally(() => { pending = null; emit(); });
+    })().finally(() => {
+      if(version === generation){ pending = null; emit(); }
+    });
     return pending;
+  }
+
+  function onSession(event, session){
+    const userId = session?.user?.id || null;
+    if(st.userId !== userId){
+      generation++;
+      pending = null;
+      st = Object.assign({}, blank, {userId, signedIn:!!userId, ready:!userId});
+      emit();
+    } else if(event !== "SIGNED_IN") return;
+    // Run the wallet RPC after Supabase releases its auth callback lock.
+    if(userId) setTimeout(refresh, 0);
   }
 
   // Daily Card credits for today. Safe to call more than once: the database only pays once per day.
@@ -97,7 +111,7 @@ body:is(.rt-pearl,.rt-comfort) :is(.ac-wbal b,.ac-wchip,.ac-mwallet b){color:#8A
 
   addEventListener("DOMContentLoaded", () => {
     addCss();
-    refresh();
-    if(window.DTAuth && window.DTAuth.onChange) window.DTAuth.onChange((ev) => { if(ev !== "TOKEN_REFRESHED") refresh(); });
+    if(sb()) window.DTAuth.onChange(onSession); // Includes the restored INITIAL_SESSION.
+    else onSession("INITIAL_SESSION", null);
   });
 })();

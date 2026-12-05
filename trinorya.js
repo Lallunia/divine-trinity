@@ -19,7 +19,9 @@
   const lang = () => { try{ return (JSON.parse(localStorage.getItem("prefs") || localStorage.getItem("dt.prefs") || "{}").lang) || document.documentElement.lang || "en"; }catch(e){ return "en"; } };
   const msg = (k, l) => (MSG[l] || MSG.en)[k] || MSG.en[k];
 
-  let status = {live:false, used:0, limit:10, signedIn:false};
+  const initialStatus = {live:false, used:0, limit:10, signedIn:false, userId:null};
+  let status = {...initialStatus};
+  let refreshVersion = 0;
   let lastTrace = null;
   // Developer trace: always in the console; on the page only with ?trace in the address or localStorage dt.dev = "1".
   const devOn = () => { try{ return /[?&]trace\b/.test(location.search) || localStorage.getItem("dt.dev") === "1"; }catch(e){ return false; } };
@@ -38,13 +40,17 @@
 
   // Är Trinorya på, och hur många krediter finns kvar i dag? Uppdaterar status och returnerar den.
   async function refresh(){
-    const tok = await token();
-    status.signedIn = !!tok;
-    if(!tok || !window.DTAuth || !window.DTAuth.client){ status.live = false; return status; }
+    const version = ++refreshVersion;
+    const auth = window.DTAuth;
+    const session = await auth?.session().catch(() => null);
+    if(version !== refreshVersion) return status;
+    const userId = session?.user?.id;
+    if(!userId){ status = {...initialStatus}; return status; }
+    if(status.userId !== userId) status = {...initialStatus, signedIn:true};
     try{
-      const { data, error } = await window.DTAuth.client.rpc("trn_my_credits");
-      if(!error && data){ status = Object.assign(status, data); }
-    }catch(e){ /* provläge */ }
+      const { data, error } = await auth.client.rpc("trn_my_credits");
+      if(version === refreshVersion && !error && data) status = {...data, signedIn:true, userId};
+    }catch(e){ /* Keep the last confirmed allowance for this account. */ }
     return status;
   }
 
