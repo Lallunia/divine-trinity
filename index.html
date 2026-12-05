@@ -318,6 +318,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 <script>/* login.html "Continue as visitor" → open Home in Visitor mode */
 if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+location.search);</script>
+<link rel="stylesheet" href="celestial.css">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -392,6 +393,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
         <section class="h-trinity" aria-labelledby="h-trinityHead">
           <div class="h-eyebrow" id="h-trinityHead" data-i18n="hTrinity">My Divine Trinity</div>
           <div class="cards3" id="h-cards"></div>
+          <p class="trio-access" id="trio-access" hidden></p>
           <details id="home-card-detail" class="home-card-detail" hidden><summary></summary><div></div></details>
           <div class="affbox" id="h-affbox">
             <div class="h-eyebrow" data-i18n="hAffHead">Today's affirmation</div>
@@ -2098,19 +2100,20 @@ function SkyChart(svg, {interactive=true, onSelect=null, swipe=false, onSwipe=nu
     }
     sets.forEach(([src, r, sc], si) => { const disp = spreadLons(PLANETS.map(p => SAMPLE[src][p.k]), 46*sc/r*180/Math.PI); PLANETS.forEach((p, pi) => {
       const lon = SAMPLE[src][p.k], dlon = disp[pi];
-      if(!dim){ const [a1, b1] = pt(236, lon, 1), [a2, b2] = pt(226, lon, 1); sv("line", {x1:a1.toFixed(1), y1:b1.toFixed(1), x2:a2.toFixed(1), y2:b2.toFixed(1), stroke:p.c, "stroke-width":1.6, opacity:.85}, L.mid); }
+      const metal = st.sel === p.k ? "#EEE6FA" : "#B9BCCF";
+      if(!dim){ const [a1, b1] = pt(236, lon, 1), [a2, b2] = pt(226, lon, 1); sv("line", {x1:a1.toFixed(1), y1:b1.toFixed(1), x2:a2.toFixed(1), y2:b2.toFixed(1), stroke:metal, "stroke-width":1.6, opacity:.85}, L.mid); }
       const g = sv("g", {class:"pl", "data-k":p.k, "data-src":src}, pg);
       const inner = sv("g", {class:"pl-float"}, g); inner.style.animationDelay = (-(pi*0.9 + si*0.4)).toFixed(2)+"s";
       if(interactive){ g.setAttribute("tabindex", src==="natal" && st.view==="transits" ? "-1" : "0"); g.setAttribute("role","button"); }
       g.setAttribute("aria-label", `${t("planets")[p.k][0]}, ${fmtPos(lon)}${st.view==="transits" ? " · " + (src==="natal" ? t("lNatal") : t("lTransit")) : ""}`);
       const isSel = st.sel === p.k;
-      sv("circle", {r:30*sc, fill:`url(#${uid}halo)`, class:"pl-halo", opacity:isSel ? .9 : .35}, inner).style.color = p.c;
-      if(isSel) sv("circle", {r:34*sc, fill:p.c, opacity:".35", filter:`url(#${uid}blur)`}, inner);
-      sv("circle", {r:22*sc, fill:"#0E0C18", stroke:p.c, "stroke-width":isSel?2.4:1.4, class:"pl-ring", opacity:src==="natal"&&st.view==="transits" ? .85 : 1}, inner);
+      sv("circle", {r:30*sc, fill:`url(#${uid}halo)`, class:"pl-halo", opacity:isSel ? .9 : .35}, inner).style.color = metal;
+      if(isSel) sv("circle", {r:34*sc, fill:metal, opacity:".35", filter:`url(#${uid}blur)`}, inner);
+      sv("circle", {r:22*sc, fill:"#0E0C18", stroke:metal, "stroke-width":isSel?2.4:1.4, class:"pl-ring", opacity:src==="natal"&&st.view==="transits" ? .85 : 1}, inner);
       if(isSel) sv("circle", {r:27*sc, fill:"none", stroke:"#fff", "stroke-width":2}, inner);
-      const tx = sv("text", {"text-anchor":"middle", "dominant-baseline":"central", "font-size":(22*sc).toFixed(1), fill:p.c}, inner); tx.textContent = p.g + VS;
-      if(src === "now" && typeof LIVE !== "undefined" && LIVE.retro[p.k]){ const rt = sv("text", {x:(17*sc).toFixed(1), y:(-15*sc).toFixed(1), "font-size":(11*sc).toFixed(1), fill:p.c, "text-anchor":"middle"}, inner); rt.textContent = "℞"; }
-      if(src==="natal" && st.view==="transits") sv("circle", {r:3, cy:-22*sc-5, fill:p.c, opacity:.8}, inner);
+      const tx = sv("text", {"text-anchor":"middle", "dominant-baseline":"central", "font-size":(22*sc).toFixed(1), fill:metal}, inner); tx.textContent = p.g + VS;
+      if(src === "now" && typeof LIVE !== "undefined" && LIVE.retro[p.k]){ const rt = sv("text", {x:(17*sc).toFixed(1), y:(-15*sc).toFixed(1), "font-size":(11*sc).toFixed(1), fill:metal, "text-anchor":"middle"}, inner); rt.textContent = "℞"; }
+      if(src==="natal" && st.view==="transits") sv("circle", {r:3, cy:-22*sc-5, fill:metal, opacity:.8}, inner);
       const from = st.prevLon[p.k];
       const primary = si === sets.length - 1;
       st.items.push({el:g, r, lon:from != null ? from : dlon, to:dlon, k:K, kind:"pl"});
@@ -2390,6 +2393,9 @@ const hState = [0,1,2].map(i => ({rx:0, ry:0, trx:0, try_:0, px:50, py:40, hyp:0
 let hEls = [];
 function buildCards(){
   const box = $("#h-cards"); box.textContent = ""; hEls = [];
+  const accessNote = $("#trio-access");
+  accessNote.hidden = !isVisitor();
+  accessNote.textContent = t("lockedCard");
   const back = DECK.back ? DECK.back.preview : "";
   [0,1,2].forEach(i => {
     const vis = isVisitor();
@@ -2407,7 +2413,7 @@ function buildCards(){
     const title = example ? tf("personalExampleTitle", {card:info.title}) : info.title;
     btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${revealLabel}` : `${roleName(i)}: ${title}`);
     btn.innerHTML = `<div class="hc-float"><div class="hc-tilt"><div class="hc-spin"><div class="hc-face hc-front"><img alt="" draggable="false"><div class="hc-holo"></div></div><div class="hc-face hc-back"><img alt="" draggable="false"><div class="hc-holo"></div></div></div></div></div><div class="hc-shadow"></div>`;
-    if(locked){ btn.innerHTML = `<div class="hc-locked"></div>`; btn.firstChild.textContent = t("lockedCard"); btn.disabled = false; }
+    if(locked){ btn.innerHTML = `<div class="hc-locked"></div>`; btn.firstChild.innerHTML = '<svg class="hc-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'; }
     else {
       showPrintedFace(btn.querySelector(".hc-front img"), cardInfo(id), cardImg(id));
       btn.querySelector(".hc-back img").src = back;
