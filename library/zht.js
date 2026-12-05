@@ -32,7 +32,10 @@ const MAJ = {MA00:["愚者","開始、自由、信任、縱身一躍","帶著好
   MA21:["世界","完成、圓滿、整合","一個循環圓滿結束；慶祝成果，準備再出發。"]};
 const HXZ = "乾 坤 屯 蒙 需 訟 師 比 小畜 履 泰 否 同人 大有 謙 豫 隨 蠱 臨 觀 噬嗑 賁 剝 復 無妄 大畜 頤 大過 坎 離 鹹 恆 遁 大壯 晉 明夷 家人 睽 蹇 解 損 益 夬 姤 萃 升 困 井 革 鼎 震 艮 漸 歸妹 豐 旅 巽 兌 渙 節 中孚 小過 既濟 未濟".split(" ");
 return {
-ui:{locale:"zh-TW", libName:"知識庫", eyebrow:"Divine Trinity 知識庫", title:"宇宙知識庫", lead:"我們涵蓋的每個傳統中的星座、行星、宮位、牌和符號，都有解釋，並彼此相連。",
+ui:{locale:"zh-TW", rsDeeper:"深入研究", rsLead:"來自我們研究庫、經過來源核對的筆記和範例，並附上所依據的書籍與記錄。", rsCount:"{n} 篇深入研究", rsRelated:"相關研究（{n}）", rsSources:"參考來源（{n}）", rsEnOnly:"深入研究目前為英文版，中文版即將推出。", rsWorked:"範例", rsSeeAlso:"另見", rsGeneral:"基礎",
+  c_definition:"是什麼", c_application:"實際運用", c_symbolism:"原版萊德–韋特–史密斯畫面中", c_upright:"正位（韋特原文）", c_reversed:"逆位（韋特原文）", c_reflection:"思考", c_context_relationship:"愛情與友誼", c_context_work:"工作", c_context_personal_decision:"面臨選擇時",
+  c_question:"問題", c_answer:"回答", c_reading:"解讀", c_input:"起點", c_inputs:"起點", c_result:"結果", c_check:"核對", c_limits:"侷限", c_limit:"侷限", c_method:"方法", c_setup:"設定", c_calculation:"計算", c_evidence:"證據", c_use:"用法", c_scope:"範圍", c_lookup:"查表", c_read:"怎麼讀", c_follow_up:"後續", c_interpretation:"詮釋", c_uncertainty:"不確定性", c_context:"背景", c_record:"記錄", c_compare:"比較", c_comparison:"比較", c_source:"來源", c_source_basis:"來源依據", c_rule:"規則", c_case:"案例", c_test:"測試", c_boundary:"邊界", c_variant:"變體", c_alternative:"替代做法", c_tradition:"傳統", c_procedure:"步驟", c_geometry:"幾何", c_example:"範例",
+  libName:"知識庫", eyebrow:"Divine Trinity 知識庫", title:"宇宙知識庫", lead:"我們涵蓋的每個傳統中的星座、行星、宮位、牌和符號，都有解釋，並彼此相連。",
   stat:"{n} 個條目 · {s} 個傳統 · 全部互相連結", search:"搜尋星座、行星、牌、數字……", hits:"{n} 個結果", noHits:"沒有找到。試試行星、星座、牌或數字。",
   entries:"{n} 個條目", note:"供反思與學習的參考內容。各流派觀點不同，存在分歧時我們會說明。",
   openPractice:"打開練習頁", openTool:"打開工具", askAbout:"向 Trinorya 詢問", askPrompt:"請多講講{x}，以及它對我意味著什麼。",
