@@ -68,7 +68,7 @@ h1{margin:10px 0 10px;font-family:var(--f-body);font-weight:500;font-size:clamp(
 .lead{margin:0 0 8px;font-family:var(--f-body);font-size:clamp(19px,4.6vw,22px);line-height:1.45;color:var(--pearl);max-width:46ch}
 .updated{margin:0 0 22px;font-size:12.5px;color:var(--muted)}
 
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(8,9,16,.55);margin:0 0 18px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(8,9,16,.55);margin:0 0 18px}
 .tabs a{display:flex;align-items:center;justify-content:center;height:40px;border-radius:999px;color:var(--muted);font-size:13.5px;letter-spacing:.02em;text-decoration:none;transition:background .25s,color .25s}
 .tabs a:hover{color:var(--pearl)}
 .tabs a[aria-current="page"]{color:var(--midnight);background:linear-gradient(180deg,#F3F6FA,#C8D1DC 60%,#aab4c4);box-shadow:0 4px 18px rgba(168,184,255,.25)}
@@ -95,6 +95,12 @@ article li::marker{color:var(--lav-2)}
 article b{color:var(--platinum);font-weight:600}
 article i{font-style:normal;color:var(--opal)}
 article a{color:var(--peri);text-underline-offset:3px}
+.co{margin:0 0 22px;padding:14px 16px;border-radius:18px;border:1px dashed rgba(230,207,154,.4);background:rgba(230,207,154,.05);font-size:13.5px}
+.co h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--f-inter);font-size:13px;font-weight:600;color:var(--pearl)}
+.co .dm{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:#20182B;background:#E6CF9A;font-weight:500}
+.co dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 8px}
+.co dt{color:var(--muted)}.co dd{margin:0;color:var(--silver);overflow-wrap:anywhere}
+.co p{margin:0;font-size:12.5px;line-height:1.5;color:var(--faint)}
 .ph{color:var(--rose)!important;background:rgba(227,192,223,.1);border-radius:4px;padding:0 3px}
 
 .foot{max-width:760px;margin:0 auto;padding:18px 0 28px;border-top:1px solid rgba(200,209,220,.10);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:12.5px;color:var(--faint)}
@@ -126,8 +132,10 @@ article a{color:var(--peri);text-underline-offset:3px}
       <a href="#privacy" data-doc="privacy">Privacy</a>
       <a href="#terms" data-doc="terms">Terms</a>
       <a href="#cookies" data-doc="cookies">Cookies</a>
+      <a href="#purchase" data-doc="purchase">Purchase</a>
     </nav>
     <p class="beta" id="beta"></p>
+    <section class="co" id="co" aria-labelledby="coHead"></section>
     <nav class="toc" id="toc" aria-labelledby="tocHead"><div class="eyebrow" id="tocHead">On this page</div><ol id="tocList"></ol></nav>
     <article id="doc"></article>
   </main>
@@ -137,13 +145,14 @@ article a{color:var(--peri);text-underline-offset:3px}
 
 <script src="legal-text.js?v=2"></script>
 <script src="legal-text-asia.js?v=2"></script>
+<script src="legal-text-demo.js?v=1"></script>
 <script>
 (function(){
 const $ = s => document.querySelector(s);
 const L = window.DT_LEGAL, C = L.config || {};
 const LANGS = ["en","sv","th","zh","zht"], LABEL = {en:"EN",sv:"SV",th:"ไทย",zh:"简体",zht:"繁體"};
 const SITE_LANGS = ["en","th","zh","zht"];
-const DOCS = ["privacy","terms","cookies"];
+const DOCS = ["privacy","terms","cookies","purchase"];
 
 const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
 function pickLang(){
@@ -168,6 +177,18 @@ function fill(s, ui){
   const email = C.email ? '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>' : esc(ui.emailMissing);
   return s.replace(/\{OWNER\}/g, owner).replace(/\{EMAIL\}/g, email).replace(/\{UPDATED\}/g, esc(C.updated || ""));
 }
+// Company details box (legal-text-demo.js). Empty fields show a placeholder until the company is registered.
+function renderCompany(ui){
+  const box = $("#co"); if(!box) return; const co = L.company || {};
+  const ph = '<span class="ph">' + esc(ui.coMissing || "") + '</span>';
+  const v = x => x ? esc(x) : ph;
+  const mail = C.email ? '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>' : ph;
+  const demo = !(co.name && co.orgnr);
+  box.innerHTML = '<h3 id="coHead">' + esc(ui.coTitle || "") + (demo ? ' <span class="dm">' + esc(ui.demo || "") + '</span>' : '') + '</h3>' +
+    '<dl><dt>' + esc(ui.coName) + '</dt><dd>' + v(co.name || C.owner) + '</dd><dt>' + esc(ui.coOrg) + '</dt><dd>' + v(co.orgnr) + '</dd>' +
+    '<dt>' + esc(ui.coAddr) + '</dt><dd>' + v(co.address) + '</dd><dt>' + esc(ui.coVat) + '</dt><dd>' + v(co.vat) + '</dd>' +
+    '<dt>' + esc(ui.coMail) + '</dt><dd>' + mail + '</dd></dl>' + (demo ? '<p>' + esc(ui.coNote) + '</p>' : '');
+}
 function fmtDate(iso){
   try{ const loc = {en:"en-GB",sv:"sv-SE",th:"th-TH",zh:"zh-CN",zht:"zh-TW"}[lang];
     return new Date(iso + "T12:00:00").toLocaleDateString(loc, {year:"numeric", month:"long", day:"numeric"}); }catch(e){ return iso; }
@@ -186,6 +207,7 @@ function render(){
   $("#upd").textContent = ui.updated + ": " + fmtDate(C.updated);
   $("#beta").innerHTML = '<span aria-hidden="true">✦</span><span><b>Beta.</b> ' + esc(ui.beta) + '</span>';
   $("#tocHead").textContent = ui.toc;
+  renderCompany(ui);
   document.querySelectorAll(".tabs a").forEach(a => {
     a.textContent = ui[a.dataset.doc];
     if(a.dataset.doc === doc) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -211,7 +233,7 @@ function render(){
   });
 
   const foot = $("#foot"); foot.textContent = "";
-  const parts = [["#privacy", ui.privacy], ["#terms", ui.terms], ["#cookies", ui.cookies], ["index.html", ui.back.replace(/^←\s*/, "")]];
+  const parts = [["#privacy", ui.privacy], ["#terms", ui.terms], ["#cookies", ui.cookies], ["#purchase", ui.purchase], ["index.html", ui.back.replace(/^←\s*/, "")]];
   parts.forEach(([href, txt]) => { const a = document.createElement("a"); a.href = href; a.textContent = txt; foot.appendChild(a); });
   const c = document.createElement("span"); c.textContent = "© " + new Date().getFullYear() + " Divine Trinity"; foot.appendChild(c);
 }

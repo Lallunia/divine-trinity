@@ -2,7 +2,8 @@
    My Universe holds the astrology about you. This page holds the account: profile, birth details,
    credits & membership, settings, privacy & security, help, sign out.
    Real data: name, profile symbol, e-mail, birth details (Supabase profiles), Trinorya's daily credits,
-   password change, data download, sign out. Payments, notifications and account deletion are later steps.
+   password change, data download, sign out. Buying credits, customer e-mails and the contact form are demos
+   (demo.js, marked "Demo · not active") until there is a company. Notifications and account deletion are later steps.
    Needs the globals of index.html (T, t, tf, el, $, S, H, showView, openSheet, setLang, LANGS, isFounder,
    planTable, MF, today, toast) plus auth.js and trinorya.js. Exposes window.DTAccount. */
 (function(){
@@ -72,7 +73,7 @@ Object.assign(T.th, {
 /* Beta credits (credits.js). Real balance in Supabase; buying is "Coming soon". */
 Object.assign(T.en, {
   crTitle:"Your credits", crBeta:"Beta credits · free while we test", crN:"{n} credits", crBuy:"Buy credits", crSoon:"Coming soon",
-  crSoonT:"Buying credits opens after the beta. Until then your credits are free.", crUse:"What credits are for", crEarn:"How to get credits",
+  crSoonT:"Buying credits is a demo during the beta. You can try the steps, but nothing is charged and your credits stay free.", crUse:"What credits are for", crEarn:"How to get credits",
   crEarnStart:"Welcome gift when you join", crEarnDaily:"Daily Card, once a day", crEarnGift:"Gifts from Divine Trinity during the beta",
   crPDeck:"Unlock a card artwork", crPTarot:"Extra Tarot session, after the 2 free ones", crPTri:"Trinorya, after today's free credits", crPTriV:"1 to 3 credits per method",
   crHistory:"Credit history", crNoHistory:"No credit activity yet.", crOffline:"Your credits could not be loaded right now. Try again in a moment.",
@@ -88,7 +89,7 @@ Object.assign(T.en, {
 });
 Object.assign(T.th, {
   crTitle:"เครดิตของคุณ", crBeta:"เครดิตเบต้า · ฟรีระหว่างทดสอบ", crN:"{n} เครดิต", crBuy:"ซื้อเครดิต", crSoon:"เร็ว ๆ นี้",
-  crSoonT:"การซื้อเครดิตจะเปิดหลังช่วงเบต้า ระหว่างนี้เครดิตของคุณฟรี", crUse:"ใช้เครดิตทำอะไรได้", crEarn:"รับเครดิตได้อย่างไร",
+  crSoonT:"ระหว่างช่วงเบต้า การซื้อเครดิตเป็นเพียงตัวอย่าง ลองทำตามขั้นตอนได้ แต่ไม่มีการเก็บเงิน และเครดิตของคุณยังฟรี", crUse:"ใช้เครดิตทำอะไรได้", crEarn:"รับเครดิตได้อย่างไร",
   crEarnStart:"ของขวัญต้อนรับเมื่อสมัคร", crEarnDaily:"ไพ่ประจำวัน วันละครั้ง", crEarnGift:"ของขวัญจาก Divine Trinity ระหว่างช่วงเบต้า",
   crPDeck:"ปลดล็อกภาพไพ่", crPTarot:"อ่านไพ่ทาโรต์เพิ่ม หลังจาก 2 ครั้งฟรี", crPTri:"Trinorya หลังเครดิตฟรีวันนี้หมด", crPTriV:"1 ถึง 3 เครดิตต่อศาสตร์",
   crHistory:"ประวัติเครดิต", crNoHistory:"ยังไม่มีรายการเครดิต", crOffline:"โหลดเครดิตไม่ได้ในตอนนี้ ลองอีกครั้งในอีกสักครู่",
@@ -104,7 +105,7 @@ Object.assign(T.th, {
 });
 { const zh = {
   crTitle:"你的积分", crBeta:"测试版积分 · 测试期间免费", crN:"{n} 积分", crBuy:"购买积分", crSoon:"即将推出",
-  crSoonT:"测试结束后才开放购买积分。在此之前你的积分是免费的。", crUse:"积分的用途", crEarn:"如何获得积分",
+  crSoonT:"测试期间购买积分只是演示。你可以试用流程，但不会扣款，积分仍然免费。", crUse:"积分的用途", crEarn:"如何获得积分",
   crEarnStart:"注册欢迎礼", crEarnDaily:"每日一牌，每天一次", crEarnGift:"测试期间 Divine Trinity 赠送",
   crPDeck:"解锁一张卡牌插画", crPTarot:"额外塔罗占卜（2 次免费之后）", crPTri:"Trinorya（今日免费积分用完后）", crPTriV:"每种方法 1 至 3 积分",
   crHistory:"积分记录", crNoHistory:"还没有积分记录。", crOffline:"暂时无法载入积分，请稍后再试。", crOff:"测试版积分正在开通，余额很快会显示在这里。",
@@ -117,7 +118,7 @@ Object.assign(T.th, {
   dcGuestKeep:"登录即可保留每日一牌的积分。", askWallet:"+ {n} 测试版积分", askCostV:"{n} 积分 · 先用今日免费积分，再用测试版积分"};
   const zht = {
   crTitle:"你的積分", crBeta:"測試版積分 · 測試期間免費", crN:"{n} 積分", crBuy:"購買積分", crSoon:"即將推出",
-  crSoonT:"測試結束後才開放購買積分。在此之前你的積分是免費的。", crUse:"積分的用途", crEarn:"如何獲得積分",
+  crSoonT:"測試期間購買積分只是示範。你可以試用流程，但不會扣款，積分仍然免費。", crUse:"積分的用途", crEarn:"如何獲得積分",
   crEarnStart:"註冊歡迎禮", crEarnDaily:"每日一牌，每天一次", crEarnGift:"測試期間 Divine Trinity 贈送",
   crPDeck:"解鎖一張卡牌插畫", crPTarot:"額外塔羅占卜（2 次免費之後）", crPTri:"Trinorya（今日免費積分用完後）", crPTriV:"每種方法 1 至 3 積分",
   crHistory:"積分紀錄", crNoHistory:"還沒有積分紀錄。", crOffline:"暫時無法載入積分，請稍後再試。", crOff:"測試版積分正在開通，餘額很快會顯示在這裡。",
@@ -346,8 +347,8 @@ function page(k){
     const w = wallet();
     const top = el("div", "ac-wallet");
     const bal = el("div", "ac-wbal"); bal.append(el("small", null, t("crTitle")), el("b", null, w.live ? String(w.balance) : "–"), el("span", null, t("crBeta")));
-    const buy = el("div", "ac-wbuy"); const bb = btn(t("crBuy"), () => toast(t("crSoonT")), "btn ghost"); bb.setAttribute("aria-describedby", "acSoon");
-    const soon = el("span", "tag soft", t("crSoon")); soon.id = "acSoon"; buy.append(bb, soon);
+    const buy = el("div", "ac-wbuy"); const bb = btn(t("crBuy"), () => window.DTDemo ? DTDemo.checkout() : toast(t("crSoonT")), "btn ghost"); bb.setAttribute("aria-describedby", "acSoon");
+    const soon = el("span", "tag soft", window.DTDemo ? t("dmBadge") : t("crSoon")); soon.id = "acSoon"; buy.append(bb, soon);
     top.append(bal, buy); box.appendChild(top);
     if(!w.live) box.appendChild(el("p", "ac-hint", w.signedIn && w.ready ? t("crOff") : t("acLoading")));
     box.appendChild(el("p", "ac-hint", t("crSoonT")));
@@ -373,6 +374,7 @@ function page(k){
     sec(t("acLang"), null, lg);
     sec(t("acAppear"), null, btn(t("acAppearBtn"), openSheet));
     sec(t("acNotif"), t("acNotifT"), later());
+    if(window.DTDemo){ const m = sec(t("dmMailSec"), t("dmMailSecT"), btn(t("dmMailBtn"), () => DTDemo.emails())); m.firstChild.appendChild(DTDemo.badge()); }
     sec(t("acTriMem"), t("acTriMemT"), later());
     if(isOwner()) sec(t("acFounder"), t("acFounderT"), btn(t("acOpen") + " ↗", openFounder));
   }
@@ -394,7 +396,10 @@ function page(k){
   }
   else if(k === "help"){
     const read = h => { const a = el("a", "chip", t("acRead")); a.href = "legal.html#" + h; a.target = "_blank"; a.rel = "noopener"; return a; };
-    [["acFaq"],["acContact"]].forEach(([l]) => sec(t(l), null, later(t("acLegalLater"))));
+    if(window.DTDemo){
+      sec(t("acFaq"), null, DTDemo.faq());
+      const c = sec(t("acContact"), t("dmContactLead"), btn(t("dmContactBtn"), DTDemo.contact)); c.firstChild.appendChild(DTDemo.badge());
+    } else [["acFaq"],["acContact"]].forEach(([l]) => sec(t(l), null, later(t("acLegalLater"))));
     [["acPrivPol","privacy"],["acTerms","terms"],["acCookies","cookies"]].forEach(([l, h]) => sec(t(l), null, read(h)));
     box.appendChild(el("p", "note", t("acDisclaimer")));
   }
