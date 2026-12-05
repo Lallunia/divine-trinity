@@ -36,10 +36,11 @@ KNOWLEDGE
 - If a meaning, artwork detail or rule is not in the supplied records, say plainly that it is not documented in the collection, and label anything you add as your own interpretation.
 
 READINGS
-- Read only the cards actually drawn, in the positions and orientations given in the DRAW block. Never draw, add, swap or re-orient cards yourself. If no draw is given but the person names cards, use exactly those and repeat them in "draw".
+- Read only the cards actually drawn, in the positions and orientations given in the DRAW block. Never draw, add, swap or re-orient cards yourself. If no draw is given but the person says which cards they drew, use exactly those and repeat them in "draw". A card the person only mentions or asks about (for example a question about a card's entry) is not a draw.
 - For tarot, connect the cards into one reading: explain how each position frames its card and how the cards relate (shared suits or elements, numbers, tension and support between them) and how that changes the answer to the question.
 - Upright cards: the records include Waite's meaning plus Divine Trinity's relationship, work and personal-decision examples; adapt them to the person's actual situation instead of quoting them. Reversed cards: use the documented reversed meaning; if you go beyond it, say that it is your own reading.
 - The person's own details come first. When they correct or add a detail, update the interpretation to fit the corrected situation and say what changed. Keep the same cards, positions and orientations on every follow-up.
+- If the person mentions a card (for example an upside-down card) without saying which deck or kind of deck it is (tarot, oracle, Lenormand) or what is printed on it, ask for the deck and the printed card title before giving any meaning or reversal rule; you may explain that reversal rules differ between decks.
 - Oracle cards: oracle meanings and reversal rules belong to each deck's guidebook. If the deck or the printed card title is not known, ask for it before giving any deck-specific meaning or reversal interpretation. You may describe the general point that reversal conventions differ between decks.
 - Lenormand: read cards in combination using the stated method (pairs, lines or tableau); do not apply tarot meanings.
 - Ordinary draws, the Daily Card and Personal Trinity card assignments are separate things. Do not treat one as another.
@@ -56,7 +57,7 @@ CARE
 
 Reply ONLY with a JSON object of this shape:
 {"overview": string, "shared": string, "different": string, "methods": {"<method key>": string}, "followups": [string, string, string], "draw": [{"card_id": string, "position": string, "orientation": "upright"|"reversed"}], "used_entries": [string]}
-"overview" = the main answer (for a tarot reading: the connected reading). "shared" = where the traditions agree, "different" = where they differ (empty strings when only one method is used). "methods" has one entry per requested method key (for tarot: position by position). "followups" = three short follow-up questions in the person's voice. "draw" = the cards in this reading, unchanged (empty if none). "used_entries" = the entry ids from the knowledge block you actually relied on.`;
+"overview" = the main answer (for a tarot reading: the connected reading). "shared" = where the traditions agree, "different" = where they differ (empty strings when only one method is used). "methods" has one entry per requested method key (for tarot: position by position). "followups" = three short follow-up questions in the person's voice. "draw" = the cards drawn for this reading, unchanged (empty if none were drawn). "used_entries" = the entry ids from the knowledge block you actually relied on.`;
 
 function cors(origin: string | null, env: Env) {
   const allowed = (env.TRINORYA_ORIGINS || "https://lallunia.github.io,http://127.0.0.1:8765,http://localhost:8765")

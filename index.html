@@ -2780,6 +2780,8 @@ const ASK_M = [
   {k:"oracle", g:"☾", acc:"#C9B8E8", n:"Oracle cards", card:true}, {k:"lenormand", g:"♣", acc:"#B9C7E6", n:"Lenormand", card:true}];
 const ASK_REC = {love:["western","tarot"], career:["western","bazi","tarot"], ab:["bazi","numerology","fengshui"], self:["western","vedic","thai"]};
 const ASKS = Object.assign({mode:"smart", methods:["western","bazi","tarot"], depth:"std", convs:[]}, store.get("ask", {}));
+/* One conversation = the turns since "New". Its cards stay fixed on every follow-up (ASKT.draw). */
+const ASKT = {turns:[], draw:[], ms:null}; // ms: a follow-up keeps the methods the conversation started with
 const saveASK = () => store.set("ask", {mode:ASKS.mode, methods:ASKS.methods, depth:ASKS.depth, convs:ASKS.convs.slice(-12)});
 let askTopic = "career";
 function smartPick(q){
@@ -2793,7 +2795,7 @@ function smartPick(q){
   if(/career|work|job|business|งาน|ธุรกิจ/.test(s)) return ASK_REC.career;
   return ASK_REC[askTopic] || ASK_REC.career;
 }
-function curMethods(){ return ASKS.mode === "all" ? ASK_M.filter(m => !m.card).map(m => m.k) : ASKS.mode === "smart" ? smartPick($("#ask-q").value) : ASKS.methods; }
+function curMethods(){ return ASKS.mode === "all" ? ASK_M.filter(m => !m.card).map(m => m.k) : ASKS.mode === "smart" ? (ASKT.ms || smartPick($("#ask-q").value)) : ASKS.methods; }
 function renderAskControls(){
   $$("#ask-modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === ASKS.mode ? "true" : "false"));
   $("#ask-modehelp").textContent = t(ASKS.mode === "smart" ? "askHelpSmart" : ASKS.mode === "manual" ? "askHelpManual" : "askHelpAll");
@@ -2846,8 +2848,6 @@ function askCredits(){ const st = window.DTTrinorya ? DTTrinorya.status : null; 
   const tg = c.querySelector(".tag"); if(tg) tg.hidden = live;
   let wx = c.querySelector(".ask-wallet"); const CR = window.DTCredits;
   if(live && CR && CR.live){ if(!wx){ wx = el("small", "ask-wallet"); c.appendChild(wx); } wx.textContent = tf("askWallet", {n:CR.balance}); } else if(wx) wx.remove(); }
-/* One conversation = the turns since "New". Its cards stay fixed on every follow-up (ASKT.draw). */
-const ASKT = {turns:[], draw:[]};
 const askAnsText = A => [A.overview, ...Object.values(A.methods || {})].filter(Boolean).join("\n").slice(0, 1500);
 /* The verified chart for Western questions: positions from natal.js, never guessed. Unknown birth time → no Ascendant,
    no houses, and a Moon that changes sign during the day is marked uncertain with both signs. */
@@ -2881,7 +2881,7 @@ async function answer(q, ms){
     if(live.fallback){ toast(TR.msg(live.fallback, S.lang)); live = null; }
   }
   const A = live && live.answer;
-  if(A){ ASKT.turns.push({q, a:askAnsText(A)});
+  if(A){ ASKT.turns.push({q, a:askAnsText(A)}); if(!ASKT.ms) ASKT.ms = ms;
     if(Array.isArray(live.draw) && live.draw.length && !ASKT.draw.length) ASKT.draw = live.draw.map(c => ({id:c.card_id, rev:c.orientation === "reversed", pos:c.position || ""})); }
   crystal("done");
   ASKS.convs.push(A ? {q, ms, at:Date.now(), a:(A.overview || "").slice(0, 600)} : {q, ms, at:Date.now()}); saveASK(); renderAskControls();
@@ -2910,7 +2910,7 @@ $$("#ask-modes button").forEach(b => b.addEventListener("click", () => { ASKS.mo
 $("#ask-q").addEventListener("input", () => { if(ASKS.mode === "smart") renderAskControls(); });
 $("#ask-q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); scopeCard($("#ask-q").value); } });
 $("#ask-send").addEventListener("click", () => scopeCard($("#ask-q").value));
-$("#ask-new").addEventListener("click", () => { ASKT.turns = []; ASKT.draw = []; $("#ask-thread").textContent = ""; $(".ask").classList.remove("started"); closeHist(); crystal("idle"); });
+$("#ask-new").addEventListener("click", () => { ASKT.turns = []; ASKT.draw = []; ASKT.ms = null; renderAskControls(); $("#ask-thread").textContent = ""; $(".ask").classList.remove("started"); closeHist(); crystal("idle"); });
 $("#ask-histbtn").addEventListener("click", () => { const o = $("#ask-side").classList.toggle("open"); $("#ask-histbtn").setAttribute("aria-expanded", o ? "true" : "false"); });
 /* the crystal answers the cursor on desktop and phone tilt on mobile (VIS-05, 173 §4) */
 const CR = {x:0, y:0};
