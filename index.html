@@ -304,6 +304,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <link rel="stylesheet" href="linecards.css?v=1">
 <link rel="stylesheet" href="tools.css?v=1">
 <link rel="stylesheet" href="tools-more.css?v=1">
+<link rel="stylesheet" href="journey.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
 /* the header never widens the page on small phones */#app>.top{min-width:0}.top .brand .beta-badge{flex:none}@media (max-width:400px){.top .brand-name{letter-spacing:.14em}.top .brand{gap:7px}}</style>
@@ -324,11 +325,6 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
 <canvas id="dust" aria-hidden="true"></canvas>
 <div class="sweep" aria-hidden="true"></div>
 
-<div class="boot" id="boot" role="status" aria-live="polite">
-  <div class="boot-mark"><img src="brand/prism-symbol.webp" alt=""><i class="boot-sheen"></i></div>
-  <div class="boot-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="boot-txt">Opening the sky…</div>
-</div>
 <div id="app">
   <header class="top">
     <div class="brand">
@@ -355,6 +351,23 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
     <!-- HOME · Celestial Observatory (development build) -->
     <section class="view scroll on" id="v-home" aria-label="Home">
       <div class="home">
+        <!-- Personal card journey · opening scene (one clear first action) -->
+        <section class="jo" id="jo" aria-labelledby="jo-title" data-state="new">
+          <div class="jo-art">
+            <button class="jo-card" id="jo-card" type="button" tabindex="-1" aria-hidden="true">
+              <img id="jo-img" src="deck/cards/web/BACK.webp" alt="" width="720" height="1080" fetchpriority="high" draggable="false">
+            </button>
+          </div>
+          <div class="jo-copy">
+            <p class="jo-kicker" id="jo-kicker" data-i18n="joKicker">Celestial Genesis · Personal Trinity</p>
+            <h1 class="jo-title" id="jo-title" data-i18n="joTitle">What does your personal card reveal?</h1>
+            <p class="jo-lead" id="jo-lead" data-i18n="joLead">Discover your ‘Who I am’ card and explore its meaning with Trinorya.</p>
+            <div class="jo-acts">
+              <button class="jo-primary" type="button" id="jo-go" data-i18n="joFind">Find my personal card</button>
+              <button class="jo-secondary" type="button" id="jo-obs" data-i18n="joObs">Explore the Observatory</button>
+            </div>
+          </div>
+        </section>
         <div class="samplebar" role="note">
           <span class="tag" data-i18n="hSample">Sample data</span>
           <span class="sb-short" data-i18n="sampleShort">Example profile · live sky not yet validated</span>
@@ -380,7 +393,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
           </div>
           <div class="h-copy">
             <div class="h-eyebrow" data-i18n="hEyebrow">Your cosmic sky</div>
-            <h1 class="h-title" id="h-title"><span class="m" data-i18n="hTitleM">Your sky. Your story.</span><span class="d" data-i18n="hTitleD">As the sky moves, your story unfolds.</span></h1>
+            <h2 class="h-title" id="h-title"><span class="m" data-i18n="hTitleM">Your sky. Your story.</span><span class="d" data-i18n="hTitleD">As the sky moves, your story unfolds.</span></h2>
             <p class="h-lead" id="h-lead"><span data-i18n="hLead">Explore the relationship between your birth chart and today's planetary movements.</span></p>
             <h2 class="h-sub" data-i18n="hGuideHead">Today's cosmic guidance</h2>
             <div class="topics" id="h-topics" role="group" aria-label="Guidance topic"></div>
@@ -416,6 +429,32 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
           <button type="button" class="m-hide" data-go="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg><span data-i18n="gCalendar">Cosmic Calendar</span></button>
           <button type="button" class="m-hide" data-go="continue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg><span data-i18n="gContinue">Continue Reading</span></button>
         </nav>
+      </div>
+    </section>
+
+    <!-- MY PERSONAL CARD · reveal and Trinorya consultation -->
+    <section class="view scroll" id="v-card" aria-label="My personal card">
+      <div class="jr" id="jr" data-state="back">
+        <div class="jr-bar"><button class="chip" type="button" id="jr-home"><span aria-hidden="true">←</span> <span data-i18n="navHome">Home</span></button></div>
+        <div class="jr-stage">
+          <div class="jr-card" id="jr-card">
+            <div class="jr-spin">
+              <div class="jr-face jr-backface"><img id="jr-back" src="deck/cards/web/BACK.webp" alt="" width="720" height="1080" draggable="false"></div>
+              <div class="jr-face jr-frontface"><img id="jr-front" alt="" width="720" height="1080" draggable="false"></div>
+            </div>
+            <i class="jr-sweep" aria-hidden="true"></i>
+          </div>
+          <div class="jr-meta">
+            <p class="jr-role" id="jr-role">Who I am</p>
+            <h1 class="jr-name" id="jr-name" tabindex="-1"></h1>
+            <p class="jr-sub" id="jr-sub"></p>
+          </div>
+        </div>
+        <div class="jr-main">
+          <div class="jr-acts" id="jr-acts"></div>
+          <div class="jr-read" id="jr-read" aria-live="polite"></div>
+          <nav class="jr-more" id="jr-more" aria-label="More"></nav>
+        </div>
       </div>
     </section>
 
@@ -685,17 +724,17 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
 <div class="gform" id="gform" role="dialog" aria-modal="true" aria-labelledby="gf-title" hidden data-tmode="unknown">
   <form class="gf-card" id="gf-form" novalidate>
     <div class="h-eyebrow" id="gf-tag" data-i18n="gfTag">Your own chart</div>
-    <h2 id="gf-title" data-i18n="gfTitle">Discover Who I am</h2>
-    <p class="gf-why" data-i18n="gfWhy">Your birth date lets Trinorya match your Who I am card.</p>
-    <label class="gf-f"><span data-i18n="gfDate">Birth date</span><input type="date" id="gf-date" required></label>
-    <div class="gf-f"><span data-i18n="gfTime">Birth time</span>
+    <h2 id="gf-title" data-i18n="gfTitleJ">Find your personal card</h2>
+    <p class="gf-why" id="gf-why" data-i18n="gfWhyJ">We use your birth date to match your ‘Who I am’ card from the 78 Celestial Genesis cards.</p>
+    <label class="gf-f"><span><span data-i18n="gfDate">Birth date</span> <em class="gf-req" data-i18n="gfRequired">required</em></span><input type="date" id="gf-date" required aria-describedby="gf-err"><small class="gf-err" id="gf-err" role="alert" hidden></small></label>
+    <div class="gf-f" role="group" aria-labelledby="gf-timelab"><span id="gf-timelab"><span data-i18n="gfTime">Birth time</span> <em class="gf-opt" data-i18n="gfOptional">optional</em></span>
       <div class="seg" id="gf-tmode" role="group"><button type="button" data-v="exact" data-i18n="gfExact">Exact</button><button type="button" data-v="approx" data-i18n="gfApprox">Approximate</button><button type="button" data-v="unknown" data-i18n="gfUnknown">Unknown</button></div>
       <input type="time" id="gf-time" aria-label="Birth time"><small id="gf-unk" data-i18n="gfUnknownNote">Birth time unknown: Ascendant and houses are not used.</small></div>
     <label class="gf-f"><span data-i18n="gfPlace">Birth place (optional)</span><input type="text" id="gf-place" data-i18n-ph="gfPlacePh" autocomplete="off"></label>
     <label class="gf-f"><span data-i18n="gfNick">Nickname (optional)</span><input type="text" id="gf-nick" autocomplete="off"></label>
     <label class="gf-f"><span data-i18n="personalGoalLabel">What would you like to nurture? (optional)</span><select id="gf-goal" class="personal-select" aria-describedby="gf-goal-hint"></select><small id="gf-goal-hint" data-i18n="personalGoalHint"></small></label>
-    <div class="gf-act"><button class="btn" type="submit" data-i18n="gfGo">Reveal my card</button><button class="btn ghost" type="button" id="gf-later" data-i18n="gfLater">Do this later</button></div>
-    <p class="note" data-i18n="gfStored">Your birth details stay in this browser as a guest. Creating an account carries them and your first card into your profile.</p>
+    <p class="note" id="gf-stored" data-i18n="gfStoredJ">As a guest, your birth details stay in this browser and your chart is calculated on this device. If you create an account, they move to your profile.</p>
+    <div class="gf-act"><button class="btn" type="submit" id="gf-submit" data-i18n="gfContinue">Continue</button><button class="btn ghost" type="button" id="gf-later" data-i18n="gfLater">Do this later</button></div>
   </form>
 </div>
 
@@ -1798,6 +1837,7 @@ function setLang(l){
   if(dailyPick && dailyPick.date === today()) showDailyText(dailyPick.ci, dailyPick.a); else $("#drawBtn").textContent = t("draw");
   changed();
   homeOnLang();
+  try{ journeyRefresh(); }catch(e){}
   askCredits();
   if(currentView === "library" && window.DTLibrary) DTLibrary.render();
   if(currentView === "tools" && window.DTTools) DTTools.render();
@@ -1808,7 +1848,8 @@ function showView(v){
   const prevView = currentView; currentView = v;
   if(routeReady && !restoringRoute) writeViewRoute(v);
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-"+v));
-  const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination" || v === "library" || v === "tools") ? "explore" : v === "calendar" ? "home" : v;
+  const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination" || v === "library" || v === "tools") ? "explore" : (v === "calendar" || v === "card") ? "home" : v;
+  if(v === "card" && typeof renderCardView === "function") try{ renderCardView(); }catch(e){}
   if(v === "manifest") renderMF();
   if(v === "universe") renderUniverse();
   if(v === "account" && window.DTAccount) DTAccount.render();
@@ -2643,7 +2684,7 @@ async function homeInit(){
     DECK.titleId = {}; deck.cards.forEach(c => DECK.titleId[c.title] = c.id); loadMeanLang(S.lang);
     H.trio = H.trio.filter(id => DECK.byId[id]); if(H.trio.length !== 3) H.trio = ["MA14","MA01","MA03"];
     myRefresh();
-    buildCards(); renderAff(); renderMF(); renderExplore(); renderUniverse();
+    buildCards(); renderAff(); renderMF(); renderExplore(); renderUniverse(); journeyRefresh();
   }catch(e){ /* deck unavailable: legacy artwork already shown */ }
   const bt = $("#boot"); if(bt){ bt.classList.add("done"); setTimeout(() => bt.remove(), 700); }
 }
@@ -4530,40 +4571,77 @@ function applyTheme(){ const th = store.get("theme", "mid"); document.body.class
   $$("#s-theme button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === th ? "true" : "false")); }
 $$("#s-theme button").forEach(b => b.addEventListener("click", () => { store.set("theme", b.dataset.v); applyTheme(); }));
 
-/* A2 · guest birth form (03 §2, 09 §4): date required, time exact/approx/unknown, place optional */
+/* A2 · guest birth form (03 §2, 09 §4): date required, time exact/approx/unknown, place optional.
+   A draft keeps what the visitor typed if they close the form or come back to correct it. */
+const isoToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+let GF_DRAFT = null;
+try{ GF_DRAFT = JSON.parse(sessionStorage.getItem("dt.gfDraft") || "null"); }catch(e){}
+function gfReadDraft(){
+  return {date:$("#gf-date").value, time:$("#gf-time").value, tmode:$("#gform").dataset.tmode, place:$("#gf-place").value,
+    nick:$("#gf-nick").value, personal_goal:$("#gf-goal").value, geo:GF_GEO};
+}
+function gfKeepDraft(){ if($("#gform").hidden) return; GF_DRAFT = gfReadDraft(); try{ sessionStorage.setItem("dt.gfDraft", JSON.stringify(GF_DRAFT)); }catch(e){} }
+function gfClearDraft(){ GF_DRAFT = null; try{ sessionStorage.removeItem("dt.gfDraft"); }catch(e){} }
+function gfError(msg){
+  const err = $("#gf-err"), date = $("#gf-date");
+  err.textContent = msg || ""; err.hidden = !msg;
+  if(msg) date.setAttribute("aria-invalid", "true"); else date.removeAttribute("aria-invalid");
+}
+let gfReturnFocus = null;
 function openGuestForm(){
   const editing = DTIdentity.valid(H.originals?.[0], 0);
+  gfReturnFocus = document.activeElement;
   const submit = $("#gf-form [type=submit]");
-  submit.dataset.i18n = editing ? "acSave" : "gfGo";
+  submit.dataset.i18n = editing ? "acSave" : "gfContinue";
   submit.textContent = t(submit.dataset.i18n);
   const dismiss = $("#gf-later");
   dismiss.dataset.i18n = editing ? "close" : "gfLater";
   dismiss.textContent = t(dismiss.dataset.i18n);
   const d = $("#gform"); d.hidden = false; requestAnimationFrame(() => d.classList.add("show"));
   const g = H.guest || {};
-  fillPersonalGoals($("#gf-goal"), g.personal_goal);
-  $("#gf-date").value = g.date || ""; $("#gf-time").value = g.time || ""; $("#gf-place").value = DTChart.birthPlaceText(g); $("#gf-nick").value = g.nick || "";
-  GF_GEO = DTChart.savedPlace(g); if(gfPick) gfPick.setNote(GF_GEO, true);
-  setTimeMode(g.tmode || "unknown"); $("#gf-date").focus();
+  // An unsent draft wins over the saved profile, so a correction never loses what was typed.
+  const dr = GF_DRAFT;
+  fillPersonalGoals($("#gf-goal"), dr ? dr.personal_goal : g.personal_goal);
+  $("#gf-date").value = dr ? dr.date || "" : g.date || ""; $("#gf-time").value = dr ? dr.time || "" : g.time || "";
+  $("#gf-place").value = dr ? dr.place || "" : DTChart.birthPlaceText(g); $("#gf-nick").value = dr ? dr.nick || "" : g.nick || "";
+  GF_GEO = dr ? dr.geo || null : DTChart.savedPlace(g); if(gfPick) gfPick.setNote(GF_GEO, true);
+  setTimeMode((dr && dr.tmode) || g.tmode || "unknown"); gfError(""); $("#gf-date").max = isoToday();
+  $("#gf-form").scrollTop = 0;
+  $("#gf-date").focus({preventScroll:true});
 }
-function closeGuestForm(){ const d = $("#gform"); d.classList.remove("show"); setTimeout(() => { d.hidden = true; }, 250); }
+function closeGuestForm(){ gfKeepDraft(); const d = $("#gform"); d.classList.remove("show"); setTimeout(() => { d.hidden = true; }, 250);
+  const back = gfReturnFocus; gfReturnFocus = null; if(back && back.isConnected) try{ back.focus({preventScroll:true}); }catch(e){} }
 function setTimeMode(m){ $("#gform").dataset.tmode = m; $$("#gf-tmode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === m ? "true" : "false"));
   $("#gf-time").disabled = m === "unknown"; $("#gf-unk").hidden = m !== "unknown"; }
-$$("#gf-tmode button").forEach(b => b.addEventListener("click", () => setTimeMode(b.dataset.v)));
+$$("#gf-tmode button").forEach(b => b.addEventListener("click", () => { setTimeMode(b.dataset.v); gfKeepDraft(); }));
 $("#gf-later").addEventListener("click", closeGuestForm);
 $("#gform").addEventListener("click", e => { if(e.target.id === "gform") closeGuestForm(); });
+$("#gf-form").addEventListener("input", e => { if(e.target.id === "gf-date" && e.target.value) gfError(""); gfKeepDraft(); });
+$("#gf-form").addEventListener("change", gfKeepDraft);
+// Keep the action row above the on-screen keyboard: size the dialog to the visible viewport.
+if(window.visualViewport){ const vv = window.visualViewport; const fit = () => { const g = $("#gform"); if(g) g.style.setProperty("--vvh", vv.height + "px"); };
+  vv.addEventListener("resize", fit); fit(); }
+$("#gform").addEventListener("focusin", e => { if(e.target.matches("input,select") && matchMedia("(max-width:700px)").matches)
+  setTimeout(() => e.target.scrollIntoView({block:"center", behavior:"auto"}), 300); });
+let gfBusy = false;
 $("#gf-form").addEventListener("submit", async e => {
-  e.preventDefault(); const date = $("#gf-date").value; if(!date){ toast(t("gfNeedDate")); $("#gf-date").focus(); return; }
+  e.preventDefault(); if(gfBusy) return;
+  const date = $("#gf-date").value;
+  if(!date){ gfError(t("gfNeedDateJ")); $("#gf-date").focus(); return; }
+  if(date > isoToday() || date < "1800-01-01"){ gfError(t("gfDateRange")); $("#gf-date").focus(); return; }
   const tmode = $("#gform").dataset.tmode;
   if(gfPick && !gfPick.acceptsSave()) return;
+  const wasAssigned = DTIdentity.valid(H.originals?.[0], 0);
   const placeFields = DTChart.birthPlaceFields($("#gf-place").value, GF_GEO, H.guest);
   H.guest = {date, tmode, time:tmode === "unknown" ? null : ($("#gf-time").value || null), ...placeFields, personal_goal:$("#gf-goal").value || null, nick:$("#gf-nick").value.trim() || null};
   H.guestRevealed = true; H.sel = 0;
-  await myRefresh();
+  gfBusy = true; $("#gf-submit").disabled = true;
+  try { await myRefresh(); } finally { gfBusy = false; $("#gf-submit").disabled = false; }
   if(!DTIdentity.valid(H.originals?.[0], 0)){
-    H.guestRevealed = false; saveH(); buildCards(); renderAff(); toast(t("personalInsufficient")); return;
+    H.guestRevealed = false; saveH(); buildCards(); renderAff(); gfError(t("personalInsufficient")); return;
   }
-  saveH(); closeGuestForm(); buildCards(); renderAff();
+  saveH(); gfClearDraft(); gfReturnFocus = null; closeGuestForm(); gfClearDraft(); buildCards(); renderAff();
+  if(!wasAssigned) openCardJourney(); else renderOpening();
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#gform").hidden) closeGuestForm(); });
 
@@ -5445,6 +5523,7 @@ function applyMyChart(proposed){
 }
 function myRerender(){
   try{ if(homeSky){ homeSky.rebuild(); renderSkyCap(); renderTopics(); buildCards(); renderAff(); renderWhy(); } }catch(e){}
+  try{ journeyRefresh(); }catch(e){}
   try{ if(OBS.open){ obsSky.rebuild(); renderObsCtl(); renderInspector(); renderTransitTimeline(); } }catch(e){}
   try{ if(currentView === "universe") renderUniverse(); if(currentView === "practice") renderPractice(); if($("#cal") && $("#cal").childElementCount) renderCalendar(); }catch(e){}
   myPaintBar();
@@ -5574,6 +5653,335 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   fontsReady.then(() => { if(currentView==="studio") changed(); });
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
+/* ================= PERSONAL CARD JOURNEY (Home → birth details → reveal → Trinorya) =================
+   Reuses the existing profile-based assignment (myRefresh → DTRead.trio → DTIdentity.snapshot), the saved
+   original in H.originals[0], sign-up transfer in auth.js, and Trinorya's quote/ask in trinorya.js.
+   Nothing here draws a card at random. Local fixtures: ?fixture=answer|slow|login|credits|noquote|off|failed
+   (or localStorage dt.journeyFixture) replace every Trinorya call with a labelled demo; nothing is sent. */
+Object.assign(T.en, {joKicker:"Celestial Genesis · Personal Trinity", joTitle:"What does your personal card reveal?",
+  joLead:"Discover your ‘Who I am’ card and explore its meaning with Trinorya.", joFind:"Find my personal card", joObs:"Explore the Observatory",
+  joView:"View my personal card", joReady:"Your card is ready", joReadyLead:"Your ‘Who I am’ card has been matched. Turn it over when you are ready.",
+  joHaveTitle:"Your personal card", joHaveLead:"Your ‘Who I am’ card stays the same each time you return.", joRevealGo:"Reveal my card",
+  gfTitleJ:"Find your personal card", gfWhyJ:"We use your birth date to match your ‘Who I am’ card from the 78 Celestial Genesis cards.",
+  gfRequired:"required", gfOptional:"optional", gfContinue:"Continue", gfNeedDateJ:"Enter your birth date to continue. Day, month and year are needed.",
+  gfDateRange:"Check the birth date. It must be a real date that is not in the future.",
+  gfStoredJ:"As a guest, your birth details stay in this browser and your chart is calculated on this device. If you create an account, they move to your profile.",
+  jrRole:"Who I am", jrBefore:"Your card is ready to be revealed", jrHint:"Matched from your birth chart. Revealing it does not change the match.",
+  jrAfterSub:"Celestial Genesis · your ‘Who I am’ card", jrExplore:"Explore this card with Trinorya", jrNoCard:"You don’t have a personal card yet",
+  jrNoCardSub:"Add your birth date and your ‘Who I am’ card is matched from your chart.", jrMeaning:"The card’s traditional meaning",
+  jrWhy:"Why this card?", jrWhyYou:"Why it was matched to you", jrWhyNone:"The reason for your match is not available here, so this reading explains the card’s meaning only.",
+  jrTrin:"Trinorya", jrLoginT:"Readings with Trinorya need a free account.",
+  jrLoginP:"Create an account to keep this card: your card and birth details move into it. Signing in to an existing account shows that account’s own card.",
+  jrSignup:"Create a free account", jrSignin:"Sign in", jrChecking:"Checking the price…", jrPrice:"Price before you start",
+  jrStart:"Start reading · {c}", jrNotNow:"Not now", jrNoQuote:"The price could not be confirmed, so no reading was started.", jrRetry:"Try again",
+  jrShort:"You don’t have enough credits for this reading.", jrCredits:"See my credits", jrLoading:"Trinorya is reading your card…",
+  jrOff:"Trinorya can’t answer right now. No reading was started. Your card stays here.", jrFailed:"The reading did not finish. Check your credits in My account before trying again.",
+  jrDemo:"Demo · local preview response, not from Trinorya", jrDemoPrice:"Demo price", jrAi:"AI-generated reading for reflection, not a certainty or professional advice.",
+  jrFollow:"Ask a follow-up about this card", jrFollowPh:"Type your question", jrSend:"Ask · {c}", jrAsk:"Ask",
+  jrQ:"What does my ‘Who I am’ card, {card}, say about me?", jrDaily:"Daily Card", jrDailyNote:"A new card each day, separate from your personal card",
+  jrUniverse:"My other Personal Trinity cards", jrHome:"Back to Home", jrSkip:"Show the card now"});
+Object.assign(T.th, {joKicker:"Celestial Genesis · Personal Trinity", joTitle:"ไพ่ประจำตัวของคุณบอกอะไร?",
+  joLead:"ค้นพบไพ่ ‘ตัวตนของฉัน’ แล้วสำรวจความหมายกับ Trinorya", joFind:"ค้นหาไพ่ประจำตัวของฉัน", joObs:"สำรวจหอดูดาว",
+  joView:"ดูไพ่ประจำตัวของฉัน", joReady:"ไพ่ของคุณพร้อมแล้ว", joReadyLead:"ไพ่ ‘ตัวตนของฉัน’ ถูกจับคู่แล้ว พลิกไพ่เมื่อคุณพร้อม",
+  joHaveTitle:"ไพ่ประจำตัวของคุณ", joHaveLead:"ไพ่ ‘ตัวตนของฉัน’ จะเป็นใบเดิมทุกครั้งที่คุณกลับมา", joRevealGo:"เปิดไพ่ของฉัน",
+  gfTitleJ:"ค้นหาไพ่ประจำตัวของคุณ", gfWhyJ:"เราใช้วันเกิดของคุณเพื่อจับคู่ไพ่ ‘ตัวตนของฉัน’ จากไพ่ Celestial Genesis ทั้ง 78 ใบ",
+  gfRequired:"จำเป็น", gfOptional:"ไม่บังคับ", gfContinue:"ถัดไป", gfNeedDateJ:"กรอกวันเกิดเพื่อไปต่อ ต้องมีวัน เดือน และปี",
+  gfDateRange:"ตรวจสอบวันเกิดอีกครั้ง ต้องเป็นวันที่จริงและไม่ใช่วันในอนาคต",
+  gfStoredJ:"ในฐานะผู้เยี่ยมชม ข้อมูลวันเกิดอยู่ในเบราว์เซอร์นี้ และผังดวงคำนวณบนอุปกรณ์นี้ หากคุณสร้างบัญชี ข้อมูลจะย้ายไปยังโปรไฟล์ของคุณ",
+  jrRole:"ตัวตนของฉัน", jrBefore:"ไพ่ของคุณพร้อมให้เปิดแล้ว", jrHint:"จับคู่จากผังดวงกำเนิดของคุณ การเปิดไพ่ไม่เปลี่ยนผลการจับคู่",
+  jrAfterSub:"Celestial Genesis · ไพ่ ‘ตัวตนของฉัน’ ของคุณ", jrExplore:"สำรวจไพ่ใบนี้กับ Trinorya", jrNoCard:"คุณยังไม่มีไพ่ประจำตัว",
+  jrNoCardSub:"เพิ่มวันเกิดของคุณ แล้วไพ่ ‘ตัวตนของฉัน’ จะถูกจับคู่จากผังดวง", jrMeaning:"ความหมายดั้งเดิมของไพ่",
+  jrWhy:"ทำไมจึงเป็นไพ่ใบนี้?", jrWhyYou:"เหตุผลที่จับคู่กับคุณ", jrWhyNone:"ไม่มีเหตุผลของการจับคู่ในที่นี้ การอ่านนี้จึงอธิบายเฉพาะความหมายของไพ่",
+  jrTrin:"Trinorya", jrLoginT:"การอ่านกับ Trinorya ต้องมีบัญชีฟรี",
+  jrLoginP:"สร้างบัญชีเพื่อเก็บไพ่ใบนี้ ไพ่และข้อมูลวันเกิดจะย้ายเข้าบัญชี หากเข้าสู่ระบบด้วยบัญชีเดิม จะแสดงไพ่ของบัญชีนั้น",
+  jrSignup:"สร้างบัญชีฟรี", jrSignin:"เข้าสู่ระบบ", jrChecking:"กำลังตรวจสอบราคา…", jrPrice:"ราคาก่อนเริ่ม",
+  jrStart:"เริ่มอ่าน · {c}", jrNotNow:"ไว้ทีหลัง", jrNoQuote:"ยืนยันราคาไม่ได้ จึงยังไม่ได้เริ่มการอ่าน", jrRetry:"ลองอีกครั้ง",
+  jrShort:"เครดิตไม่พอสำหรับการอ่านนี้", jrCredits:"ดูเครดิตของฉัน", jrLoading:"Trinorya กำลังอ่านไพ่ของคุณ…",
+  jrOff:"ตอนนี้ Trinorya ตอบไม่ได้ ยังไม่ได้เริ่มการอ่าน ไพ่ของคุณยังอยู่ที่นี่", jrFailed:"การอ่านยังไม่เสร็จ ตรวจสอบเครดิตในบัญชีของฉันก่อนลองอีกครั้ง",
+  jrDemo:"ตัวอย่าง · คำตอบจำลองในเครื่อง ไม่ได้มาจาก Trinorya", jrDemoPrice:"ราคาตัวอย่าง", jrAi:"คำทำนายจาก AI เพื่อการไตร่ตรอง ไม่ใช่สิ่งแน่นอนหรือคำแนะนำจากผู้เชี่ยวชาญ",
+  jrFollow:"ถามต่อเกี่ยวกับไพ่ใบนี้", jrFollowPh:"พิมพ์คำถามของคุณ", jrSend:"ถาม · {c}", jrAsk:"ถาม",
+  jrQ:"ไพ่ ‘ตัวตนของฉัน’ {card} บอกอะไรเกี่ยวกับฉัน?", jrDaily:"ไพ่ประจำวัน", jrDailyNote:"ไพ่ใบใหม่ทุกวัน แยกจากไพ่ประจำตัวของคุณ",
+  jrUniverse:"ไพ่ Personal Trinity ใบอื่นของฉัน", jrHome:"กลับหน้าแรก", jrSkip:"แสดงไพ่ทันที"});
+zhBoth({joKicker:"Celestial Genesis · 个人三位一体", joTitle:"你的个人牌揭示了什么？",
+  joLead:"发现你的「我是谁」牌，并与 Trinorya 一起探索它的含义。", joFind:"寻找我的个人牌", joObs:"探索天文台",
+  joView:"查看我的个人牌", joReady:"你的牌已准备好", joReadyLead:"你的「我是谁」牌已经匹配完成。准备好后就翻开它。",
+  joHaveTitle:"你的个人牌", joHaveLead:"每次回来，你的「我是谁」牌都保持不变。", joRevealGo:"揭开我的牌",
+  gfTitleJ:"寻找你的个人牌", gfWhyJ:"我们根据你的出生日期，从 78 张 Celestial Genesis 牌中匹配你的「我是谁」牌。",
+  gfRequired:"必填", gfOptional:"选填", gfContinue:"继续", gfNeedDateJ:"请输入出生日期后继续，需要日、月、年。",
+  gfDateRange:"请检查出生日期，必须是真实且不晚于今天的日期。",
+  gfStoredJ:"作为访客，你的出生资料保存在此浏览器中，星盘在此设备上计算。创建账户后，这些资料会转入你的个人档案。",
+  jrRole:"我是谁", jrBefore:"你的牌已可以揭开", jrHint:"根据你的出生星盘匹配。揭牌不会改变匹配结果。",
+  jrAfterSub:"Celestial Genesis · 你的「我是谁」牌", jrExplore:"与 Trinorya 探索这张牌", jrNoCard:"你还没有个人牌",
+  jrNoCardSub:"添加出生日期后，就会根据星盘匹配你的「我是谁」牌。", jrMeaning:"这张牌的传统含义",
+  jrWhy:"为什么是这张牌？", jrWhyYou:"与你匹配的原因", jrWhyNone:"此处没有匹配原因，因此本次解读只说明这张牌的含义。",
+  jrTrin:"Trinorya", jrLoginT:"与 Trinorya 解读需要一个免费账户。",
+  jrLoginP:"创建账户即可保留这张牌：牌和出生资料会转入账户。登录已有账户时，会显示该账户自己的牌。",
+  jrSignup:"创建免费账户", jrSignin:"登录", jrChecking:"正在确认价格…", jrPrice:"开始前的价格",
+  jrStart:"开始解读 · {c}", jrNotNow:"暂不", jrNoQuote:"无法确认价格，因此没有开始解读。", jrRetry:"重试",
+  jrShort:"你的积分不足以进行这次解读。", jrCredits:"查看我的积分", jrLoading:"Trinorya 正在解读你的牌…",
+  jrOff:"Trinorya 暂时无法回答，没有开始解读。你的牌仍在这里。", jrFailed:"解读未完成。重试前请在「我的账户」中查看积分。",
+  jrDemo:"演示 · 本地预览回答，并非来自 Trinorya", jrDemoPrice:"演示价格", jrAi:"AI 生成的解读，仅供反思，不代表确定结果或专业建议。",
+  jrFollow:"就这张牌继续提问", jrFollowPh:"输入你的问题", jrSend:"提问 · {c}", jrAsk:"提问",
+  jrQ:"我的「我是谁」牌 {card} 说明了我什么？", jrDaily:"每日一牌", jrDailyNote:"每天一张新牌，与你的个人牌分开",
+  jrUniverse:"我的其他个人三位一体牌", jrHome:"返回首页", jrSkip:"立即显示牌"});
+
+const JR = {busy:false, phase:"idle", quote:null, intent:null, turns:[], sessionId:null, error:null, revealTimer:0};
+const journeyFixture = (() => { try{ return new URLSearchParams(location.search).get("fixture") || localStorage.getItem("dt.journeyFixture") || ""; }catch(e){ return ""; } })();
+const journeyOwner = () => homeOwner || "guest";
+function personalCard(){ const c = H.originals?.[0]; return DTIdentity.valid(c, 0) && (!DECK.cards.length || DECK.byId[c.id]) ? c : null; }
+const frontSrc = id => cardImg(id) || "deck/cards/web/" + id + ".webp";
+// Keyed by the card's own identity and timestamp, which sign-up carries over, so a transfer never asks to reveal it again.
+const seenToken = card => card.id + "@" + card.assignedAt;
+function cardSeen(card){ return !!card && store.get("cardsSeen", []).includes(seenToken(card)); }
+function markSeen(card){ const l = store.get("cardsSeen", []).filter(x => x !== seenToken(card)); l.push(seenToken(card)); store.set("cardsSeen", l.slice(-20)); }
+const readKey = card => "dt.cardRead:" + journeyOwner() + ":" + card.id + "@" + card.assignedAt;
+function loadReading(card){ try{ const r = JSON.parse(sessionStorage.getItem(readKey(card)) || "null"); if(r && Array.isArray(r.turns)){ JR.turns = r.turns; JR.sessionId = r.sessionId || null; JR.phase = r.turns.length ? "answered" : "idle"; return; } }catch(e){}
+  JR.turns = []; JR.sessionId = null; JR.phase = "idle"; }
+function saveReading(card){ try{ sessionStorage.setItem(readKey(card), JSON.stringify({turns:JR.turns, sessionId:JR.sessionId})); }catch(e){} }
+const motionOff = () => S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const thCls = node => { node.classList.toggle("th", S.lang === "th"); return node; };
+
+/* ---- Home opening scene ---- */
+function renderOpening(){
+  const jo = $("#jo"); if(!jo) return;
+  const card = personalCard(), seen = cardSeen(card);
+  const state = card ? (seen ? "have" : "ready") : "new";
+  jo.dataset.state = state;
+  const img = $("#jo-img");
+  const src = state === "have" ? frontSrc(card.id) : (DECK.back ? DECK.back.preview : "deck/cards/web/BACK.webp");
+  if(img.getAttribute("src") !== src) img.src = src;
+  img.alt = state === "have" ? `${roleName(0)}: ${cardInfo(card.id).title}` : t("hBackAlt") || "Celestial Eclipse card back";
+  const set = (sel, key) => { const n = $(sel); n.dataset.i18n = key; n.textContent = t(key); thCls(n); };
+  set("#jo-title", state === "new" ? "joTitle" : state === "ready" ? "joReady" : "joHaveTitle");
+  set("#jo-lead", state === "new" ? "joLead" : state === "ready" ? "joReadyLead" : "joHaveLead");
+  set("#jo-go", state === "new" ? "joFind" : state === "ready" ? "joRevealGo" : "joView");
+  if(state === "have"){ const k = $("#jo-kicker"); k.removeAttribute("data-i18n"); k.textContent = roleName(0) + " · " + cardInfo(card.id).title; }
+  else set("#jo-kicker", "joKicker");
+}
+T.en.hBackAlt = "Celestial Eclipse card back"; T.th.hBackAlt = "หลังไพ่ Celestial Eclipse"; zhBoth({hBackAlt:"Celestial Eclipse 牌背"});
+function startJourney(){
+  if(personalCard()){ openCardJourney(); return; }
+  if(homeOwner){ // signed-in members keep their birth details in their account
+    if(window.DTAccount?.open){ DTAccount.open("birth"); return; }
+    showView("account"); return;
+  }
+  openGuestForm();
+}
+$("#jo-go").addEventListener("click", startJourney);
+$("#jo-obs").addEventListener("click", openObs);
+$("#jo-card").addEventListener("click", startJourney);
+
+/* ---- Reveal view ---- */
+function openCardJourney(){ showView("card"); renderCardView(); $("#v-card").scrollTop = 0; requestAnimationFrame(() => { const b = $("#jr-reveal") || $("#jr-name"); if(b) b.focus({preventScroll:true}); }); }
+function renderCardView(){
+  const jr = $("#jr"), card = personalCard();
+  if(!DECK.cards.length){ jr.dataset.state = "back"; $("#jr-name").textContent = ""; $("#jr-sub").textContent = ""; $("#jr-acts").textContent = ""; return; }
+  const role = $("#jr-role"); role.textContent = roleName(0); thCls(role);
+  const name = $("#jr-name"), sub = $("#jr-sub"), acts = $("#jr-acts"), read = $("#jr-read"), more = $("#jr-more");
+  acts.textContent = ""; more.textContent = "";
+  $("#jr-back").src = DECK.back ? DECK.back.preview : "deck/cards/web/BACK.webp";
+  if(!card){
+    jr.dataset.state = "none"; name.textContent = t("jrNoCard"); sub.textContent = t("jrNoCardSub"); read.textContent = "";
+    const go = el("button", "jo-primary", t(homeOwner ? "jrNoCard" : "joFind")); go.type = "button"; go.textContent = t("joFind"); go.onclick = startJourney; acts.appendChild(go);
+    renderMore(); [name, sub].forEach(thCls); return;
+  }
+  const info = cardInfo(card.id), front = $("#jr-front");
+  if(front.dataset.id !== card.id){ front.src = cardImg(card.id); front.dataset.id = card.id; }
+  front.alt = `${roleName(0)}: ${info.title}`;
+  const seen = cardSeen(card);
+  if(!JR.revealTimer) jr.dataset.state = seen ? "front" : "back";
+  if(seen){
+    name.textContent = info.title; sub.textContent = t("jrAfterSub");
+    const ask = el("button", "jo-primary", t("jrExplore")); ask.type = "button"; ask.id = "jr-ask";
+    ask.onclick = () => { if(JR.phase === "idle") beginReading(); else { const r = $("#jr-read"); r.scrollIntoView({block:"start", behavior:motionOff() ? "auto" : "smooth"}); } };
+    if(JR.phase === "idle") acts.appendChild(ask);
+  } else {
+    name.textContent = t("jrBefore"); sub.textContent = t("jrHint");
+    const rv = el("button", "jo-primary", t("joRevealGo")); rv.type = "button"; rv.id = "jr-reveal"; rv.onclick = () => revealCard(card);
+    acts.appendChild(rv);
+  }
+  [name, sub].forEach(thCls); acts.querySelectorAll("button").forEach(thCls);
+  renderReading(card); renderMore();
+}
+function revealCard(card){
+  if(cardSeen(card)) return; // a second tap or a refresh never repeats anything
+  markSeen(card); renderOpening();
+  const jr = $("#jr");
+  if(motionOff()){ jr.dataset.state = "front"; renderCardView(); $("#jr-name").focus({preventScroll:true}); return; }
+  // One sweep of light over the back, then a deliberate turn. The text and next action appear at once.
+  jr.dataset.state = "sweep";
+  JR.revealTimer = setTimeout(() => { jr.dataset.state = "front"; JR.revealTimer = setTimeout(() => { JR.revealTimer = 0; }, 950); }, 520);
+  renderCardView();
+  $("#jr-name").focus({preventScroll:true});
+}
+$("#jr-card").addEventListener("click", () => { const c = personalCard(); if(c && !cardSeen(c)) revealCard(c); else if(JR.revealTimer){ clearTimeout(JR.revealTimer); JR.revealTimer = 0; $("#jr").dataset.state = "front"; } });
+$("#jr-home").addEventListener("click", () => showView("home"));
+function renderMore(){
+  const more = $("#jr-more"); more.textContent = "";
+  const link = (label, note, fn) => { const b = el("button", "jr-link"); b.type = "button"; b.append(el("b", null, label)); if(note) b.append(el("span", null, note)); b.onclick = fn; thCls(b); more.appendChild(b); };
+  link(t("jrDaily"), t("jrDailyNote"), () => { MF.tab = "today"; saveMF(); renderMF(); showView("manifest"); });
+  if(homeOwner) link(t("jrUniverse"), "", () => showView("universe"));
+  link(t("joObs"), "", () => { showView("home"); openObs(); });
+  link(t("jrHome"), "", () => showView("home"));
+}
+
+/* ---- Trinorya consultation attached to the card ---- */
+function cardContext(card){
+  const info = cardInfo(card.id); let reason = "";
+  try{ reason = DTIdentity.originalReason(card, S.lang, item => DTRead.trioWhy(item, S.lang, info.title)) || ""; }catch(e){ reason = card.reason || ""; }
+  reason = String(reason).replace(/\s+/g, " ").trim();
+  const head = `Personal Trinity card: ${info.title} (${card.id}), Celestial Genesis edition, role "Who I am" (identity). `;
+  const why = reason ? "Saved reason this card was assigned to the person: " + reason : "The assignment reason is not available. Explain the card's meaning without inventing a personal reason.";
+  return {reason, context:(head + why).slice(0, 590)};
+}
+function traditionalMeaning(card){ const m = cardMean(card.id); return m ? (m.upright || "") : ""; }
+function fixtureQuote(){
+  if(journeyFixture === "noquote") return {ok:false};
+  if(journeyFixture === "credits") return {ok:true, cost:1, daily_cost:0, beta_cost:1, balance:0, affordable:false, demo:true};
+  return {ok:true, cost:1, daily_cost:1, beta_cost:0, balance:100, affordable:true, demo:true};
+}
+async function fixtureAsk(intent){
+  await new Promise(r => setTimeout(r, journeyFixture === "slow" ? 4000 : 700));
+  if(journeyFixture === "off") return {fallback:"off"};
+  if(journeyFixture === "failed") return {fallback:"request_failed"};
+  const card = personalCard(), info = cardInfo(card.id), mean = traditionalMeaning(card);
+  const follow = JR.turns.length > 0;
+  return {demo:true, session_id:JR.sessionId || "demo-" + card.id, answer:{
+    overview: follow ? `${info.title} answers this follow-up from the same consultation. In a real reading Trinorya would reply to “${intent.q}” here, keeping your card and the earlier answer in view.`
+      : `${info.title} as your ‘Who I am’ card points to how you meet the world. ${mean}\n\nThis demo shows the length and layout of a first answer. A real reading from Trinorya would speak to you directly.`,
+    followups:["How can I work with this card this week?", "What does this card ask me to notice?"]}};
+}
+async function journeyQuote(intent){
+  if(journeyFixture) return fixtureQuote();
+  try{ return await window.DTTrinorya.quote(intent); }catch(e){ return {ok:false}; }
+}
+async function journeyAsk(intent){
+  if(journeyFixture) return fixtureAsk(intent);
+  try{ return await window.DTTrinorya.ask(intent); }catch(e){ return {fallback:"failed"}; }
+}
+const journeySignedIn = () => journeyFixture ? journeyFixture !== "login" : !!homeOwner;
+function makeIntent(card, q){
+  const {context} = cardContext(card);
+  return {request_id:crypto.randomUUID(), q, methods:["tarot"], depth:"quick", lang:S.lang, mode:"ask", useProfile:false, profile_fields:[], chart:null,
+    session_id:JR.sessionId, draw:[{id:card.id, pos:"Who I am", rev:false}], deck:"Celestial Genesis", spread:"", context, tarot_ticket:null};
+}
+function beginReading(q){
+  const card = personalCard(); if(!card || JR.busy) return;
+  if(!journeySignedIn()){ JR.phase = "login"; renderCardView(); focusRead(); return; }
+  JR.intent = makeIntent(card, q || tf("jrQ", {card:cardInfo(card.id).title}));
+  JR.phase = "quoting"; JR.quote = null; renderCardView(); focusRead();
+  const intent = JR.intent;
+  journeyQuote(intent).then(qt => {
+    if(JR.intent !== intent) return;
+    JR.quote = qt; JR.phase = qt && qt.ok && Number.isInteger(qt.cost) ? (qt.affordable === false ? "short" : "quoted") : "noquote";
+    renderCardView();
+  });
+}
+async function confirmReading(){
+  const card = personalCard(), intent = JR.intent, qt = JR.quote;
+  if(!card || !intent || !qt || JR.busy || qt.affordable === false) return;
+  JR.busy = true; JR.phase = "loading"; intent.approved_cost = qt.cost; intent.approved_daily = qt.daily_cost || 0; renderCardView();
+  const live = await journeyAsk(intent);
+  JR.busy = false;
+  if(live && live.answer){
+    JR.sessionId = live.session_id || JR.sessionId;
+    JR.turns.push({q:intent.q, overview:live.answer.overview || "", followups:live.answer.followups || [], demo:!!live.demo, profile:!!live.usedProfile});
+    JR.phase = "answered"; JR.intent = null; saveReading(card);
+    window.DTCredits?.refresh?.();
+  } else {
+    const f = live && live.fallback;
+    JR.phase = f === "login" ? "login" : f === "credits" ? "short" : (f === "off" || f === "cap") ? "off" : "failed";
+    if(JR.phase === "short") JR.quote = null;
+  }
+  renderCardView();
+  const last = $("#jr-read .jr-turn:last-of-type") || $("#jr-read");
+  if(last) last.scrollIntoView({block:"start", behavior:motionOff() ? "auto" : "smooth"});
+}
+function focusRead(){ requestAnimationFrame(() => { const r = $("#jr-read"); if(r && r.firstElementChild){ r.firstElementChild.setAttribute("tabindex","-1"); r.firstElementChild.focus({preventScroll:true}); r.scrollIntoView({block:"nearest", behavior:motionOff() ? "auto" : "smooth"}); } }); }
+const priceText = n => S.lang === "en" ? n + (n === 1 ? " credit" : " credits") : tf("crN", {n});
+function renderReading(card){
+  const read = $("#jr-read"); read.textContent = "";
+  $("#jr").classList.toggle("reading", JR.phase !== "idle");
+  if(JR.phase === "idle") return;
+  const panel = el("section", "jr-panel"); panel.setAttribute("aria-label", t("jrTrin"));
+  const head = el("div", "jr-phead"); head.append(Object.assign(document.createElement("img"), {src:"brand/trinorya.svg", alt:"", className:"jr-crys"}), el("span", "h-eyebrow", t("jrTrin")));
+  panel.appendChild(head);
+  // Earlier turns of this consultation stay attached.
+  JR.turns.forEach((turn, i) => {
+    const art = el("article", "jr-turn");
+    if(i > 0) art.appendChild(el("p", "jr-q", turn.q));
+    if(turn.demo) art.appendChild(el("span", "tag jr-demo", t("jrDemo")));
+    const paras = String(turn.overview).split(/\n{2,}|\n/).map(x => x.trim()).filter(Boolean);
+    paras.forEach(p => art.appendChild(el("p", "jr-ans", p)));
+    if(i === 0) art.appendChild(whyBlock(card));
+    if(!turn.demo) art.appendChild(el("p", "jr-fine", t("jrAi")));
+    panel.appendChild(art);
+  });
+  const box = el("div", "jr-state");
+  const btn = (label, cls, fn) => { const b = el("button", cls, label); b.type = "button"; b.onclick = fn; thCls(b); return b; };
+  const row = (...b) => { const r = el("div", "jr-row"); r.append(...b); return r; };
+  const wallet = () => btn(t("jrCredits"), "btn ghost", () => { if(window.DTAccount?.open) DTAccount.open("credits"); else showView("account"); });
+  switch(JR.phase){
+    case "login": {
+      box.append(el("p", "jr-st", t("jrLoginT")), el("p", "jr-p", t("jrLoginP")));
+      const up = el("a", "btn", t("jrSignup")); up.href = "login.html#signup";
+      const inn = el("a", "btn ghost", t("jrSignin")); inn.href = "login.html";
+      [up, inn].forEach(a => a.addEventListener("click", () => store.set("journeyReturn", Date.now())));
+      box.append(row(up, inn), meaningBlock(card));
+      break; }
+    case "quoting": box.append(el("p", "jr-st", t("jrChecking"))); box.setAttribute("aria-busy", "true"); break;
+    case "quoted": {
+      const qt = JR.quote; const line = el("p", "jr-p");
+      line.append(el("b", null, t("jrPrice") + ": "), document.createTextNode(walletQuote(qt)));
+      if(qt.demo) line.append(" ", el("span", "tag jr-demo", t("jrDemoPrice")));
+      box.append(line, row(btn(tf("jrStart", {c:priceText(qt.cost)}), "btn", confirmReading), btn(t("jrNotNow"), "btn ghost", () => { JR.phase = JR.turns.length ? "answered" : "idle"; JR.intent = null; renderCardView(); })));
+      break; }
+    case "short": box.append(el("p", "jr-st", t("jrShort")), row(wallet())); if(JR.quote) box.append(el("p", "jr-p", walletQuote(JR.quote))); break;
+    case "noquote": box.append(el("p", "jr-st", t("jrNoQuote")), row(btn(t("jrRetry"), "btn ghost", () => beginReading(JR.intent?.q)))); break;
+    case "loading": { box.setAttribute("aria-busy", "true"); box.append(el("p", "jr-st", t("jrLoading"))); const sk = el("div", "jr-skel"); sk.append(el("i"), el("i"), el("i")); box.appendChild(sk); break; }
+    case "off": box.append(el("p", "jr-st", t("jrOff")), row(btn(t("jrRetry"), "btn ghost", () => beginReading(JR.intent?.q))), meaningBlock(card)); break;
+    case "failed": box.append(el("p", "jr-st", t("jrFailed")), row(btn(t("jrRetry"), "btn ghost", () => beginReading(JR.intent?.q)), wallet())); break;
+    case "answered": {
+      const last = JR.turns[JR.turns.length - 1];
+      const fu = el("div", "jr-fu");
+      (last?.followups || []).slice(0, 3).forEach(txt => fu.appendChild(btn(txt, "jr-chip", () => { $("#jr-fq").value = txt; $("#jr-fq").focus(); })));
+      const form = el("form", "jr-ask"); form.noValidate = true;
+      const lab = el("label", "jr-lab"); lab.setAttribute("for", "jr-fq"); lab.textContent = t("jrFollow");
+      const inp = el("textarea"); inp.id = "jr-fq"; inp.rows = 2; inp.maxLength = 600; inp.placeholder = t("jrFollowPh");
+      const send = el("button", "btn", t("jrAsk")); send.type = "submit";
+      form.append(lab, inp, send);
+      form.onsubmit = e => { e.preventDefault(); const q = inp.value.trim(); if(!q){ inp.focus(); return; } beginReading(q); };
+      box.append(fu, form);
+      break; }
+  }
+  [...box.querySelectorAll("p")].forEach(thCls);
+  panel.appendChild(box); read.appendChild(panel);
+}
+function whyBlock(card){
+  const d = el("details", "jr-why"); const s = el("summary", null, t("jrWhy")); thCls(s); d.appendChild(s);
+  const {reason} = cardContext(card);
+  d.append(el("h3", null, t("jrWhyYou")), el("p", null, reason || t("jrWhyNone")));
+  const m = traditionalMeaning(card); if(m) d.append(el("h3", null, t("jrMeaning")), el("p", null, m));
+  d.querySelectorAll("h3,p").forEach(thCls);
+  return d;
+}
+function meaningBlock(card){
+  const m = traditionalMeaning(card); const box = el("div", "jr-mean"); if(!m) return box;
+  box.append(el("h3", null, t("jrMeaning")), el("p", null, m)); box.querySelectorAll("h3,p").forEach(thCls); return box;
+}
+// After sign-up or sign-in from this journey, come back to the same card.
+function journeyResume(){
+  const at = store.get("journeyReturn", 0); if(!at) return;
+  if(Date.now() - at > 864e5){ store.set("journeyReturn", 0); return; }
+  if(homeOwner && personalCard()){ store.set("journeyReturn", 0); JR.phase = "idle"; openCardJourney(); }
+}
+renderOpening();
+function journeyRefresh(){
+  const card = personalCard();
+  if(card){ const k = readKey(card); if(JR.key !== k){ JR.key = k; loadReading(card); } }
+  renderOpening(); if(currentView === "card") renderCardView(); journeyResume();
+}
+
 /* Small bridge for account.js (the account page behind the profile picture). */
 window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonalGoals, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
 })();
