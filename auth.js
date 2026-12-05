@@ -16,9 +16,9 @@
   // Page that Supabase e-mails link back to (confirm sign-up, reset password).
   const loginUrl = () => new URL("login.html", location.href).href.split("#")[0].split("?")[0];
 
-  // Guest birth data saved by the Visitor form on Home, so it carries over into the new account.
-  function guestProfile(){
-    try{ const h = JSON.parse(localStorage.getItem("dt.home") || "null"); return h && h.guest && h.guest.date ? h.guest : null; }catch(e){ return null; }
+  // Capture the reveal at signup, so an email confirmation on another device keeps it.
+  function guestHome(){
+    try{ return JSON.parse(localStorage.getItem("dt.home:guest") || "null") || {}; }catch(e){ return {}; }
   }
 
   // Site language (shared Home preference). Saved on the account so Supabase e-mails use it.
@@ -45,7 +45,9 @@
     signUp(email, password, name){
       if(!client) return notReady();
       const meta = { display_name: name || null, lang: siteLang() };
-      const g = guestProfile(); if(g) meta.guest_birth = g;
+      const h = guestHome();
+      if(h.guest && h.guest.date) meta.guest_birth = h.guest;
+      if(h.guestRevealed && window.DTIdentity.valid(h.originals?.[0], 0)) meta.guest_identity = h.originals[0];
       return client.auth.signUp({ email, password, options:{ data: meta, emailRedirectTo: loginUrl() } });
     },
     resetPassword(email){ return client ? client.auth.resetPasswordForEmail(email, { redirectTo: loginUrl() + "?reset=1" }) : notReady(); },

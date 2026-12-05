@@ -196,7 +196,7 @@ function renderSaju(body){
   body.appendChild(K.picker("sj", K.X("person")));
   const p = K.person(ST.sj); if(!p) return;
   const B = DTBazi, TT = K.TX(), E5 = TT.elements5, N = Y("sj");
-  const r = B.bazi(Object.assign({}, p, {tz:p.tz || K.guessTz()}), {solar:ST.solar && K.hasPlace(p), sex:ST.sex});
+  const r = K.fourPillars(p); if(!r) return;
   const grid = el("div", "prc-grid");
   const c = card(); c.appendChild(el("h3", null, Y("sjChart")));
   const tb = el("div", "bz sj");

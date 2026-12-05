@@ -107,13 +107,24 @@
   /* birth: {date:"YYYY-MM-DD", time:"HH:MM"|null, tmode:"exact"|"approx"|"unknown", lat, lon, tz, place} */
   function compute(birth){
     if(!birth || !birth.date || !A()) return null;
-    const timeKnown = birth.tmode !== "unknown" && !!birth.time;
-    const hasPlace = isFinite(birth.lat) && isFinite(birth.lon) && birth.lat !== null && birth.lon !== null;
-    const utc = localToUtc(birth.date, timeKnown ? birth.time : "12:00", birth.tz || null);
+    const zone = birth.place_status !== "text" && !birth.tzGuess && validZone(birth.tz) ? birth.tz : null;
+    const hasPlace = birth.place_status !== "text" && coordinate(birth.lat, 90) && coordinate(birth.lon, 180);
+    let timeIssue = zone ? null : "zone";
+    let utc = null;
+    if(zone && birth.tmode !== "unknown" && birth.time){
+      const wall = localToUtc(birth.date, birth.time, null).getTime(), day = 86400000;
+      // Try both sides of any civil-clock change. A gap has zero matches, a fold has two.
+      const offsets = new Set([tzOffsetMin(wall - day, zone), tzOffsetMin(wall, zone), tzOffsetMin(wall + day, zone)]);
+      const matches = [...offsets].filter(offset => tzOffsetMin(wall - offset * 60000, zone) === offset);
+      if(matches.length === 1) utc = new Date(wall - matches[0] * 60000);
+      else timeIssue = matches.length ? "fold" : "gap";
+    }
+    const timeKnown = !!utc;
+    if(!utc) utc = localToUtc(birth.date, "12:00", zone);
     const {lon, speed} = positions(utc);
-    const ch = {utc, timeKnown, approxTime:birth.tmode === "approx", hasPlace, tz:birth.tz || null, lon, speed,
+    const ch = {utc, timeKnown, timeIssue, approxTime:timeKnown && birth.tmode === "approx", hasPlace, tz:zone, lon, speed,
       retro:Object.fromEntries(Object.keys(speed).filter(k => k !== "node").map(k => [k, speed[k] < 0])), asc:null, mc:null, cusps:null, houseSystem:null};
-    if(birth.tz) ch.utcOffset = tzOffsetMin(utc.getTime(), birth.tz);
+    if(zone) ch.utcOffset = tzOffsetMin(utc.getTime(), zone);
     if(timeKnown && hasPlace){
       const g = angles(utc, +birth.lat, +birth.lon); ch.asc = g.asc; ch.mc = g.mc;
       const p = Math.abs(birth.lat) < 66 ? placidus(g) : null;
@@ -132,6 +143,41 @@
     return ch;
   }
   const signOf = lon => Math.floor(norm(lon) / 30);
+  // Conservative bounds for date-only matching. Sample each interval at its midpoint,
+  // then pad by 3 degrees per hour in BOTH directions for every point in that interval.
+  // This deliberately generous guard covers even much faster motion than the geocentric
+  // Moon's normal daily path. Cross-check: Swiss Ephemeris Moshier apparent longitude speeds
+  // (SEFLG_MOSEPH | SEFLG_SPEED, result[3] / 24) for all ten bodies every 13.125 days
+  // from 1900-01-01 to 2101-01-01 gave a sampled maximum of 0.641°/hour, rounded up.
+  // Subdivide near boundaries; an unresolved sliver admits
+  // both sectors. A station/retrograde return between samples cannot look falsely stable
+  // merely because the endpoints share a sector. This is a preview model, not an ephemeris certificate.
+  function dateSectorOptions(date, zone, divisions=36){
+    if(divisions!==12 && divisions!==36) throw new RangeError("Unsupported sector count");
+    const hour=3600000, width=360/divisions;
+    let first=localToUtc(date,"00:00",zone).getTime(), last=localToUtc(date,"23:59",zone).getTime()+60000;
+    if(!zone){
+      const historic=Number(date.slice(0,4))<1900;
+      first-=(historic ? 16 : 14)*hour; last+=(historic ? 16 : 12)*hour;
+    }
+    if(!Number.isFinite(first) || !Number.isFinite(last) || last<=first) throw new RangeError("Invalid civil date");
+    const result={};
+    for(const body of BODIES){
+      const cells=new Set();
+      function visit(a,b){
+        const mid=(a+b)/2, longitude=norm(lonOf(body,new Date(mid)));
+        const margin=3*((b-a)/hour/2)+.005; // small angular allowance in addition to the time envelope
+        const low=Math.floor((longitude-margin)/width), high=Math.floor((longitude+margin)/width);
+        if(low===high || b-a<=hour/12){
+          for(let index=low;index<=high;index++) cells.add((index+divisions)%divisions);
+        } else { visit(a,mid); visit(mid,b); }
+      }
+      visit(first,last);
+      result[body]=Array.from(cells);
+    }
+    return result;
+  }
+  const dateSignOptions=(date,zone)=>dateSectorOptions(date,zone,12);
   const ELEM = ["fire","earth","air","water"], MODE = ["cardinal","fixed","mutable"];
   const RULER = ["mars","venus","mercury","moon","sun","mercury","venus","pluto","jupiter","saturn","uranus","neptune"];
   const TRAD_RULER = ["mars","venus","mercury","moon","sun","mercury","venus","mars","jupiter","saturn","saturn","jupiter"];
@@ -193,69 +239,221 @@
 
   /* ---------- birth places (data/cities.tsv, GeoNames CC BY 4.0), loaded only when needed ---------- */
   let PLACES = null, placesP = null;
-  const fold = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-  let regionNames = null;
+  const regionNames = new Map(), countryNames = new Map();
+  // Strip Latin accents without dropping the vowel and tone marks of other scripts.
+  const fold = value => String(value || "").normalize("NFKC").toLowerCase().normalize("NFD")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC")
+    .replace(/[’'‘.]/g, "").replace(/[-_–]/g, " ").replace(/\s+/g, " ").trim();
   function country(cc, lang){
-    try{ regionNames = regionNames && regionNames.lang === lang ? regionNames : Object.assign(new Intl.DisplayNames([lang === "zht" ? "zh-Hant" : lang || "en"], {type:"region"}), {lang}); return regionNames.of(cc); }catch(e){ return cc; }
+    const locale = lang === "zht" ? "zh-Hant" : lang || "en";
+    try{
+      if(!regionNames.has(locale)) regionNames.set(locale, new Intl.DisplayNames([locale], {type:"region"}));
+      return regionNames.get(locale).of(cc);
+    }catch{ return cc; }
   }
-  const enNames = (() => { try{ return new Intl.DisplayNames(["en"], {type:"region"}); }catch(e){ return null; } })();
+  const countryAliases = {TH:["ประเทศไทย","ไทย","泰國","泰国","Siam"], GB:["UK","Great Britain","Britain","英国","英國"],
+    US:["USA","United States of America","America","สหรัฐอเมริกา"], CN:["PRC","中国","中國"], TW:["台灣","台湾","臺灣"], AE:["UAE"]};
   function loadPlaces(){
-    if(PLACES) return Promise.resolve(PLACES);
     if(!placesP){
       const base = (document.querySelector('script[src*="natal.js"]') || {}).src || location.href;
-      placesP = fetch(new URL("data/cities.tsv", base)).then(r => { if(!r.ok) throw new Error("places " + r.status); return r.text(); }).then(txt => {
-        const lines = txt.split("\n"), tzs = lines[0].split("\t");
-        PLACES = lines.slice(1).filter(Boolean).map(l => { const f = l.split("\t"); return {name:f[0], alt:f[1], cc:f[2], lat:+f[3], lon:+f[4], tz:tzs[+f[5]], pop:+f[6], k:fold(f[0]), ka:fold(f[1])}; });
+      const read = async file => {
+        const response = await fetch(new URL("data/" + file, base));
+        if(!response.ok) throw new Error("places " + response.status);
+        return response;
+      };
+      placesP = Promise.all([read("cities.tsv").then(r => r.text()), read("city-aliases.json").then(r => r.json()).catch(() => null)]).then(async ([txt, names]) => {
+        const lines = txt.trimEnd().split(/\r?\n/), zones = lines.shift().split("\t");
+        if(!lines.length || zones.length < 2 || !zones.every(z => /^[A-Za-z0-9_+./-]+$/.test(z))) throw new Error("Invalid place list");
+        let extras = {};
+        if(names?.version === 1 && names.rowCount === lines.length && root.crypto?.subtle){
+          const bytes = await root.crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+          const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+          if(names.baseSha256 === digest) extras = names.places;
+        }
+        const duplicates = new Map();
+        PLACES = lines.map((line, i) => {
+          const [name, , cc, lat, lon, zone, pop] = line.split("\t");
+          if(!name || !/^[A-Z]{2}$/.test(cc) || !coordinate(lat, 90) || !coordinate(lon, 180) ||
+             !/^\d+$/.test(zone) || !zones[+zone] || !/^\d+$/.test(pop)) throw new Error("Invalid place row");
+          const extra = extras[i], cityKey = cc + ":" + fold(name);
+          duplicates.set(cityKey, (duplicates.get(cityKey) || 0) + 1);
+          if(!countryNames.has(cc)){
+            const variants = [cc, ...["en","sv","th","zh","zht"].map(lang => country(cc, lang)), ...(countryAliases[cc] || [])];
+            countryNames.set(cc, [...new Set(variants.map(fold))]);
+          }
+          return {name, cc, cityKey, aliases:extra?.aliases || [], lat:+lat, lon:+lon, tz:zones[+zone], pop:+pop, region:extra?.region || "",
+            keys:[...new Set([name, ...(extra?.aliases || [])].map(fold).filter(Boolean))]};
+        });
+        for(const p of PLACES) p.duplicate = duplicates.get(p.cityKey) > 1;
         return PLACES;
       }).catch(e => { placesP = null; throw e; });
     }
     return placesP;
   }
-  function searchPlaces(q, n){
-    if(!PLACES) return [];
-    n = n || 8; const parts = String(q || "").split(","); const city = fold(parts[0]), ctry = fold(parts.slice(1).join(","));
-    if(!city) return [];
-    const okC = p => !ctry || fold(p.cc) === ctry || fold(enNames ? enNames.of(p.cc) : "").startsWith(ctry) || fold(country(p.cc, "sv")).startsWith(ctry);
-    const pre = [], inc = [];
-    for(const p of PLACES){
-      if(pre.length >= n) break;
-      if(p.k.startsWith(city) || (p.ka && p.ka.split(",").some(a => a.startsWith(city)))){ if(okC(p)) pre.push(p); }
-      else if(city.length > 2 && inc.length < n && p.k.includes(city) && okC(p)) inc.push(p);
+  function countries(text, prefix){
+    const found = new Set();
+    for(const [cc, names] of countryNames){
+      if(names.some(name => name === text || (prefix && text.length >= 2 && name.startsWith(text)))) found.add(cc);
     }
-    const exact = pre.filter(p => p.k === city);
-    return exact.concat(pre.filter(p => p.k !== city), inc).slice(0, n);
+    return found;
   }
-  const placeLabel = (p, lang) => p.name + ", " + country(p.cc, lang);
-  /* attach a suggestion list to a text input; onPick({place, lat, lon, tz}) */
-  function attachPlaces(input, o){
-    o = o || {}; const lang = () => (o.lang ? o.lang() : "en");
+  function placeQuery(query){
+    const parts = String(query || "").replace(/[，、]/g, ",").split(",").map(fold);
+    if(parts.length > 1 && parts[parts.length - 1]){
+      const filter = countries(parts[parts.length - 1], true);
+      return {city:parts[0], region:parts.slice(1,-1).join(" "), filter};
+    }
+    const full = parts[0];
+    for(let i = full.indexOf(" "); i >= 0; i = full.indexOf(" ", i + 1)){
+      const suffix = full.slice(i + 1);
+      const filter = countries(suffix, suffix.length >= 3);
+      if(filter.size) return {city:full.slice(0, i), region:"", filter, full};
+    }
+    return {city:full, region:"", filter:null};
+  }
+  function searchPlaces(query, limit = 8){
+    if(!PLACES) return [];
+    const {city, region, filter, full} = placeQuery(query);
+    if(!city) return [];
+    const ranks = [[],[],[],[]];
+    for(const p of PLACES){
+      // A city can have a country-looking suffix in its own name (e.g. Georgia).
+      const key = filter && !filter.has(p.cc) ? full : city;
+      if(!key || (region && !fold(p.region).startsWith(region))) continue;
+      let rank = 4;
+      for(let i = 0; i < p.keys.length; i++){
+        const name = p.keys[i];
+        if(name === key) rank = Math.min(rank, i === 0 ? 0 : 1);
+        else if(name.startsWith(key)) rank = Math.min(rank, 2);
+        else if(key.length > 2 && name.includes(key)) rank = Math.min(rank, 3);
+      }
+      if(rank < 4 && ranks[rank].length < limit) ranks[rank].push(p);
+    }
+    return ranks.flat().slice(0, limit);
+  }
+  const placeLabel = (p, lang) => [p.name, p.duplicate && p.region, country(p.cc, lang)].filter(Boolean).join(", ");
+  // Legacy lookup callers may resolve only a unique exact result, never a population-ranked guess.
+  async function resolvePlace(text){
+    await loadPlaces();
+    const {city, region, filter} = placeQuery(text);
+    const matches = PLACES.filter(p => p.keys.includes(city) && (!filter || filter.has(p.cc)) && (!region || fold(p.region) === region));
+    if(matches.length !== 1) return null;
+    const p = matches[0];
+    return {place:text, city:p.name, country:country(p.cc, "en"), country_code:p.cc, region:p.region || null, lat:p.lat, lon:p.lon, tz:p.tz};
+  }
+  function birthPlaceText(b){
+    if(!b) return "";
+    const place = String(b.place || "").trim();
+    const city = place || b.city || "", region = b.country || b.country_code;
+    if(!region || /[,，]/.test(city) || (place && b.city && place !== b.city)) return city;
+    return [city, region].filter(Boolean).join(", ");
+  }
+  const coordinate = (v, max) => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(+v) && Math.abs(+v) <= max;
+  function validZone(tz){
+    if(!tz || typeof tz !== "string") return false;
+    try{ tzOffsetMin(0, tz); return true; }catch{ return false; }
+  }
+  function savedPlace(b){
+    const place = birthPlaceText(b);
+    if(!place || b.place_status === "text" || b.tzGuess || !coordinate(b.lat, 90) || !coordinate(b.lon, 180) || !validZone(b.tz || b.timezone)) return null;
+    return {place, city:b.city || null, country:b.country || null, country_code:b.country_code || null, region:b.region || null,
+      lat:+b.lat, lon:+b.lon, tz:b.tz || b.timezone};
+  }
+  function birthPlaceFields(text, geo, old){
+    const place = text.trim() || null, selected = place && geo?.place === place ? geo : null;
+    const same = place && birthPlaceText(old) === place;
+    const fields = {place, place_status:selected ? "selected" : (place ? "text" : null),
+      city:selected?.city || (same && old.city) || null, country:selected?.country || (same && old.country) || null,
+      country_code:selected?.country_code || (same && old.country_code) || null, region:selected?.region || (same && old.region) || null,
+      lat:selected?.lat ?? null, lon:selected?.lon ?? null, tz:selected?.tz || null};
+    if(old && "timezone" in old) fields.timezone = fields.tz;
+    if(old && "tzGuess" in old) fields.tzGuess = false;
+    return fields;
+  }
+  const pickerText = {
+    en:{hint:"Enter a city and country, then choose a match.", loading:"Looking up places…", choose:"Choose the matching city and country.", none:"No places found. Try the local or English city name and country.", fail:"The place list could not load.", text:"Keep as text only", unverified:"Text only. Coordinates and time zone are unconfirmed.", selected:"Selected"},
+    th:{hint:"พิมพ์เมืองและประเทศ แล้วเลือกสถานที่จากรายการ", loading:"กำลังค้นหาสถานที่…", choose:"เลือกเมืองและประเทศที่ตรงกับสถานที่เกิด", none:"ไม่พบสถานที่ ลองพิมพ์ชื่อเมืองเป็นภาษาท้องถิ่นหรือภาษาอังกฤษพร้อมประเทศ", fail:"โหลดรายชื่อสถานที่ไม่ได้", text:"เก็บเป็นข้อความเท่านั้น", unverified:"เก็บเป็นข้อความ ยังไม่ยืนยันพิกัดและเขตเวลา", selected:"เลือกแล้ว"},
+    zh:{hint:"输入城市和国家或地区，然后从列表中选择。", loading:"正在查找地点…", choose:"请选择相符的城市和国家或地区。", none:"未找到地点。请尝试当地或英文城市名，并加上国家或地区。", fail:"无法加载地点列表。", text:"仅保留文字", unverified:"仅保留文字，坐标和时区尚未确认。", selected:"已选择"},
+    zht:{hint:"輸入城市和國家或地區，然後從清單中選擇。", loading:"正在查找地點…", choose:"請選擇相符的城市和國家或地區。", none:"找不到地點。請嘗試當地或英文城市名，並加上國家或地區。", fail:"無法載入地點清單。", text:"僅保留文字", unverified:"僅保留文字，座標和時區尚未確認。", selected:"已選擇"}
+  };
+  let pickerCount = 0;
+  function attachPlaces(input, o = {}){
+    const lang = () => o.lang?.() || "en", words = () => pickerText[lang()] || pickerText.en;
+    const id = "dt-places-" + ++pickerCount;
+    const label = input.closest("label")?.querySelector(":scope > span");
+    if(label){ if(!label.id) label.id = id + "-label"; input.setAttribute("aria-labelledby", label.id); }
     const wrap = document.createElement("div"); wrap.className = "plc"; input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
-    const list = document.createElement("ul"); list.className = "plc-list"; list.setAttribute("role", "listbox"); list.hidden = true; wrap.appendChild(list);
-    const note = document.createElement("small"); note.className = "plc-note"; wrap.appendChild(note);
-    input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list"); input.setAttribute("aria-expanded", "false"); input.autocomplete = "off";
-    let items = [], act = -1;
-    const show = () => { list.textContent = ""; items.forEach((p, i) => { const li = document.createElement("li"); li.setAttribute("role", "option"); li.id = "plc" + i + Math.random().toString(36).slice(2, 5);
-        li.setAttribute("aria-selected", i === act ? "true" : "false"); li.textContent = placeLabel(p, lang());
-        const s = document.createElement("small"); s.textContent = " " + p.lat.toFixed(2) + "°, " + p.lon.toFixed(2) + "° · " + p.tz; li.appendChild(s);
-        li.addEventListener("mousedown", e => { e.preventDefault(); pick(p); }); list.appendChild(li); if(i === act) input.setAttribute("aria-activedescendant", li.id); });
-      list.hidden = !items.length; input.setAttribute("aria-expanded", items.length ? "true" : "false"); };
-    const pick = p => { input.value = placeLabel(p, lang()); items = []; show(); setNote(p); o.onPick && o.onPick({place:input.value, lat:p.lat, lon:p.lon, tz:p.tz}); };
-    const setNote = p => { note.textContent = p ? (o.okText ? o.okText(p) : "✓ " + p.lat.toFixed(2) + "°, " + p.lon.toFixed(2) + "° · " + p.tz) : (o.hint ? o.hint() : ""); };
-    input.addEventListener("input", () => { o.onPick && o.onPick(null); setNote(null);
-      loadPlaces().then(() => { items = searchPlaces(input.value, 8); act = items.length ? 0 : -1; show(); }).catch(() => { note.textContent = o.failText ? o.failText() : "Place list could not load."; }); });
+    const list = document.createElement("ul"); list.className = "plc-list"; list.id = id; list.setAttribute("role","listbox"); list.hidden = true;
+    const note = document.createElement("small"); note.className = "plc-note"; note.id = id + "-note"; note.setAttribute("role","status");
+    const textButton = document.createElement("button"); textButton.type = "button"; textButton.className = "linkbtn plc-text"; textButton.hidden = true;
+    wrap.append(list, note, textButton);
+    input.setAttribute("role","combobox"); input.setAttribute("aria-autocomplete","list"); input.setAttribute("aria-expanded","false");
+    input.setAttribute("aria-controls",id); input.setAttribute("aria-describedby",note.id); input.autocomplete = "off";
+    let items = [], active = -1, request = 0, selected = null, acceptedText = "";
+    function hide(){
+      request++; items = []; active = -1; list.replaceChildren(); list.hidden = true;
+      input.removeAttribute("aria-activedescendant"); input.setAttribute("aria-expanded","false");
+    }
+    function status(message){
+      note.textContent = message;
+      textButton.textContent = words().text;
+      textButton.hidden = !o.allowText || !input.value.trim() || !!selected || acceptedText === input.value.trim();
+    }
+    function setNote(geo, savedText = false){
+      hide(); selected = geo; acceptedText = !geo && savedText ? input.value.trim() : "";
+      if(geo) status(words().selected + " · " + geo.place + " · " + Number(geo.lat).toFixed(2) + "°, " + Number(geo.lon).toFixed(2) + "° · " + geo.tz);
+      else status(acceptedText ? words().unverified : words().hint);
+    }
+    function pick(p){
+      const record = {place:placeLabel(p, lang()), city:p.name, country:country(p.cc, "en"), country_code:p.cc, region:p.region || null, lat:p.lat, lon:p.lon, tz:p.tz};
+      input.value = record.place; setNote(record); o.onPick?.(record);
+    }
+    function show(){
+      const typedCity = placeQuery(input.value).city;
+      list.replaceChildren();
+      items.forEach((p, i) => {
+        const li = document.createElement("li"); li.setAttribute("role","option"); li.id = id + "-" + i; li.setAttribute("aria-selected","false");
+        li.textContent = placeLabel(p, lang());
+        const small = document.createElement("small");
+        const matchedAlias = p.keys[0].includes(typedCity) ? "" : p.aliases.find(alias => fold(alias).includes(typedCity));
+        small.textContent = " · " + [matchedAlias, !p.duplicate && p.region, p.lat.toFixed(3) + "°, " + p.lon.toFixed(3) + "°", p.tz].filter(Boolean).join(" · ");
+        li.appendChild(small); li.addEventListener("pointerdown", e => e.preventDefault());
+        li.addEventListener("click", e => { e.preventDefault(); pick(p); }); list.appendChild(li);
+      });
+      list.hidden = !items.length; input.setAttribute("aria-expanded", String(!!items.length));
+    }
+    async function suggest(){
+      hide(); if(!input.value.trim() || selected) return;
+      const seq = request;
+      if(!PLACES) status(words().loading);
+      try{
+        await loadPlaces(); if(seq !== request || document.activeElement !== input) return;
+        items = searchPlaces(input.value); show();
+        const detail = items.length ? words().choose : words().none;
+        status(acceptedText ? words().unverified + " " + detail : detail);
+      }catch{ if(seq === request) status(words().fail); }
+    }
+    input.addEventListener("input", () => { selected = null; acceptedText = ""; o.onPick?.(null); status(words().hint); suggest(); });
+    input.addEventListener("focus", () => { if(input.value.trim()) suggest(); else loadPlaces().catch(() => {}); });
+    input.addEventListener("blur", hide);
     input.addEventListener("keydown", e => {
-      if(list.hidden) return;
-      if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; show(); }
-      else if(e.key === "Enter" && act >= 0){ e.preventDefault(); pick(items[act]); }
-      else if(e.key === "Escape"){ items = []; show(); }
+      if(e.isComposing || list.hidden) return;
+      if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); hide(); }
+      else if(e.key === "Enter" && active >= 0){ e.preventDefault(); pick(items[active]); }
+      else if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+        e.preventDefault(); if(active >= 0) list.children[active].setAttribute("aria-selected","false");
+        active = e.key === "ArrowDown" ? (active + 1) % items.length : (active <= 0 ? items.length - 1 : active - 1);
+        const row = list.children[active]; row.setAttribute("aria-selected","true"); input.setAttribute("aria-activedescendant",row.id); row.scrollIntoView({block:"nearest"});
+      }
     });
-    input.addEventListener("blur", () => setTimeout(() => { items = []; show(); }, 120));
-    input.addEventListener("focus", () => loadPlaces().catch(() => {}));
-    return {setNote:(geo) => setNote(geo && isFinite(geo.lat) ? {lat:geo.lat, lon:geo.lon, tz:geo.tz} : null)};
+    textButton.addEventListener("click", e => { e.preventDefault(); input.focus(); setNote(null, true); });
+    setNote(null);
+    return {setNote, acceptsSave(){
+      if(!input.value.trim() || selected?.place === input.value.trim() || acceptedText === input.value.trim()) return true;
+      input.focus(); suggest(); return false;
+    }};
   }
-  /* for birth details saved before places had coordinates: best guess from the text (largest matching place) */
-  function resolvePlace(text){ return loadPlaces().then(() => { const r = searchPlaces(text, 1)[0]; return r ? {place:text, lat:r.lat, lon:r.lon, tz:r.tz, guessed:placeLabel(r, "en")} : null; }); }
 
-  root.DTChart = {BODIES, compute, positions, transitsAt, transitWindow, transitSpans, loadPlaces, searchPlaces, attachPlaces, resolvePlace, placeLabel, localToUtc, tzOffsetMin, houseOf, aspectBetween, signOf, norm, sep,
+  root.DTChart = {BODIES, compute, positions, dateSignOptions, dateSectorOptions, transitsAt, transitWindow, transitSpans, loadPlaces, searchPlaces, attachPlaces, resolvePlace, birthPlaceText, birthPlaceFields, savedPlace, placeLabel, localToUtc, tzOffsetMin, houseOf, aspectBetween, signOf, norm, sep,
     RULER, TRAD_RULER, ELEM, MODE, meanNode, angles, version:"natal-1.0 (Astronomy Engine 2.1.19, Placidus, mean node)"};
 })(typeof window !== "undefined" ? window : globalThis);

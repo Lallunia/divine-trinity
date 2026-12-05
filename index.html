@@ -317,7 +317,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sky .asp-ln{stroke-width:1.7}
 </style>
 <script>/* login.html "Continue as visitor" → open Home in Visitor mode */
-if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.home")||"{}")||{};h.persona="visitor";localStorage.setItem("dt.home",JSON.stringify(h));}catch(e){}history.replaceState(null,"",location.pathname+location.search);}</script>
+if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+location.search);</script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -476,7 +476,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
             </details>
             <div class="composer"><textarea id="ask-q" rows="2" data-i18n-ph="askPh" aria-label="Your question"></textarea><button class="btn" type="button" id="ask-send" data-i18n="askReview">Review request</button></div>
             <div class="ask-topics" id="ask-topics"></div>
-            <label class="ask-ctx"><span class="switch"><input type="checkbox" id="ask-ctx" checked><span></span></span><span data-i18n="askCtx">Use my permitted personal context</span></label>
+            <label class="ask-ctx"><span class="switch"><input type="checkbox" id="ask-ctx"><span></span></span><span data-i18n="askCtx">Use my permitted personal context</span></label>
             <p class="note" data-i18n="askNote">AI-assisted symbolic guidance. Your decisions remain your own.</p>
           </div>
         </div>
@@ -653,9 +653,9 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
   <h2 id="setTitle" data-i18n="settings">SETTINGS</h2>
   <div class="sgroup">
     <div class="row"><span data-i18n="language">Language</span><div class="seg" id="s-lang"><button type="button" data-v="en">English</button><button type="button" data-v="th" class="th">ไทย</button><button type="button" data-v="zh">简体</button><button type="button" data-v="zht">繁體</button></div></div>
-    <div class="row"><span data-i18n="motionCtl">Tilt with iPhone motion</span><span class="switch"><input type="checkbox" id="s-motion"><span></span></span></div>
-    <div class="row"><span data-i18n="autoFloat">Automatic floating</span><span class="switch"><input type="checkbox" id="s-float" checked><span></span></span></div>
-    <div class="row"><span data-i18n="reducedMotion">Reduced motion</span><span class="switch"><input type="checkbox" id="s-reduced"><span></span></span></div>
+    <div class="row"><label for="s-motion" data-i18n="motionCtl">Tilt with iPhone motion</label><span class="switch"><input type="checkbox" id="s-motion"><span></span></span></div>
+    <div class="row"><label for="s-float" data-i18n="autoFloat">Automatic floating</label><span class="switch"><input type="checkbox" id="s-float" checked><span></span></span></div>
+    <div class="row"><label for="s-reduced" data-i18n="reducedMotion">Reduced motion</label><span class="switch"><input type="checkbox" id="s-reduced"><span></span></span></div>
   </div>
   <div class="sgroup">
     <div class="row"><span data-i18n="gPreset">Graphics preset</span></div>
@@ -693,8 +693,9 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
       <input type="time" id="gf-time" aria-label="Birth time"><small id="gf-unk" data-i18n="gfUnknownNote">Birth time unknown: Ascendant and houses are not used.</small></div>
     <label class="gf-f"><span data-i18n="gfPlace">Birth place (optional)</span><input type="text" id="gf-place" data-i18n-ph="gfPlacePh" autocomplete="off"></label>
     <label class="gf-f"><span data-i18n="gfNick">Nickname (optional)</span><input type="text" id="gf-nick" autocomplete="off"></label>
+    <label class="gf-f"><span data-i18n="personalGoalLabel">What would you like to nurture? (optional)</span><select id="gf-goal" class="personal-select" aria-describedby="gf-goal-hint"></select><small id="gf-goal-hint" data-i18n="personalGoalHint"></small></label>
     <div class="gf-act"><button class="btn" type="submit" data-i18n="gfGo">Reveal my card</button><button class="btn ghost" type="button" id="gf-later" data-i18n="gfLater">Do this later</button></div>
-    <p class="note" data-i18n="gfStored">Stored only in this browser for the preview.</p>
+    <p class="note" data-i18n="gfStored">Your birth details stay in this browser as a guest. Creating an account carries them and your first card into your profile.</p>
   </form>
 </div>
 
@@ -726,8 +727,11 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 <script src="natal.js?v=1"></script>
 <script src="astrotools.js?v=1"></script>
 <script src="astromore.js?v=1"></script>
+<script src="personal-trinity.js"></script>
 <script src="horoscope.js?v=1"></script>
+<script src="identity.js"></script>
 <script src="zht-runtime.js?v=1"></script>
+<script src="reading-history.js"></script>
 <script>
 (() => {
 "use strict";
@@ -858,10 +862,42 @@ const T = {
 
 /* ================= STATE ================= */
 const reduceOS = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const store = {
-  get(k,d){ try{ const v = localStorage.getItem("dt."+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
-  set(k,v){ try{ localStorage.setItem("dt."+k, JSON.stringify(v)); }catch(e){} }
+// Keep member drafts separate on shared devices. On an auth change the page's
+// in-memory journal, drawing table and open consultation are reset together.
+const devicePrivateKeys = new Set(["academy","calendar","daily","divination","explore","fsPlan","manifest","practice","savedAff","tarot","tarotExtra","tarotHist","tarotLive","tarotQ","wall"]);
+function deviceOwner(){
+  try{ return JSON.parse(localStorage.getItem("dt.auth") || "null")?.user?.id || "guest"; }catch{ return "guest"; }
+}
+const initialDeviceOwner = deviceOwner();
+const devicePrefix = "dt.private." + initialDeviceOwner + ".";
+const deviceKey = k => devicePrivateKeys.has(k) ? devicePrefix + k : "dt." + k;
+const scopeMatches = owner => owner === initialDeviceOwner && owner === deviceOwner();
+function ownedDeviceKey(key, owner){
+  return key === "dt.home:" + owner || key.startsWith("dt.private." + owner + ".");
+}
+window.DTDeviceRecords = {
+  belongsTo:ownedDeviceKey, current:scopeMatches,
+  async clear(owner){
+    if(!scopeMatches(owner)) return false;
+    Object.keys(localStorage).filter(key => ownedDeviceKey(key, owner)).forEach(key => localStorage.removeItem(key));
+    await idb.del();
+    return true;
+  }
 };
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem(deviceKey(k)); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem(deviceKey(k), JSON.stringify(v)); }catch(e){} }
+};
+let reloadingOwner = false;
+function checkDeviceOwner(owner){
+  if(owner === initialDeviceOwner || reloadingOwner) return;
+  reloadingOwner = true;
+  document.body.style.visibility = "hidden";
+  setTimeout(() => location.reload(), 0);
+}
+// auth.js loads after the main page script. Native storage events also cover a different tab.
+addEventListener("DOMContentLoaded", () => window.DTAuth?.onChange((event,session) => checkDeviceOwner(session?.user?.id || "guest")));
+addEventListener("storage", event => { if(event.key === "dt.auth" || event.key === null) checkDeviceOwner(deviceOwner()); });
 const S = Object.assign({lang:"en", holo:0.6, particles:1, anim:1, float:true, reduced:reduceOS, motion:false}, store.get("prefs",{}));
 S.motion = false; // always needs a fresh user gesture
 const saveS = () => store.set("prefs", {lang:S.lang, holo:S.holo, particles:S.particles, anim:S.anim, float:S.float, reduced:S.reduced});
@@ -1145,7 +1181,29 @@ function tiltFor(slot, st, isActive, now){
   card.style.setProperty("--hyp", st.hyp.toFixed(3));
   card.style.setProperty("--ang", (Math.atan2(st.py-50, st.px-50)*57.3 + 90).toFixed(1));
 }
-let currentView = "home";
+let currentView = "home", routeReady = false, restoringRoute = false;
+function writeViewRoute(v){
+  if(v === "library" && location.hash.startsWith("#lib")) return;
+  if(v === "tools" && location.hash.startsWith("#tools")) return;
+  const detailByView = {manifest:MF.tab, practice:PR.m, universe:UNI.page};
+  const detail = detailByView[v] ? "/" + detailByView[v] : "";
+  const hash = v === "library" ? "#lib" : "#view/"+v+detail;
+  if(location.hash !== hash) history.pushState(null,"",hash);
+}
+function restoreViewRoute(){
+  if(!routeReady || location.hash.startsWith("#lib")) return;
+  if(location.hash.startsWith("#tools")){ window.DTTools?.restoreRoute(); return; }
+  const [, view, part] = location.hash.split("/");
+  const v = location.hash.startsWith("#view/") && /^[a-z]+$/.test(view || "") && document.getElementById("v-"+view) ? view : location.hash === "#founder" ? "founder" : "home";
+  restoringRoute = true;
+  try {
+    if(v === "universe") UNI.page = UGROUPS.some(([, pages]) => pages.includes(part)) ? part : null;
+    if(v === "practice" && Object.hasOwn(PRM,part)) PR.m=part;
+    if(v === "manifest" && [...document.querySelectorAll("#mf-tabs button")].some(b=>b.dataset.t===part)){ MF.tab=part; saveMF(); renderMF(); }
+    showView(v);
+  } finally { restoringRoute = false; }
+}
+addEventListener("hashchange",restoreViewRoute);
 function frame(now){
   if(!document.hidden){
     if(currentView === "collection") CARDS.forEach((_,i) => tiltFor(slots[i], cardState[i], i===sel, now));
@@ -1714,7 +1772,7 @@ $("#s-restore").addEventListener("click", async () => { await idb.del(); await P
 
 /* imported artwork in IndexedDB (optional, device-local) */
 const idb = {
-  open(){ return new Promise((res) => { try { const r = indexedDB.open("divine-trinity", 1); r.onupgradeneeded = () => r.result.createObjectStore("art"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } }); },
+  open(){ return new Promise((res) => { try { const r = indexedDB.open("divine-trinity-art-" + initialDeviceOwner, 1); r.onupgradeneeded = () => r.result.createObjectStore("art"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } }); },
   async put(k, blob){ const db = await this.open(); if(!db) return; return new Promise(res => { try { const tx = db.transaction("art","readwrite"); tx.objectStore("art").put(blob, k); tx.oncomplete = res; tx.onerror = res; } catch(e){ res(); } }); },
   async all(){ const db = await this.open(); if(!db) return {}; return new Promise(res => { const out = {}; try { const tx = db.transaction("art","readonly"); const st = tx.objectStore("art"); const rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if(c){ out[c.key] = c.value; c.continue(); } else res(out); }; rq.onerror = () => res(out); } catch(e){ res(out); } }); },
   async del(){ const db = await this.open(); if(!db) return; return new Promise(res => { try { const tx = db.transaction("art","readwrite"); tx.objectStore("art").clear(); tx.oncomplete = res; tx.onerror = res; } catch(e){ res(); } }); }
@@ -1748,8 +1806,10 @@ function setLang(l){
 function showView(v){
   if(v === "founder" && H.persona !== "founder"){ toast(t("founderOnly")); v = "home"; if(location.hash === "#founder") history.replaceState(null, "", location.pathname + location.search); }
   const prevView = currentView; currentView = v;
+  if(routeReady && !restoringRoute) writeViewRoute(v);
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-"+v));
   const navV = (v === "studio" || v === "collection" || v === "founder") ? "universe" : v === "daily" ? "manifest" : (v === "tarot" || v === "practice" || v === "academy" || v === "divination" || v === "library" || v === "tools") ? "explore" : v === "calendar" ? "home" : v;
+  if(v === "manifest") renderMF();
   if(v === "universe") renderUniverse();
   if(v === "account" && window.DTAccount) DTAccount.render();
   if(v === "tarot") renderTarot();
@@ -2152,9 +2212,33 @@ function SkyChart(svg, {interactive=true, onSelect=null, swipe=false, onSwipe=nu
 }
 
 /* ---------- state ---------- */
-const H = Object.assign({persona:"member", trio:["MA14","MA01","MA03"], history:[], sel:2, guestRevealed:false, view:{}, topic:"abundance", flipped:[false,false,false]}, store.get("home", {}));
-H.flipped = [false,false,false];
-const saveH = () => store.set("home", {persona:H.persona, trio:H.trio, trioKey:H.trioKey || null, history:H.history.slice(-30), sel:H.sel, guestRevealed:H.guestRevealed, guest:H.guest || null, view:H.view, topic:H.topic});
+const storedSession = store.get("auth", null);
+let homeOwner = storedSession?.user?.id || null;
+const homeKey = id => "home:" + (id || "guest");
+function readHome(id){
+  const defaults = {persona:id ? "member" : "visitor", trio:["MA14","MA01","MA03"], history:[], sel:0,
+    guestRevealed:false, guest:null, originals:null, identityNotes:{}, trioKey:null, view:{}, topic:"abundance"};
+  let saved = store.get(homeKey(id), null), legacyGuest = false;
+  if(!id && !saved && !store.get("guestHomeMigrated",false)){
+    const old = store.get("home", null);
+    // Migrate only the reveal and inputs a guest actually supplied. Older unscoped histories had no owner.
+    if(old?.persona === "visitor" && old.guestRevealed && old.guest?.date && old.trio?.[0]){
+      const first = old.originals?.[0];
+      saved = {guest:old.guest, guestRevealed:true, trio:[old.trio[0],...defaults.trio.slice(1)],
+        originals:DTIdentity.valid(first,0) ? [first] : null};
+      legacyGuest = !saved.originals;
+      store.set(homeKey(null), saved);
+    }
+    store.set("guestHomeMigrated",true);
+  }
+  if(!id && saved?.guestRevealed && saved.guest?.date && saved.trio?.[0] && !DTIdentity.valid(saved.originals?.[0],0)) legacyGuest = true;
+  return Object.assign(defaults, saved || {}, {flipped:[false,false,false], legacyGuest, identityNotes:saved?.identityNotes || {}});
+}
+const H = readHome(homeOwner);
+function saveH(){
+  const {persona, trio, originals, identityNotes, guestRevealed, guest, view, topic, sel} = H;
+  store.set(homeKey(homeOwner), {localOwner:homeOwner || "guest", persona, trio, originals, identityNotes, history:H.history.slice(-30), sel, guestRevealed, guest, view, topic});
+}
 const DECK = {cards:[], byId:{}, back:null, meanings:{}, loc:{}, titleId:null};
 // Rarity tiers, one full tarot deck each (Bow's collection roadmap). Every card takes its deck's tier.
 const DECK_TIERS = ["Common","Rare","Epic","Legendary","Mythic","Divine"];
@@ -2164,7 +2248,7 @@ const MEAN_LANG_P = {};
 function loadMeanLang(l){
   if(l === "en" || MEAN_LANG_P[l] || !DECK.titleId) return MEAN_LANG_P[l];
   return MEAN_LANG_P[l] = fetch("deck/meanings-" + l + ".json?v=1").then(r => r.json()).then(list => { const o = {}; list.forEach(m => { const id = DECK.titleId[m.name]; if(id) o[id] = m; }); DECK.loc[l] = o;
-    if(currentView === "tarot") renderTarot(); else if(currentView === "universe") renderUniverse(); }).catch(() => { delete MEAN_LANG_P[l]; });
+    if(currentView === "tarot") renderTarot(); else if(currentView === "universe") renderUniverse(); else if(currentView === "home") renderAff(); }).catch(() => { delete MEAN_LANG_P[l]; });
 }
 function cardMean(id){ const L = DECK.loc[S.lang]; return (L && L[id]) || DECK.meanings[id]; }
 const LEGACY = {MA14:0, MA01:1, MA03:2}; // deck id -> existing CARDS index (approved affirmation library)
@@ -2281,12 +2365,14 @@ function buildCards(){
     const locked = vis && i > 0;
     const hidden = vis && i === 0 && !H.guestRevealed;
     const id = H.trio[i];
+    const example = !vis && !DTIdentity.valid(H.originals?.[i], i);
     const wrap = document.createElement("div"); wrap.className = "hcard" + (locked ? " locked" : "") + (hidden || H.flipped[i] ? " flipped" : "");
     wrap.style.setProperty("--fd", (-i*2.3)+"s");
     wrap.setAttribute("aria-current", (!locked && H.sel === i) ? "true" : "false");
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "hc-btn";
     const info = cardInfo(id);
-    btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${t("tapReveal")}` : `${roleName(i)}: ${info.title}`);
+    const title = example ? tf("personalExampleTitle", {card:info.title}) : info.title;
+    btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${t("tapReveal")}` : `${roleName(i)}: ${title}`);
     btn.innerHTML = `<div class="hc-float"><div class="hc-tilt"><div class="hc-spin"><div class="hc-face hc-front"><img alt="" draggable="false"><div class="hc-holo"></div></div><div class="hc-face hc-back"><img alt="" draggable="false"><div class="hc-holo"></div></div></div></div></div><div class="hc-shadow"></div>`;
     if(locked){ btn.innerHTML = `<div class="hc-locked"></div>`; btn.firstChild.textContent = t("lockedCard"); btn.disabled = false; }
     else {
@@ -2294,7 +2380,7 @@ function buildCards(){
       btn.querySelector(".hc-back img").src = back;
     }
     const role = document.createElement("div"); role.className = "hc-role" + (S.lang==="th"?" th":""); role.textContent = roleName(i);
-    const nm = document.createElement("div"); nm.className = "hc-name"; nm.textContent = locked ? "" : hidden ? t("tapReveal") : info.title;
+    const nm = document.createElement("div"); nm.className = "hc-name"; nm.textContent = locked ? "" : hidden ? t("tapReveal") : title;
     wrap.append(btn, role, nm);
     btn.addEventListener("click", () => onCard(i));
     btn.addEventListener("pointermove", e => { const r = btn.getBoundingClientRect(); const st = hState[i]; st.ptr = true; st.nx = (e.clientX - r.left)/r.width; st.ny = (e.clientY - r.top)/r.height; });
@@ -2305,7 +2391,7 @@ function buildCards(){
 function onCard(i){
   if(isVisitor()){
     if(i > 0){ toast(t("lockedCard")); return; }
-    if(!H.guestRevealed){ if(H.guest && H.guest.date){ H.guestRevealed = true; H.sel = 0; saveH(); buildCards(); renderAff(); } else openGuestForm(); return; }
+    if(!H.guestRevealed){ if(DTIdentity.valid(H.originals?.[0], 0)){ H.guestRevealed = true; H.sel = 0; saveH(); buildCards(); renderAff(); } else openGuestForm(); return; }
   }
   if(H.sel !== i){ H.sel = i; saveH(); hEls.forEach((w,j) => w.setAttribute("aria-current", j===i && !w.classList.contains("locked") ? "true" : "false")); renderAff(); return; }
   H.flipped[i] = !H.flipped[i]; hEls[i].classList.toggle("flipped", H.flipped[i]);
@@ -2315,20 +2401,52 @@ function onCard(i){
 const affOffset = {};
 function hashStr(s){ let h = 2166136261; for(const ch of s){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function affFor(id){ const li = LEGACY[id]; if(li == null) return null; const n = CARDS[li].aff.length; const base = hashStr(today() + id) % n; return {li, a:(base + (affOffset[id]||0) % n + n) % n}; }
-let rematchArm = 0;
+function personalCardText(id){
+  const f = affFor(id);
+  if(f){
+    const [en, th] = CARDS[f.li].aff[f.a];
+    const language = S.lang === "th" ? "th" : "en";
+    return {kind:"affirmation", id, language, text:language === "th" ? th : en, en, th};
+  }
+  const localized = DECK.loc[S.lang]?.[id]?.question;
+  const text = localized || DECK.meanings[id]?.question;
+  return text ? {kind:"reflection", id, language:localized ? S.lang : "en", text} : null;
+}
+function personalLanguageLabel(language){
+  if(!language || S.lang === language) return "";
+  if(language === "en") return t("personalEnglishOriginal");
+  return new Intl.DisplayNames([HTML_LANG[S.lang]], {type:"language"}).of(HTML_LANG[language]);
+}
+function savedPersonalText(record){
+  if(record.text && HTML_LANG[record.language]) return record;
+  if(record.reflection){
+    // Older versions saved the interface locale even if the translation had not loaded.
+    const language = record.reflection === DECK.meanings[record.id]?.question ? "en" : record.language;
+    return {kind:"reflection", text:record.reflection, language:HTML_LANG[language] ? language : null};
+  }
+  // Old saves held a pair and did not record which language the visitor selected.
+  const language = (S.lang === "th" || !record.en) && record.th ? "th" : "en";
+  return {kind:"affirmation", language, text:record[language]};
+}
+let displayedPersonalText = null;
 function renderAff(){
-  const q = $("#h-affText"), meta = $("#h-affMeta"), act = $("#h-affAct");
+  const q = $("#h-affText"), meta = $("#h-affMeta"), act = $("#h-affAct"), title = $("#h-affbox > .h-eyebrow");
   const vis = isVisitor();
   const i = vis ? 0 : H.sel; const id = H.trio[i];
-  q.classList.toggle("th", S.lang==="th"); meta.classList.toggle("th", S.lang==="th");
+  displayedPersonalText = null;
+  q.removeAttribute("lang"); meta.classList.toggle("th", S.lang==="th");
+  title.textContent = t("hAffHead");
   if(vis && !H.guestRevealed){ q.textContent = t("guestAff"); q.className = "none" + (S.lang==="th"?" th":""); meta.textContent = ""; act.hidden = true; }
   else {
-    const f = affFor(id); act.hidden = false;
-    if(f){ q.className = S.lang==="th" ? "th" : ""; q.textContent = S.lang==="th" ? affText(f.li, f.a) : `“${affText(f.li, f.a)}”`; }
-    else { q.className = "none" + (S.lang==="th"?" th":""); q.textContent = t("noAff"); }
-    meta.textContent = `${roleName(i)} · ${cardInfo(id).title}`;
-    $("#h-affPrev").disabled = $("#h-affNext").disabled = !f;
-    $("#h-affSave").disabled = $("#h-affCopy").disabled = !f;
+    const entry = personalCardText(id);
+    act.hidden = false;
+    q.textContent = entry?.text || t("noAff");
+    q.className = (entry?.language || S.lang) === "th" ? "th" : "";
+    if(entry){ q.lang = HTML_LANG[entry.language]; displayedPersonalText = {...entry, role:i}; }
+    if(entry?.kind === "reflection") title.textContent = t("cardReflection");
+    meta.textContent = [roleName(i), cardInfo(id).title, personalLanguageLabel(entry?.language)].filter(Boolean).join(" · ");
+    $("#h-affPrev").disabled = $("#h-affNext").disabled = entry?.kind !== "affirmation";
+    $("#h-affSave").disabled = $("#h-affCopy").disabled = !entry;
   }
   renderWhy(); updDailyLink();
 }
@@ -2337,41 +2455,21 @@ function renderWhy(){
   const det = $("#h-why"); det.classList.toggle("th", S.lang==="th");
   det.hidden = vis && !H.guestRevealed;
   const head = $("#h-whyHead"); head.textContent = tf("whyHead", {card:cardInfo(id).title}) + " ";
-  const tg = document.createElement("span"); tg.className = "tag soft"; tg.textContent = myWhy(id, i) ? t("myTag") : t("hSample"); head.appendChild(tg);
   const body = $("#h-whyBody"); body.textContent = "";
-  const p = document.createElement("p");
-  if(myWhy(id, i)) p.textContent = myWhy(id, i);
-  else if(T.en["why"+id]) p.textContent = t("why"+id);
-  else { const m = cardMean(id); p.textContent = t("whyOther") + " " + (m ? m.upright : ""); }
-  body.appendChild(p);
+  appendAssignmentReason(head, body, id, i);
   const r = document.createElement("p"); r.className = "rule"; r.textContent = vis ? t("whyGuest") : t("whyRule"); body.appendChild(r);
   if(vis && H.guest){ const gp = el("p", "rule"); gp.textContent = [H.guest.nick, H.guest.date, H.guest.tmode === "unknown" ? t("gfUnknownNote") : (H.guest.time || "") + " (" + t(H.guest.tmode === "exact" ? "gfExact" : "gfApprox") + ")", H.guest.place].filter(Boolean).join(" · "); body.appendChild(gp); }
-  if(!vis){
-    const row = document.createElement("div"); row.className = "wrow";
-    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (rematchArm ? " confirm" : ""); b.textContent = rematchArm ? t("rematchConfirm") : t("rematch");
-    b.onclick = () => { if(!rematchArm){ rematchArm = setTimeout(() => { rematchArm = 0; renderWhy(); }, 5000); renderWhy(); $("#h-whyBody .chip").focus(); return; } clearTimeout(rematchArm); rematchArm = 0; rematch(H.sel); };
-    row.appendChild(b);
-    if(H.trio.join() !== baseTrio().join()){ const rs = document.createElement("button"); rs.type = "button"; rs.className = "chip"; rs.textContent = MYC.trio ? t("restoreMine") : t("restoreTrio"); rs.onclick = () => { H.trio = baseTrio(); H.history.push({at:Date.now(), restore:true}); saveH(); buildCards(); renderAff(); toast(t("toastRestore")); }; row.appendChild(rs); }
-    body.appendChild(row);
-  }
+  if(!vis && DTIdentity.valid(H.originals?.[i], i)) body.appendChild(el("p", "rule", t("identityStable")));
 }
-/* H204: three distinct identities, also after a single-role rematch */
-function rematch(i){
-  if(!DECK.cards.length) return;
-  const others = new Set(H.trio.filter((_,j) => j !== i));
-  const pool = DECK.cards.filter(c => !others.has(c.id) && c.id !== H.trio[i]);
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  const from = H.trio[i]; H.trio[i] = pick.id;
-  if(new Set(H.trio).size !== 3){ H.trio[i] = from; return; } // guard (should never trigger)
-  H.history.push({at:Date.now(), role:i, from, to:pick.id}); H.flipped[i] = false; saveH();
-  buildCards(); renderAff();
-  hEls[i].classList.add("pulse"); setTimeout(() => hEls[i] && hEls[i].classList.remove("pulse"), 1100);
-  toast(tf("toastRematch", {role:roleName(i), card:pick.title}));
-}
-$("#h-affPrev").addEventListener("click", () => { const id = H.trio[H.sel]; affOffset[id] = (affOffset[id]||0) - 1; renderAff(); });
-$("#h-affNext").addEventListener("click", () => { const id = H.trio[H.sel]; affOffset[id] = (affOffset[id]||0) + 1; renderAff(); });
-$("#h-affSave").addEventListener("click", () => { const id = H.trio[isVisitor()?0:H.sel]; const f = affFor(id); if(!f) return; const list = store.get("savedAff", []); list.push({id, role:isVisitor()?0:H.sel, en:CARDS[f.li].aff[f.a][0], th:CARDS[f.li].aff[f.a][1], at:Date.now()}); store.set("savedAff", list.slice(-100)); toast(t("savedAff")); });
-$("#h-affCopy").addEventListener("click", async () => { const id = H.trio[isVisitor()?0:H.sel]; const f = affFor(id); if(!f) return; const txt = affText(f.li, f.a);
+$("#h-affPrev").addEventListener("click", () => { const id = H.trio[isVisitor() ? 0 : H.sel]; affOffset[id] = (affOffset[id]||0) - 1; renderAff(); });
+$("#h-affNext").addEventListener("click", () => { const id = H.trio[isVisitor() ? 0 : H.sel]; affOffset[id] = (affOffset[id]||0) + 1; renderAff(); });
+$("#h-affSave").addEventListener("click", () => {
+  if(!displayedPersonalText) return;
+  const list = store.get("savedAff", []);
+  list.push({...displayedPersonalText, at:Date.now()});
+  store.set("savedAff", list.slice(-100)); toast(t(displayedPersonalText.kind === "affirmation" ? "savedAff" : "savedReflection"));
+});
+$("#h-affCopy").addEventListener("click", async () => { const txt = displayedPersonalText?.text; if(!txt) return;
   try{ await navigator.clipboard.writeText(txt); toast(t("copied")); } catch(e){ const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); toast(t("copied")); }catch(_){} ta.remove(); } });
 $("#h-affStudio").addEventListener("click", () => { const id = H.trio[isVisitor() ? 0 : H.sel]; openStudioFor(id, affFor(id)); });
 
@@ -2479,8 +2577,15 @@ $$("#h-persona button").forEach(b => b.addEventListener("click", () => {
 }));
 /* Called by the account script below once Supabase has answered (and on every sign-in / sign-out). */
 window.DTAccess = {
-  set(signedIn, owner){
-    const before = H.persona;
+  set(signedIn, owner, userId){
+    const before = H.persona, nextOwner = signedIn ? userId : null;
+    if(homeOwner !== nextOwner){
+      homeOwner = nextOwner;
+      Object.assign(H, readHome(homeOwner));
+      ACCESS.founderWanted = H.persona === "founder";
+      MYC.key = null; MYC.chart = null; MYC.birth = null; MYC.trio = null;
+      myRefresh();
+    }
     ACCESS.signedIn = !!signedIn; ACCESS.owner = !!(signedIn && owner);
     if(ACCESS.owner && ACCESS.founderWanted && H.persona !== "founder") H.persona = "founder";
     else if(!ACCESS.signedIn && H.persona !== "visitor"){ H.persona = "visitor"; saveH(); }
@@ -2536,7 +2641,8 @@ async function homeInit(){
     DECK.cards = deck.cards; DECK.back = deck.back; deck.cards.forEach(c => DECK.byId[c.id] = c);
     (mean||[]).forEach(m => { const c = deck.cards.find(x => x.title === m.name); if(c) DECK.meanings[c.id] = m; });
     DECK.titleId = {}; deck.cards.forEach(c => DECK.titleId[c.title] = c.id); loadMeanLang(S.lang);
-    H.trio = H.trio.filter(id => DECK.byId[id]); if(H.trio.length !== 3 || new Set(H.trio).size !== 3) H.trio = ["MA14","MA01","MA03"];
+    H.trio = H.trio.filter(id => DECK.byId[id]); if(H.trio.length !== 3) H.trio = ["MA14","MA01","MA03"];
+    myRefresh();
     buildCards(); renderAff(); renderMF(); renderExplore(); renderUniverse();
   }catch(e){ /* deck unavailable: legacy artwork already shown */ }
   const bt = $("#boot"); if(bt){ bt.classList.add("done"); setTimeout(() => bt.remove(), 700); }
@@ -2568,7 +2674,7 @@ const TRAD = [
   {id:"vedic", g:"ॐ", acc:"#D8B5AA", name:{zh:"吠陀占星", zht:"吠陀占星", en:"Vedic Astrology", th:"โหราศาสตร์พระเวท"}, region:"south", lat:22, lon:79,
    m:[["Janma Kundali","Vedic birth chart, North or South Indian style"],["Nakshatras","The 27 lunar mansions"],["Divisional Charts","Vargas such as D9 Navamsa"],["Dashas","Planetary periods"]]},
   {id:"tarot", g:"✧", acc:"#DCD5FF", name:{zh:"塔罗与占卜", zht:"塔羅與占卜", en:"Tarot & Divination", th:"ไพ่ทาโรต์และการพยากรณ์"}, region:"west", lat:45, lon:12,
-   m:[["Tarot","Celestial Genesis, 78 cards"],["Oracle Cards","Intuitive guidance decks"],["Lenormand","36-card European tradition"],["Runes","Norse symbols"]]},
+   m:[["Tarot","78-card reading"],["Oracle Cards","Intuitive guidance decks"],["Lenormand","36-card European tradition"],["Runes","Norse symbols"]]},
   {id:"numerology", g:"九", acc:"#AFCBD9", name:{zh:"数字命理", zht:"數字命理", en:"Numerology", th:"เลขศาสตร์"}, region:"world", lat:38, lon:23,
    m:[["Pythagorean Numerology","Life path and core numbers"],["Chaldean Numerology","Name vibrations"],["Destiny Matrix","Numbers and Tarot archetypes in one map"]]},
   {id:"fengshui", g:"☯", acc:"#9DBFAC", name:{zh:"风水", zht:"風水", en:"Feng Shui", th:"ฮวงจุ้ย"}, region:"east", lat:30, lon:118,
@@ -2614,7 +2720,7 @@ function openMethod(tr, name){
 }
 function methodChip(tr, m){
   const b = el("button", "ex-chip"); b.type = "button"; b.style.setProperty("--acc", tr.acc);
-  const n = el("b", null, m[0]); const d = el("small", null, m[1]); b.append(n, d);
+  const n = el("b", null, m[0]); const d = el("small", null, m[0] === "Tarot" ? activeDeckName() + " · 78" : m[1]); b.append(n, d);
   b.onclick = () => openMethod(tr, m[0]); return b;
 }
 function tradRow(tr, open){
@@ -2654,7 +2760,7 @@ function renderExplore(openId){
     const lib = window.DTLibrary && DTLibrary.E.aries && window.DTLibText && DTLibText.en ? DTLibrary.search(q).slice(0, 40) : [];
     if(!lib.length){
       PLANETS.forEach(p => { const nm = t("planets")[p.k]; if((nm[0] + " " + T.en.planets[p.k][0]).toLowerCase().includes(q)) hits.push([TRAD[0], [p.g + VS + " " + nm[0], nm[1]]]); });
-      (DECK.cards || []).forEach(c => { if(c.title.toLowerCase().includes(q)) hits.push([TRAD[4], [c.title, "Celestial Genesis · " + c.group]]); });
+      (DECK.cards || []).forEach(c => { if(c.title.toLowerCase().includes(q)) hits.push([TRAD[4], [c.title, activeDeckName() + " · " + c.group]]); });
     }
     const n = hits.length + lib.length;
     pane.appendChild(el("h2", "ex-h", n ? tf("exHits", {n}) : t("exNoHits")));
@@ -2791,10 +2897,100 @@ const ASK_M = [
   {k:"tarot", g:"✧", acc:"#DCD5FF", n:"Tarot"}, {k:"numerology", g:"九", acc:"#AFCBD9", n:"Numerology"}, {k:"fengshui", g:"☯", acc:"#9DBFAC", n:"Feng Shui"},
   {k:"oracle", g:"☾", acc:"#C9B8E8", n:"Oracle cards", card:true}, {k:"lenormand", g:"♣", acc:"#B9C7E6", n:"Lenormand", card:true}];
 const ASK_REC = {love:["western","tarot"], career:["western","bazi","tarot"], ab:["bazi","numerology","fengshui"], self:["western","vedic","thai"]};
-const ASKS = Object.assign({mode:"smart", methods:["western","bazi","tarot"], depth:"std", convs:[]}, store.get("ask", {}));
-/* One conversation = the turns since "New". Its cards stay fixed on every follow-up (ASKT.draw). */
-const ASKT = {sessionId:null, pending:false, draw:[], ms:null}; // ms: a follow-up keeps the methods the conversation started with
-const saveASK = () => store.set("ask", {mode:ASKS.mode, methods:ASKS.methods, depth:ASKS.depth, convs:ASKS.convs.slice(-12)});
+const askPrefs = store.get("askSettings", store.get("ask", {}));
+const ASKS = {mode:askPrefs.mode || "smart", methods:askPrefs.methods || ["western","bazi","tarot"], depth:askPrefs.depth || "std"};
+const ASKT = {sessionId:null, pending:false, draw:[], ms:null, deck:"", spread:"", mode:"ask", ticket:null,
+  owner:null, history:[], more:false, historyError:false, historyRequest:0, viewRequest:0};
+const saveASK = () => store.set("askSettings", {mode:ASKS.mode, methods:ASKS.methods, depth:ASKS.depth});
+const readingText = (en, th, zh, zht) => ({en,th,zh,zht}[S.lang] || en);
+const readError = () => readingText("Could not load this reading. Try again.", "โหลดคำปรึกษาไม่สำเร็จ โปรดลองอีกครั้ง", "未能加载解读，请重试。", "未能載入解讀，請再試一次。");
+function resetAsk(){
+  ASKT.viewRequest++;
+  Object.assign(ASKT, {sessionId:null, pending:false, draw:[], ms:null, deck:"", spread:"", mode:"ask", ticket:null});
+  $("#ask-thread").textContent = ""; $("#ask-q").value = ""; $("#ask-new").disabled = false;
+  $("#ask-ctx").checked = false;
+  $(".ask").classList.remove("started"); closeHist(); crystal("idle");
+}
+async function loadReadingHistory(more = false){
+  const owner = ASKT.owner, request = ++ASKT.historyRequest;
+  if(!owner) return;
+  try {
+    const rows = await DTReadingHistory.titles(DTAuth.client, more ? ASKT.history.length : 0);
+    if(owner !== ASKT.owner || request !== ASKT.historyRequest) return;
+    ASKT.history = more ? ASKT.history.concat(rows) : rows; ASKT.more = rows.length === 25; ASKT.historyError = false;
+  } catch {
+    if(owner !== ASKT.owner || request !== ASKT.historyRequest) return;
+    ASKT.historyError = true;
+  }
+  renderAskControls();
+  if(currentView === "universe" && UNI.page === "pReadings") renderUniverse();
+}
+// Keep only already-confirmed requests in this tab, so losing a response or reloading
+// can retry the identical intent. The server independently checks its owner and fingerprint.
+const pendingKey = owner => "dt.reading-retry." + owner;
+function pendingReadings(owner){
+  if(!owner) return [];
+  try { return (JSON.parse(sessionStorage.getItem(pendingKey(owner)) || "[]")).filter(x => x.at > Date.now() - 10*60*1000); } catch { return []; }
+}
+function rememberIntent(owner, intent){
+  if(!owner) return;
+  const previous = pendingReadings(owner);
+  if(previous.some(x => x.intent.request_id === intent.request_id)) return;
+  try { sessionStorage.setItem(pendingKey(owner), JSON.stringify([...previous, {at:Date.now(), intent}])); } catch {}
+}
+function forgetIntent(owner, id){
+  try {
+    const rest = pendingReadings(owner).filter(x => x.intent.request_id !== id);
+    if(rest.length) sessionStorage.setItem(pendingKey(owner), JSON.stringify(rest));
+    else sessionStorage.removeItem(pendingKey(owner));
+  } catch {}
+}
+const definitiveError = code => ["ai_failed","request_failed","profile_changed","bad_conversation","consent_required","quote_changed","scope","credits","cap","off","conflict"].includes(code);
+async function retrySavedIntent(item){
+  if(ASKT.pending) return;
+  const owner = ASKT.owner;
+  resetAsk(); showView("ask"); $(".ask").classList.add("started");
+  const intent = item.intent;
+  Object.assign(ASKT,{sessionId:intent.session_id, ms:intent.methods, mode:intent.mode, deck:intent.deck,
+    draw:intent.draw, spread:intent.spread, ticket:intent.tarot_ticket});
+  if(await answer(intent, owner)) await openSavedReading(ASKT.sessionId);
+}
+function changeReadingOwner(owner){
+  if(owner === ASKT.owner) return;
+  if(ASKT.owner){ try { sessionStorage.removeItem(pendingKey(ASKT.owner)); } catch {} }
+  ASKT.owner = owner; ASKT.history = []; ASKT.more = false; ASKT.historyError = false; ASKT.historyRequest++;
+  resetAsk(); renderAskControls();
+  if(currentView === "universe") renderUniverse();
+  if(currentView === "academy"){ academyLessonOpen = false; renderAcademy(); }
+  if(owner) loadReadingHistory();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if(window.DTAuth) DTAuth.onChange((event, session) => {
+    const owner = session?.user?.id || null;
+    // Supabase auth callbacks must return before fetching account data.
+    queueMicrotask(() => changeReadingOwner(owner));
+  });
+});
+async function openSavedReading(session){
+  if(ASKT.pending || !ASKT.owner) return;
+  const owner = ASKT.owner, request = ++ASKT.viewRequest;
+  try {
+    const rows = await DTReadingHistory.turns(DTAuth.client, owner, session);
+    if(request !== ASKT.viewRequest || owner !== ASKT.owner) return;
+    if(!rows.length) throw Error();
+    const last = rows.at(-1);
+    resetAsk(); showView("ask");
+    Object.assign(ASKT, {sessionId:session, ms:last.methods, mode:last.mode, spread:last.spread,
+      ticket:last.tarot_ticket, deck:last.edition, draw:DTReadingHistory.compactDraw(last.draw)});
+    ASKS.mode = "manual"; ASKS.methods = [...last.methods]; ASKS.depth = last.depth;
+    $(".ask").classList.add("started");
+    for(const row of rows) renderAskAnswer(row.question, row.methods, {answer:row.reply, usedProfile:row.used_profile}, false);
+    renderAskControls();
+    $("#ask-thread").lastElementChild?.scrollIntoView({block:"start"});
+  } catch {
+    if(owner === ASKT.owner && request === ASKT.viewRequest) toast(readError());
+  }
+}
 let askTopic = "career";
 function smartPick(q){
   const s = (q || "").toLowerCase();
@@ -2823,60 +3019,127 @@ function renderAskControls(){
     const b = el("button", null, t(lab)); b.type = "button"; b.setAttribute("aria-pressed", askTopic === k ? "true" : "false");
     b.onclick = () => { askTopic = k; $("#ask-q").value = t(q); renderAskControls(); }; tp.appendChild(b); });
   const h = $("#ask-hist"); h.textContent = "";
-  const items = [...ASKS.convs.slice().reverse().map(c => c.q), t("hist1"), t("hist2"), t("hist3")].slice(0, 8);
-  items.forEach((q, i) => { const li = el("li"); const b = el("button", null, q); b.type = "button"; b.onclick = () => { $("#ask-q").value = q; closeHist(); };
-    li.appendChild(b); if(i >= ASKS.convs.length){ const tg = el("span", "tag soft", t("hSample")); li.appendChild(tg); } h.appendChild(li); });
+  const item = (label, action) => { const li = el("li"), b = el("button", null, label); b.type = "button"; b.onclick = action; b.disabled = ASKT.pending; li.appendChild(b); h.appendChild(li); };
+  pendingReadings(ASKT.owner).forEach(entry => {
+    const intent = entry.intent;
+    const label = readingText("Retry confirmed request", "ลองส่งคำขอที่ยืนยันแล้วอีกครั้ง", "重试已确认的请求", "重試已確認的請求");
+    item(label + " · " + costText(intent.approved_cost) + " · " + intent.q, () => retrySavedIntent(entry));
+  });
+  ASKT.history.forEach(c => item(c.question, () => openSavedReading(c.session_id)));
+  if(ASKT.historyError) item(readError(), () => loadReadingHistory());
+  else if(ASKT.more) item(readingText("Earlier readings", "คำปรึกษาก่อนหน้า", "更早的解读", "更早的解讀"), () => loadReadingHistory(true));
+  else if(!ASKT.history.length) h.appendChild(el("li", "note", readingText("Your saved conversations appear here.", "บทสนทนาที่บันทึกจะแสดงที่นี่", "已保存的对话会显示在此处。", "已儲存的對話會顯示在此處。")));
 }
 function crystal(state){ const w = $(".crystal-wrap"); w.classList.remove("idle","thinking","done"); w.classList.add(state); if(state === "done") setTimeout(() => w.classList.replace("done","idle"), 1600); }
 Object.assign(T.en, {trAgentMemory:"OpenAI keeps this conversation so Trinorya can answer follow-ups. New conversation starts a separate session."});
 Object.assign(T.th, {trAgentMemory:"OpenAI เก็บบทสนทนานี้ไว้เพื่อให้ Trinorya ตอบคำถามต่อเนื่องได้ เมื่อเริ่มบทสนทนาใหม่ ระบบจะเปิดเซสชันใหม่"});
+function currentProfileScope(methods){
+  const acct = window.DTAccount;
+  const birth = acct?.user?.id === ASKT.owner ? acct.profile?.birth : null;
+  const fields = DTReadingHistory.consentFields(birth, $("#ask-ctx").checked, methods);
+  const sameChart = fields.length && MYC.birth && fields.every(k => String(MYC.birth[k]) === String(birth[k]));
+  const chart = sameChart ? trnChart(methods) : null;
+  let label = readingText("No new profile details will be shared.", "จะไม่ส่งข้อมูลโปรไฟล์เพิ่มเติม", "不会分享新的个人资料。", "不會分享新的個人資料。");
+  if($("#ask-ctx").checked && !birth){
+    label = readingText("No saved birth profile is available to share.", "ไม่มีข้อมูลเกิดที่บันทึกไว้สำหรับการแบ่งปัน", "没有可分享的已保存出生资料。", "沒有可分享的已儲存出生資料。");
+  }
+  if(fields.length){
+    const labels = {
+      date:t("acDate"), time:t("acTime"), tmode:readingText("time precision","ความแม่นยำของเวลา","时间精度","時間精度"),
+      place:t("acPlace"), city:t("acPlace"), country:t("acPlace"), tz:readingText("time zone","เขตเวลา","时区","時區"),
+      timezone:readingText("time zone","เขตเวลา","时区","時區"), lat:readingText("coordinates","พิกัด","坐标","座標"),
+      lon:readingText("coordinates","พิกัด","坐标","座標"), unknownTime:readingText("unknown time","ไม่ทราบเวลา","时间未知","時間未知")
+    };
+    const list = [...new Set(fields.map(k => labels[k] || k))];
+    if(chart) list.push(readingText("calculated chart placements","ตำแหน่งดาวที่คำนวณแล้ว","已计算的星位","已計算的星位"));
+    label = readingText("From your saved birth profile","จากข้อมูลเกิดที่คุณบันทึกไว้","来自已保存的出生资料","來自已儲存的出生資料") + " · " + list.join(", ");
+  }
+  return {fields, chart, label};
+}
+function costText(n){
+  if(S.lang === "en") return n + (n === 1 ? " credit" : " credits");
+  return tf("crN", {n});
+}
+function walletQuote(info){
+  const source = info.cost === 0 ? readingText("Included in your tarot allowance", "รวมอยู่ในสิทธิ์อ่านไพ่ของคุณ", "已包含在塔罗额度内", "已包含在塔羅額度內") :
+    readingText("From your credit balance", "หักจากยอดเครดิตของคุณ", "从您的积分余额扣除", "從您的點數餘額扣除");
+  const buckets = info.daily_cost > 0 ? " · " + readingText("Daily","รายวัน","每日","每日") + " " + info.daily_cost +
+    " + " + readingText("wallet","เครดิตคงเหลือ","钱包","錢包") + " " + info.beta_cost : "";
+  return costText(info.cost) + " · " + source + " (" + costText(info.balance) + ")" + buckets;
+}
 function scopeCard(q){
   if(ASKT.pending) return;
-  const ms = curMethods(); if(!q.trim()){ toast(t("askEmpty")); return; } if(!ms.length){ toast(t("askPickOne")); return; }
-  $(".ask").classList.add("started");
+  const ms = [...curMethods()]; q = q.trim();
+  if(!q){ toast(t("askEmpty")); return; } if(!ms.length){ toast(t("askPickOne")); return; }
+  const owner = ASKT.owner;
+  if(!owner){ toast(readingText("Sign in to ask Trinorya.", "เข้าสู่ระบบเพื่อถาม Trinorya", "请登录后向 Trinorya 提问。", "請登入後向 Trinorya 提問。")); return; }
   const th = $("#ask-thread");
-  const u = el("div", "ask-msg user", q); th.appendChild(u);
-  const c = el("div", "ask-scope"); c.appendChild(el("div", "h-eyebrow", t("askScope")));
+  th.querySelectorAll("[data-ask-draft]").forEach(node => node.remove());
+  $(".ask").classList.add("started");
+  const u = el("div", "ask-msg user", q); u.dataset.askDraft = ""; th.appendChild(u);
+  const c = el("div", "ask-scope"); c.dataset.askDraft = ""; c.appendChild(el("div", "h-eyebrow", t("askScope")));
+  const profile = currentProfileScope(ms);
+  const intent = {request_id:crypto.randomUUID(), q, methods:ms, depth:ASKS.depth, lang:S.lang, mode:ASKT.mode,
+    useProfile:!!profile.fields.length, profile_fields:profile.fields, chart:profile.chart, session_id:ASKT.sessionId,
+    draw:ASKT.draw, deck:ASKT.deck, spread:ASKT.spread, tarot_ticket:ASKT.ticket};
   const dl = el("dl");
   const add = (k, node) => { dl.append(el("dt", null, k)); const dd = el("dd"); typeof node === "string" ? dd.textContent = node : dd.appendChild(node); dl.appendChild(dd); };
-  const mm = el("div", "ask-tags"); ms.forEach(k => { const m = ASK_M.find(x => x.k === k); const s = el("span", "ask-tag", m.g + " " + m.n); s.style.setProperty("--acc", m.acc); mm.appendChild(s); });
-  add(t("askMethods"), mm); add(t("askProfile"), $("#ask-ctx").checked ? t("askProfileV") : "—");
-  const dep = el("div", "seg"); const costEl = el("span");
-  const per = {quick:1, std:2, det:3};
-  const billedMethods = new Set(ms.map(m => ["oracle","lenormand"].includes(m) ? "tarot" : m));
-  let depth = ASKS.depth;
-  const upd = () => { costEl.textContent = tf("askCostV", {n:billedMethods.size * per[depth]}); dep.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === depth ? "true" : "false")); };
-  [["quick","dQuick"],["std","dStd"],["det","dDet"]].forEach(([d, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.dataset.d = d; b.onclick = () => { depth = d; ASKS.depth = d; saveASK(); upd(); }; dep.appendChild(b); });
-  add(t("askDepth"), dep); add(t("askCost"), costEl); upd();
-  add(t("askMemory"), t("trAgentMemory")); add(t("askSpend"), t("askSpendV"));
-  const needs = ms.filter(k => ["western","bazi","thai","vedic","numerology"].includes(k));
-  if(!$("#ask-ctx").checked && needs.length){ c.appendChild(el("p", "ask-warn", "⚠ " + tf("askMissing", {m:needs.map(k => ASK_M.find(x => x.k === k).n.split(" · ")[0]).join(", ")}))); }
+  add(t("askMethods"), ms.map(k => ASK_M.find(m => m.k === k).n).join(" · "));
+  add(t("askProfile"), profile.label);
+  if(intent.deck) add(t("dkEdition"), intent.deck);
+  const dep = el("div", "seg"), costEl = el("span"), ok = el("button", "btn", t("askConfirm")), ed = el("button", "btn ghost", t("askEdit"));
+  let version = 0, quote = null, submitted = false;
+  const updateQuote = async () => {
+    const current = ++version; quote = null; ok.disabled = true;
+    costEl.textContent = "…";
+    dep.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === intent.depth)));
+    let next;
+    try { next = await window.DTTrinorya?.quote(intent); } catch {}
+    if(current !== version || owner !== ASKT.owner || !c.isConnected) return;
+    if(next?.ok && Number.isInteger(next.cost)){
+      quote = next; costEl.textContent = walletQuote(quote); ok.disabled = quote.affordable === false;
+      if(ok.disabled) costEl.append(" · " + readingText("Insufficient credits", "เครดิตไม่เพียงพอ", "积分不足", "點數不足"));
+      ok.textContent = t("askConfirm") + " · " + costText(quote.cost);
+    } else costEl.textContent = readingText("Quote unavailable. Edit the request to try again.", "ไม่สามารถแจ้งราคาได้ โปรดแก้ไขคำขอแล้วลองใหม่", "暂时无法报价，请编辑后重试。", "暫時無法報價，請編輯後重試。");
+  };
+  [["quick","dQuick"],["std","dStd"],["det","dDet"]].forEach(([d, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.dataset.d = d;
+    b.onclick = () => { if(submitted) return; intent.depth = d; ASKS.depth = d; saveASK(); updateQuote(); }; dep.appendChild(b); });
+  add(t("askDepth"), dep); add(t("askCost"), costEl); add(t("askMemory"), t("trAgentMemory"));
   c.appendChild(dl);
   if(ms.length > 1) c.appendChild(el("p", "ask-comb", t("askCombined")));
-  const row = el("div", "ask-row"); const ok = el("button", "btn", t("askConfirm")); ok.type = "button"; const ed = el("button", "btn ghost", t("askEdit")); ed.type = "button";
-  ok.onclick = () => { row.remove(); answer(q, ms, depth); }; ed.onclick = () => { c.remove(); u.remove(); $("#ask-q").value = q; $("#ask-q").focus(); if(!th.children.length) $(".ask").classList.remove("started"); };
+  const row = el("div", "ask-row"); ok.type = ed.type = "button";
+  ok.onclick = async () => {
+    if(!quote || quote.affordable === false || ASKT.pending || owner !== ASKT.owner) return;
+    if(!submitted){
+      const latest = currentProfileScope(ms);
+      if(JSON.stringify([intent.profile_fields,intent.chart]) !== JSON.stringify([latest.fields,latest.chart])){
+        scopeCard(q); return;
+      }
+    }
+    submitted = true; c.dataset.submitted = "true"; ok.disabled = true; ed.disabled = true; dep.querySelectorAll("button").forEach(b => b.disabled = true);
+    intent.approved_cost = quote.cost; intent.approved_daily = quote.daily_cost;
+    const succeeded = await answer(intent, owner);
+    if(owner !== ASKT.owner || !c.isConnected) return;
+    if(succeeded){ row.remove(); delete c.dataset.askDraft; delete u.dataset.askDraft; }
+    else { ok.disabled = false; ed.disabled = false; }
+  };
+  ed.onclick = () => { c.remove(); u.remove(); $("#ask-q").value = q; $("#ask-q").focus(); if(!th.children.length) $(".ask").classList.remove("started"); };
   row.append(ok, ed); c.appendChild(row); th.appendChild(c);
-  $("#ask-q").value = ""; c.scrollIntoView({block:"nearest", behavior:S.reduced ? "auto" : "smooth"});
+  $("#ask-q").value = ""; updateQuote();
+  c.scrollIntoView({block:"nearest", behavior:S.reduced ? "auto" : "smooth"});
 }
 /* Real answers from Trinorya (trinorya.js → Supabase function → OpenAI) when signed in and switched on; otherwise the labelled sample. */
 function askCredits(){
   const wallet = window.DTCredits?.status;
   if(!wallet) return;
   const guest = wallet.ready && !wallet.signedIn;
-  const status = window.DTTrinorya?.status;
   const card = $(".ask-credit");
-  $("#ask-credit-label").textContent = t(guest ? "askAllowance" : "crTitle");
-  let balance = "—";
-  if(guest) balance = "10 / 10 " + t("askCredits");
-  else if(wallet.live) balance = tf("crN", {n:wallet.balance});
-  else if(wallet.ready) balance = t("crOffline");
-  $("#ask-cred").textContent = balance;
-  card.querySelector(".tag").hidden = !guest;
+  $("#ask-credit-label").textContent = t("crTitle");
+  $("#ask-cred").textContent = wallet.live ? tf("crN",{n:wallet.balance}) : guest ? t("journeyGuestBalance") : wallet.ready ? t("crOffline") : "...";
+  card.querySelector(".tag").hidden = true;
   const allowance = $("#ask-allowance");
-  const showAllowance = wallet.signedIn && status?.userId === wallet.userId;
-  allowance.hidden = !showAllowance;
-  if(showAllowance) allowance.textContent = t("askAllowance") + " · " +
-    (status.live ? tf("acLeft", {n:Math.max(0, status.limit - status.used), m:status.limit}) : t("acResting"));
+  allowance.hidden = !wallet.live;
+  if(wallet.live) allowance.textContent = tf("journeyDailyIncluded",{n:wallet.dailyRemaining || 0});
 }
 document.addEventListener("dt-credits", askCredits);
 document.addEventListener("dt-profile", askCredits);
@@ -2887,41 +3150,44 @@ function trnChart(ms){
   const ch = MYC.chart, b = MYC.birth; if(!ch || !ms.includes("western") || !$("#ask-ctx").checked) return null;
   const SG = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
   const pos = lon => ({sign:SG[signOf(lon)], degree:+(((lon % 30) + 30) % 30).toFixed(1)});
-  let lo = null, hi = null;
-  if(!ch.timeKnown && b && b.date){ try{ lo = DTChart.positions(DTChart.localToUtc(b.date, "00:00", b.tz || null)).lon; hi = DTChart.positions(DTChart.localToUtc(b.date, "23:59", b.tz || null)).lon; }catch(e){} }
+  const signs = !ch.timeKnown && b?.date ? DTChart.dateSignOptions(b.date, ch.tz) : null;
   const placements = {};
   ["sun","moon","mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"].forEach(k => { if(ch.lon[k] == null) return;
     const p = pos(ch.lon[k]); if(ch.retro && ch.retro[k]) p.retrograde = true;
-    if(!ch.timeKnown){ delete p.degree; if(lo && hi && signOf(lo[k]) !== signOf(hi[k])){ p.certain = false; p.possible_signs = [SG[signOf(lo[k])], SG[signOf(hi[k])]]; } }
+    if(!ch.timeKnown){ delete p.degree; if(signs?.[k]?.length > 1){ p.certain = false; p.possible_signs = signs[k].map(i => SG[i]); } }
     placements[k] = p; });
   const out = {tradition:"western", zodiac:"tropical", calculator:"Divine Trinity natal.js (Astronomy Engine, checked against the Swiss Ephemeris)",
     birth_date:b && b.date, time_known:!!ch.timeKnown, time_precision:ch.timeKnown ? (ch.approxTime ? "approximate" : "exact") : "unknown",
     place_known:!!ch.hasPlace, placements};
+  if(ch.timeIssue) out.time_uncertainty = {zone:"Birth time zone unconfirmed", gap:"Local time skipped by a clock change", fold:"Local time repeated during a clock change"}[ch.timeIssue];
   if(ch.asc != null){ out.asc = pos(ch.asc); out.mc = pos(ch.mc); out.house_system = ch.houseSystem; }
   else out.unresolved = ["Ascendant", "Midheaven", "houses"].concat(ch.timeKnown ? [] : ["exact degrees"]);
   return out;
 }
-async function answer(q, ms, depth){
-  const th = $("#ask-thread"); let live = null;
+async function answer(intent, owner){
+  if(ASKT.pending || !owner || ASKT.owner !== owner) return false;
   const TR = window.DTTrinorya;
-  if(TR && TR.status.live){
-    if(ASKT.pending) return;
-    crystal("thinking"); const wait = el("p", "ask-prev", TR.msg("thinking", S.lang)); th.appendChild(wait);
-    ASKT.pending = true; $("#ask-new").disabled = true;
-    try {
-      live = await TR.ask({q, methods:ms, depth, lang:S.lang, useProfile:$("#ask-ctx").checked, session_id:ASKT.sessionId,
-        draw:ASKT.draw, deck:ASKT.draw.length ? "Celestial Genesis" : "", chart:trnChart(ms)});
-    } finally {
-      ASKT.pending = false; $("#ask-new").disabled = false; wait.remove();
-    }
-    askCredits(); if(window.DTCredits) DTCredits.refresh().then(askCredits);
-    if(live.fallback){ crystal("idle"); th.appendChild(el("p","ask-warn","Trinorya could not complete this request (" + live.fallback + ").")); return; }
-  }
-  const A = live && live.answer;
-  if(A){ ASKT.sessionId = live.session_id || null; if(!ASKT.ms) ASKT.ms = ms;
-    if(Array.isArray(live.draw) && live.draw.length && !ASKT.draw.length) ASKT.draw = live.draw.map(c => ({id:c.card_id, rev:c.orientation === "reversed", pos:c.position || ""})); }
-  crystal("done");
-  ASKS.convs.push(A ? {q, ms, at:Date.now(), a:(A.overview || "").slice(0, 600)} : {q, ms, at:Date.now()}); saveASK(); renderAskControls();
+  const request = ++ASKT.viewRequest;
+  const wait = el("p", "ask-prev", TR.msg("thinking", S.lang));
+  $("#ask-thread").appendChild(wait); crystal("thinking");
+  rememberIntent(owner, intent);
+  ASKT.pending = true; $("#ask-new").disabled = true; renderAskControls();
+  try {
+    const live = await TR.ask(intent);
+    if(request !== ASKT.viewRequest || owner !== ASKT.owner) return false;
+    if(!live?.answer){ if(definitiveError(live?.fallback)) forgetIntent(owner, intent.request_id); toast(readingText("The reading did not finish. Check your history or retry this request.", "คำปรึกษายังไม่เสร็จ โปรดดูประวัติหรือลองคำขอนี้อีกครั้ง", "解读未完成，请查看历史记录或重试本次请求。", "解讀尚未完成，請檢查歷史紀錄或重試本次請求。")); crystal("idle"); return false; }
+    forgetIntent(owner, intent.request_id);
+    ASKT.sessionId = live.session_id; ASKT.ms = intent.methods;
+    ASKT.draw = DTReadingHistory.compactDraw(live.draw); ASKT.deck = intent.deck;
+    renderAskAnswer(intent.q, intent.methods, live, true); crystal("done");
+    await loadReadingHistory();
+    window.DTCredits?.refresh().then(askCredits);
+    return true;
+  } catch { if(request === ASKT.viewRequest) { toast(readError()); crystal("idle"); } return false; }
+  finally { wait.remove(); if(request === ASKT.viewRequest){ ASKT.pending = false; $("#ask-new").disabled = false; renderAskControls(); } }
+}
+function renderAskAnswer(q, ms, live, scroll){
+  const th = $("#ask-thread"), TR = window.DTTrinorya, A = live.answer;
   const r = el("article", "ask-reading");
   r.append(el("div", "h-eyebrow", t("askConsult")), el("h3", null, q));
   const mt = el("div", "ask-tags"); ms.forEach(k => { const m = ASK_M.find(x => x.k === k); const s = el("span", "ask-tag", m.g + " " + m.n); s.style.setProperty("--acc", m.acc); mt.appendChild(s); }); r.appendChild(mt);
@@ -2940,14 +3206,24 @@ async function answer(q, ms, depth){
   const fus = A ? (A.followups || []) : ["fu1","fu2","fu3"].map(k => t(k));
   fus.forEach(txt => { const b = el("button", "ask-fub", txt); b.type = "button"; b.onclick = () => { $("#ask-q").value = txt; $("#ask-q").focus(); if(!A) toast(t("askFollowNote")); }; fu.appendChild(b); });
   fu.appendChild(el("p", "note", t("askOwn"))); r.appendChild(fu);
-  th.appendChild(r); r.scrollIntoView({block:"start", behavior:S.reduced ? "auto" : "smooth"});
+  th.appendChild(r); if(scroll) r.scrollIntoView({block:"start", behavior:S.reduced ? "auto" : "smooth"});
 }
 function closeHist(){ $("#ask-side").classList.remove("open"); $("#ask-histbtn").setAttribute("aria-expanded","false"); }
 $$("#ask-modes button").forEach(b => b.addEventListener("click", () => { ASKS.mode = b.dataset.m; saveASK(); renderAskControls(); }));
+function invalidateAskDraft(){
+  const draft = $("#ask-thread .ask-scope[data-ask-draft]");
+  if(!draft || draft.dataset.submitted || ASKT.pending) return;
+  const question = draft.previousElementSibling;
+  if(question?.hasAttribute("data-ask-draft")){ $("#ask-q").value = question.textContent; question.remove(); }
+  draft.remove();
+}
+$("#ask-ctx").addEventListener("change", invalidateAskDraft);
+$("#ask-methods").addEventListener("click", invalidateAskDraft);
+$("#ask-modes").addEventListener("click", invalidateAskDraft);
 $("#ask-q").addEventListener("input", () => { if(ASKS.mode === "smart") renderAskControls(); });
 $("#ask-q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); scopeCard($("#ask-q").value); } });
 $("#ask-send").addEventListener("click", () => scopeCard($("#ask-q").value));
-$("#ask-new").addEventListener("click", () => { ASKT.sessionId = null; ASKT.draw = []; ASKT.ms = null; renderAskControls(); $("#ask-thread").textContent = ""; $(".ask").classList.remove("started"); closeHist(); crystal("idle"); });
+$("#ask-new").addEventListener("click", () => { resetAsk(); renderAskControls(); });
 $("#ask-histbtn").addEventListener("click", () => { const o = $("#ask-side").classList.toggle("open"); $("#ask-histbtn").setAttribute("aria-expanded", o ? "true" : "false"); });
 /* the crystal answers the cursor on desktop and phone tilt on mobile (VIS-05, 173 §4) */
 const CR = {x:0, y:0};
@@ -2979,7 +3255,7 @@ Object.assign(T.en, {mfEyebrow:"Create your path", mfTitle:"Manifest", mfSub:"Li
   inHead:"My intentions", in1:"Wealth & abundance", in1d:"Build lasting financial stability.", in2:"Love & connection", in2d:"Nurture meaningful relationships.", in3:"Career & creativity", in3d:"Develop my talents and ideas.",
   inPh:"My intention…", inStep:"Next action step…", inFoot:"Personal intentions · Action steps · Reflections", inSaved:"Saved on this device.",
   jHead:"My private journal", j1:"Personal reflections", j1d:"Record thoughts and experiences.", j2:"Gratitude journal", j2d:"Remember meaningful moments.", j3:"Dream journal", j3d:"Explore dreams and symbolism.",
-  jPh:"Write freely…", jAdd:"Save entry", jPriv:"Private by default. Share with Trinorya only by choice.", jEntries:"{n} entries",
+  jPh:"Write freely…", jAdd:"Save entry", jPriv:"Private journal on this device. Entries stay separate for each signed-in account.", jEntries:"{n} entries",
   vHead:"My vision", vAb:"Abundance", vLove:"Love", vCre:"Creativity", vFree:"Freedom", vFoot:"Combine personal photos, tarot artwork, intentions and affirmations.",
   vPhoto:"Add photo", vCard:"Add tarot art", vText:"Add words", vLocal:"Photos stay on this device."});
 Object.assign(T.th, {mfEyebrow:"สร้างเส้นทางของคุณ", mfTitle:"แมนิเฟสต์", mfSub:"ใช้ชีวิตอย่างมีเจตนา เติบโตในจังหวะของคุณ",
@@ -3001,6 +3277,19 @@ Object.assign(T.th, {mfEyebrow:"สร้างเส้นทางของค
 
 const MF = Object.assign({tab:"today", part:"am", collected:["MA14","MA01","MA03"], claims:{}, ritual:{}, intents:{}, journal:{j1:[],j2:[],j3:[]}, vision:{}}, store.get("manifest", {}));
 const saveMF = () => store.set("manifest", MF);
+Object.assign(T.en,{journeyGuestBalance:"Sign in to see your balance",journeyDailyIncluded:"Includes {n} daily credits · reset at 00:00 UTC",journeyClaiming:"Confirming your Daily Card…",journeyClaimFail:"Your wallet could not confirm the reveal. Try again.",journeyGuestCard:"Guest preview on this device. Sign in to reveal your account’s Daily Card.",journeyGuestReveal:"Sample reveal · no account credits",journeyDailyReset:"Unspent daily credits expire at 00:00 UTC.",journeyPayStart:"Start an extra reading for {p} credits"});
+Object.assign(T.th,{journeyGuestBalance:"เข้าสู่ระบบเพื่อดูยอดเครดิต",journeyDailyIncluded:"รวมเครดิตฟรีรายวัน {n} เครดิต · รีเซ็ตเวลา 00:00 UTC",journeyClaiming:"กำลังยืนยันไพ่ประจำวัน…",journeyClaimFail:"ยังยืนยันไพ่และยอดเครดิตไม่ได้ กรุณาลองอีกครั้ง",journeyGuestCard:"ตัวอย่างบนอุปกรณ์นี้ เข้าสู่ระบบเพื่อเปิดไพ่ประจำวันของบัญชี",journeyGuestReveal:"ตัวอย่างไพ่ · ไม่มีเครดิตเข้าบัญชี",journeyDailyReset:"เครดิตรายวันที่ยังไม่ได้ใช้จะหมดอายุเวลา 00:00 UTC",journeyPayStart:"เริ่มอ่านเพิ่มในราคา {p} เครดิต"});
+if(T.zh) Object.assign(T.zh,{journeyGuestBalance:"登录查看余额",journeyDailyIncluded:"其中 {n} 点为每日积分 · 00:00 UTC 重置",journeyClaiming:"正在确认每日一牌…",journeyClaimFail:"未能确认抽牌，请重试。",journeyGuestCard:"此设备上的访客预览。登录后可领取账户的每日一牌。",journeyGuestReveal:"预览抽牌 · 不增加账户积分",journeyDailyReset:"未使用的每日积分将在 00:00 UTC 过期。",journeyPayStart:"用 {p} 积分开始额外解读"});
+if(T.zht) Object.assign(T.zht,{journeyGuestBalance:"登入查看餘額",journeyDailyIncluded:"其中 {n} 點為每日積分 · 00:00 UTC 重設",journeyClaiming:"正在確認每日一牌…",journeyClaimFail:"未能確認抽牌，請再試。",journeyGuestCard:"此裝置上的訪客預覽。登入後可領取帳戶的每日一牌。",journeyGuestReveal:"預覽抽牌 · 不增加帳戶積分",journeyDailyReset:"未使用的每日積分將在 00:00 UTC 到期。",journeyPayStart:"用 {p} 積分開始額外解讀"});
+const accountWallet = () => window.DTCredits?.status;
+function memberDayClaim(){
+  const w = accountWallet();
+  return w?.signedIn ? (w.live && w.day === new Date().toISOString().slice(0,10) ? w.claim : null) : MF.claims[today()];
+}
+function collectedDailyCards(){
+  const w = accountWallet();
+  return w?.signedIn ? (w.live ? w.collected : []) : MF.collected;
+}
 /* deterministic per-day weighted draw: unseen cards weigh 3, collected cards 1 (duplicates possible) */
 function dailyPickFor(day){
   if(MF.claims[day]) return MF.claims[day].id;
@@ -3019,12 +3308,13 @@ function renderMF(){
   else renderVision(pane);
 }
 function renderToday(pane){
-  const day = today(), claim = MF.claims[day];
+  const day = today(), claim = memberDayClaim();
   const grid = el("div", "mf-today");
   // Daily Card column
   const dc = el("div", "dc");
   dc.appendChild(el("div", "h-eyebrow", t("dcEyebrow")));
-  const id = DECK.cards.length ? dailyPickFor(day) : null; const card = id ? DECK.byId[id] : null;
+  const member = !!accountWallet()?.signedIn;
+  const id = claim?.id || (!member && DECK.cards.length ? dailyPickFor(day) : null); const card = id ? DECK.byId[id] : null;
   const wrap = el("div", "dc-card tier-" + (id ? cardTier(id) : "Divine").toLowerCase() + (claim ? "" : " hidden"));
   const btn = el("button", "dc-btn"); btn.type = "button"; btn.setAttribute("aria-label", claim ? (card ? card.title : "") : t("dcTap"));
   btn.innerHTML = `<div class="dc-float"><div class="dc-spin"><div class="dc-face dc-front"><img alt="" draggable="false"><i class="dc-holo"></i><i class="dc-aura"></i></div><div class="dc-face dc-back"><img alt="" draggable="false"><i class="dc-holo"></i><i class="dc-aura"></i></div></div></div><i class="dc-rays" aria-hidden="true"></i><i class="dc-flash" aria-hidden="true"></i>`;
@@ -3034,23 +3324,22 @@ function renderToday(pane){
   const info = el("div", "dc-info");
   if(!claim){
     info.append(el("p", "dc-tap", t("dcTap")));
+    btn.disabled = !accountWallet()?.ready || (member && !accountWallet()?.live);
     btn.onclick = () => revealDaily(day, id, wrap, btn);
   } else {
     btn.onclick = () => wrap.classList.toggle("hidden");
     const m = cardMean(claim.id);
     info.append(el("h3", "dc-name", card ? card.title : claim.id));
     info.append(el("div", "dc-status " + (claim.dup ? "dup" : "new"), claim.dup ? t("dcDup") : t("dcNew")));
-    info.append(el("div", "dc-claim", "✦ " + (window.DTCredits && DTCredits.live ? tf("dcClaimLive", {n:DTCredits.status.dailyCard}) : t("dcClaim"))));
+    info.append(el("div", "dc-claim", "✦ " + (window.DTCredits && DTCredits.live ? tf("dcClaimLive", {n:claim.credits}) : t("journeyGuestReveal"))));
     if(m){ const box = el("div", "dc-msg"); box.append(el("b", null, t("dcMsg")), el("p", null, m.upright), el("b", null, t("dcQ")), el("p", "q", m.question), el("span", "tag soft", t("dcDraft"))); info.appendChild(box); }
   }
   const CR = window.DTCredits; const crLive = !!(CR && CR.live);
-  // a card revealed before signing in (or while offline) still earns today's credits once
-  if(crLive && claim && !CR.claimedToday) CR.claimDaily().then(r => { if(r && r.ok && !r.already && MF.tab === "today") renderMF(); });
   const wal = el("div", "dc-wallet");
-  if(crLive) wal.append(el("span", null, t("dcWalletLive")), el("b", null, String(CR.balance)), el("span", null, tf("dcCollected", {n:MF.collected.length})));
-  else wal.append(el("span", null, t("dcWallet")), el("b", null, (claim ? 10 : 0) + " / 10"), el("span", null, tf("dcCollected", {n:MF.collected.length})), el("span", "tag soft", t("hSample")));
+  if(crLive) wal.append(el("span", null, t("dcWalletLive")), el("b", null, String(CR.balance)), el("span", null, tf("dcCollected", {n:new Set([...H.trio,...collectedDailyCards(),...CR.unlocks]).size})));
+  else wal.append(el("span", null, member ? t("crOffline") : t("journeyGuestCard")));
   info.appendChild(wal);
-  if(!crLive && !(CR && CR.status.signedIn) && claim) info.appendChild(el("p", "note", t("dcGuestKeep")));
+  if(crLive) info.appendChild(el("p","note",t("journeyDailyReset")));
   info.appendChild(el("p", "note dc-rules", t("dcRules")));
   dc.appendChild(info);
   // Ritual column
@@ -3072,12 +3361,28 @@ function renderToday(pane){
   const cl = el("button", "linkbtn", t("classic") + " ↗"); cl.type = "button"; cl.onclick = () => showView("daily"); rt.appendChild(cl);
   grid.append(dc, rt); pane.appendChild(grid);
 }
-function revealDaily(day, id, wrap, btn){
-  if(!id || MF.claims[day]) return;
+async function revealDaily(day, id, wrap, btn){
+  if(memberDayClaim() || btn.disabled) return;
+  btn.disabled = true;
+  if(accountWallet()?.signedIn){
+    const status = wrap.parentNode.querySelector(".dc-tap");
+    if(status) { status.setAttribute("role","status"); status.textContent = t("journeyClaiming"); }
+    const result = await window.DTCredits.claimDaily();
+    if(!result.ok){ if(status) status.textContent = t("journeyClaimFail"); btn.disabled = false; return; }
+    if(currentView==="manifest" && MF.tab==="today"){
+      renderMF();
+      const confirmed = $("#mf-pane .dc-card");
+      if(confirmed && !S.reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+        confirmed.classList.add("revealing","flash");
+        setTimeout(() => confirmed.classList.remove("revealing","flash"),900);
+      }
+    }
+    return;
+  }
+  if(!id){ btn.disabled=false; return; }
   const dup = MF.collected.includes(id);
-  MF.claims[day] = {id, dup, credits:10, at:Date.now()}; // one idempotent claim per day (device-local sample)
+  MF.claims[day] = {id, dup, credits:0, at:Date.now()};
   if(!dup) MF.collected.push(id); saveMF();
-  if(window.DTCredits && DTCredits.live) DTCredits.claimDaily();
   const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
   btn.disabled = true;
   if(fast){ wrap.classList.remove("hidden"); setTimeout(renderMF, 50); return; }
@@ -3132,12 +3437,12 @@ function renderVision(pane){
       const cv = document.createElement("canvas"); const sc = Math.min(1, 640 / Math.max(img.width, img.height)); cv.width = img.width*sc; cv.height = img.height*sc; cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
       MF.vision[k] = Object.assign({}, v, {photo:cv.toDataURL("image/jpeg", .82)}); saveMF(); renderMF(); }; img.src = rd.result; }; rd.readAsDataURL(f); };
     ph.appendChild(fi);
-    const cb = el("button", "chip", t("vCard")); cb.type = "button"; cb.onclick = () => { const own = MF.collected; const cur = own.indexOf(v.card); MF.vision[k] = Object.assign({}, v, {card:own[(cur + 1) % own.length]}); saveMF(); renderMF(); };
+    const cb = el("button", "chip", t("vCard")); cb.type = "button"; cb.onclick = () => { const own = [...new Set([...H.trio,...collectedDailyCards()])]; const cur = own.indexOf(v.card); MF.vision[k] = Object.assign({}, v, {card:own[(cur + 1) % own.length]}); saveMF(); renderMF(); };
     const tb = el("button", "chip", t("vText")); tb.type = "button"; tb.onclick = () => { const s2 = prompt(t("vText"), v.text || ""); if(s2 == null) return; MF.vision[k] = Object.assign({}, v, {text:s2.slice(0, 120)}); saveMF(); renderMF(); };
     tools.append(ph, cb, tb); tile.appendChild(tools); g.appendChild(tile); });
   pane.append(g, el("p", "note", t("vFoot") + " " + t("vLocal")));
 }
-$$("#mf-tabs button").forEach(b => b.addEventListener("click", () => { MF.tab = b.dataset.t; saveMF(); renderMF(); }));
+$$("#mf-tabs button").forEach(b => b.addEventListener("click", () => { MF.tab = b.dataset.t; saveMF(); renderMF(); if(routeReady) writeViewRoute("manifest"); }));
 function manifestFrame(now){
   const c = $("#mf-pane .dc-float"); if(!c) return; const amp = S.reduced ? 0.2 : S.anim; let tx, ty;
   if(motion.on && motion.got){ tx = clamp(-motion.beta*0.5, -12, 12); ty = clamp(motion.gamma*0.6, -12, 12); }
@@ -3169,7 +3474,7 @@ Object.assign(T.en, {uEyebrow:"Your personal space", uTitle:"My Universe", uSub:
   memPlan:"Divine Trinity Plus", memSub:"Subscription credits", memSubV:"1,240 of 1,500 monthly", memBuy:"Purchased credits", memBuyV:"300 · separate balance",
   memFree:"Today's free AI credits", memTarot:"Today's free Tarot sessions", memGet:"Get more credits", memManage:"Manage membership", memNote:"Illustrative balances using the provisional Plus allowance. No payment can be made in this preview.",
   prefAppear:"Appearance & graphics", prefLang:"Language", prefTri:"Trinorya memory", prefTriT:"Review, correct or delete what Trinorya remembers. Off for this preview.", prefNotif:"Notifications", prefNotifT:"Affirmations, rituals and calendar reminders.",
-  prefPriv:"Privacy", prefPrivT:"Everything in this preview is stored only in this browser.", prefClear:"Clear this device's preview data", prefClearQ:"Clear all preview data saved in this browser? This cannot be undone.",
+  prefPriv:"Privacy", prefPrivT:"Private drafts and imported artwork can be cleared on this device. Saved account readings remain available.", prefClear:"Clear my local data", prefClearQ:"Clear your drafts and imported artwork from this device?",
   deckPref:"Preferred reading deck", deckN:"{n} of 78 artworks collected", soonTag:"Later step"});
 Object.assign(T.th, {uEyebrow:"พื้นที่ส่วนตัวของคุณ", uTitle:"จักรวาลของฉัน", uSub:"ทุกสิ่งที่ทำให้จักรวาลนี้เป็นของคุณ",
   uRole0:"ตัวตนและธรรมชาติภายใน", uRole1:"การสร้างสรรค์และการแสดงออก", uRole2:"แรงดึงดูดและความอุดมสมบูรณ์",
@@ -3187,19 +3492,25 @@ Object.assign(T.th, {uEyebrow:"พื้นที่ส่วนตัวขอ�
   memPlan:"Divine Trinity Plus", memSub:"เครดิตสมาชิก", memSubV:"1,240 จาก 1,500 ต่อเดือน", memBuy:"เครดิตที่ซื้อ", memBuyV:"300 · ยอดแยก",
   memFree:"เครดิต AI ฟรีวันนี้", memTarot:"สิทธิ์อ่านไพ่ฟรีวันนี้", memGet:"รับเครดิตเพิ่ม", memManage:"จัดการสมาชิก", memNote:"ยอดตัวอย่างตามสิทธิ์ Plus ชั่วคราว ไม่สามารถชำระเงินได้ในตัวอย่างนี้",
   prefAppear:"รูปลักษณ์และกราฟิก", prefLang:"ภาษา", prefTri:"ความจำของ Trinorya", prefTriT:"ตรวจ แก้ไข หรือลบสิ่งที่ Trinorya จำไว้ ปิดอยู่ในตัวอย่างนี้", prefNotif:"การแจ้งเตือน", prefNotifT:"คำยืนยัน พิธีกรรม และการเตือนในปฏิทิน",
-  prefPriv:"ความเป็นส่วนตัว", prefPrivT:"ทุกอย่างในตัวอย่างนี้เก็บไว้ในเบราว์เซอร์นี้เท่านั้น", prefClear:"ล้างข้อมูลตัวอย่างในอุปกรณ์นี้", prefClearQ:"ล้างข้อมูลตัวอย่างทั้งหมดในเบราว์เซอร์นี้ใช่ไหม ย้อนกลับไม่ได้",
+  prefPriv:"ความเป็นส่วนตัว", prefPrivT:"ล้างฉบับร่างส่วนตัวและรูปที่นำเข้าบนอุปกรณ์นี้ได้ การอ่านที่บันทึกในบัญชียังคงเปิดได้", prefClear:"ล้างข้อมูลของฉันบนอุปกรณ์นี้", prefClearQ:"ล้างฉบับร่างและรูปที่คุณนำเข้าออกจากอุปกรณ์นี้ไหม",
   deckPref:"สำรับที่ใช้อ่าน", deckN:"สะสมแล้ว {n} จาก 78 ภาพ", soonTag:"ขั้นตอนถัดไป"});
 
 const UNI = {role:0, page:null, flipped:false};
 /* My Universe = the astrology about you. Account, credits and settings live behind the profile picture (account.js). */
 const UGROUPS = [["g1",["pProfile","pReadings","pCal","pFav"]],["g2",["pJournal","pMani","pDeck","pWall","pHomes"]]];
+function openUniversePage(page){
+  UNI.page = page;
+  UNI.dkType = UNI.dkDeck = UNI.deckSel = null;
+  showView("universe");
+  $("#v-universe").scrollTop = 0;
+}
 function renderUniverse(){
   const root = $("#uni"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   root.classList.toggle("paged", !!UNI.page);
   // sidebar / grouped menu
   const nav = el("nav", "uni-nav"); nav.setAttribute("aria-label", t("uTitle"));
-  const home = el("button", "uni-link" + (!UNI.page ? " on" : ""), "✦ " + t("uTitle")); home.type = "button"; home.onclick = () => { UNI.page = null; renderUniverse(); }; nav.appendChild(home);
-  UGROUPS.forEach(([g, items]) => { nav.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-link" + (UNI.page === k ? " on" : ""), t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; UNI.dkType = UNI.dkDeck = UNI.deckSel = null; renderUniverse(); $("#v-universe").scrollTop = 0; }; nav.appendChild(b); }); });
+  const home = el("button", "uni-link" + (!UNI.page ? " on" : ""), "✦ " + t("uTitle")); home.type = "button"; home.onclick = () => openUniversePage(null); nav.appendChild(home);
+  UGROUPS.forEach(([g, items]) => { nav.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-link" + (UNI.page === k ? " on" : ""), t(k)); b.type = "button"; b.onclick = () => openUniversePage(k); nav.appendChild(b); }); });
   if(window.DTAccount && DTAccount.user){ const ac = el("button", "uni-link", t("uMoreAcc")); ac.type = "button"; ac.onclick = () => DTAccount.open("overview"); nav.appendChild(ac); }
   nav.appendChild(el("p", "note", t("uPrivacy")));
   const main = el("div", "uni-main");
@@ -3221,17 +3532,28 @@ function uniHub(){
     c.style.setProperty("--fd", (-i*2.1)+"s"); c.setAttribute("aria-label", roleName(i) + ": " + cardInfo(id).title + (i === UNI.role ? ". " + t("uFlip") : ""));
     c.innerHTML = `<div class="uc-float"><div class="uc-tilt"><div class="uc-spin"><div class="uc-face"><img alt="" draggable="false"><i class="hc-holo"></i></div><div class="uc-face uc-back"><div class="uc-msg"></div></div></div></div></div>`;
     showPrintedFace(c.querySelector(".uc-face img"), cardInfo(id), cardImg(id));
-    const f = affFor(id); c.querySelector(".uc-msg").textContent = f ? affText(f.li, f.a) : cardInfo(id).title;
+    const backMessage = c.querySelector(".uc-msg"), entry = personalCardText(id);
+    if(entry?.kind === "affirmation"){
+      const line = el("span", null, entry.text); line.lang = HTML_LANG[entry.language]; backMessage.appendChild(line);
+      const source = personalLanguageLabel(entry.language); if(source) backMessage.append(el("br"), el("small", null, source));
+    } else backMessage.textContent = cardInfo(id).title;
     c.onclick = () => { if(UNI.role === i){ UNI.flipped = !UNI.flipped; c.classList.toggle("flipped", UNI.flipped); } else { UNI.role = i; UNI.flipped = false; renderUniverse(); } };
     trio.appendChild(c); });
   stage.appendChild(trio);
   if(!roleOpen(UNI.role)){ const info = el("div", "uni-info"); info.append(el("h2", null, roleName(UNI.role)), el("p", "prc-p", t("guestNone"))); const gb = el("button", "pill", t("discover")); gb.type = "button"; gb.onclick = () => showView("home"); info.appendChild(gb); stage.appendChild(info); wrap.appendChild(stage); return wrap; }
   const id = H.trio[UNI.role]; const info = el("div", "uni-info");
-  info.append(el("h2", null, cardInfo(id).title), el("div", "uni-sub", t("uRole" + UNI.role)));
-  const why = el("details", "why"); const sm = el("summary"); sm.append(el("span", null, t("uWhy") + " "), el("span", "tag soft", myWhy(id, UNI.role) ? t("myTag") : t("hSample"))); why.appendChild(sm);
-  const wb = el("div", "wbody"); const m = cardMean(id); wb.appendChild(el("p", null, myWhy(id, UNI.role) || (T.en["why"+id] ? t("why"+id) : t("whyOther") + " " + (m ? m.upright : "")))); why.appendChild(wb); info.appendChild(why);
-  const sig = el("details", "why"); const s2 = el("summary"); s2.append(el("span", null, t("uSig"))); sig.appendChild(s2);
-  const sb = el("div", "wbody"); const f = affFor(id); sb.appendChild(el("p", "uni-aff", f ? (S.lang==="th" ? affText(f.li, f.a) : `“${affText(f.li, f.a)}”`) : t("noAff"))); sig.appendChild(sb); sig.open = true; info.appendChild(sig);
+  const title = DTIdentity.valid(H.originals?.[UNI.role], UNI.role) ? cardInfo(id).title : tf("personalExampleTitle", {card:cardInfo(id).title});
+  info.append(el("h2", null, title), el("div", "uni-sub", t("uRole" + UNI.role)));
+  const why = el("details", "why"); const sm = el("summary", null, t("uWhy") + " "); why.appendChild(sm);
+  const wb = el("div", "wbody"); appendAssignmentReason(sm, wb, id, UNI.role); why.appendChild(wb); info.appendChild(why);
+  const signature = personalCardText(id), sig = el("details", "why"), s2 = el("summary");
+  s2.textContent = t(signature?.kind === "affirmation" ? "uSig" : "cardReflection");
+  sig.appendChild(s2);
+  const sb = el("div", "wbody"), line = el("p", "uni-aff", signature?.text || t("noAff"));
+  if(signature) line.lang = HTML_LANG[signature.language];
+  sb.appendChild(line);
+  const source = personalLanguageLabel(signature?.language); if(source) sb.appendChild(el("small", null, source));
+  sig.appendChild(sb); sig.open = true; info.appendChild(sig);
   const hs = el("details", "why"); const s3 = el("summary"); s3.append(el("span", null, t("uHist"))); hs.appendChild(s3);
   const hb = el("div", "wbody"); const rows = H.history.filter(h => h.role === UNI.role);
   if(!rows.length) hb.appendChild(el("p", null, t("uNoHist"))); else rows.slice(-6).reverse().forEach(h => hb.appendChild(el("p", null, new Date(h.at).toLocaleString(S.lang==="th" ? "th-TH" : "en-GB") + " · " + tf("uHistRow", {from:cardInfo(h.from).title, to:cardInfo(h.to).title}))));
@@ -3244,26 +3566,37 @@ function uniHub(){
   const mo = el("button", "uni-moment"); mo.type = "button"; mo.append(el("b", null, t("uMoment")), el("span", null, t("uMomentT") + " ↗")); mo.onclick = () => showView("home"); wrap.appendChild(mo);
   // grouped menu (mobile) — the desktop sidebar holds the same links
   const groups = el("div", "uni-groups");
-  UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => { UNI.page = k; UNI.dkType = UNI.dkDeck = UNI.deckSel = null; renderUniverse(); $("#v-universe").scrollTop = 0; }; gb.appendChild(b); }); groups.appendChild(gb); });
+  UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => openUniversePage(k); gb.appendChild(b); }); groups.appendChild(gb); });
   if(window.DTAccount && DTAccount.user){ const gb = el("div", "uni-group"); const b = el("button", "uni-row", t("uMoreAcc")); b.type = "button"; b.onclick = () => DTAccount.open("overview"); gb.appendChild(b); groups.appendChild(gb); }
   wrap.appendChild(groups); wrap.appendChild(el("p", "note", t("uPrivacy")));
   return wrap;
 }
 function uniPage(k){
   const p = el("div", "uni-page");
-  const back = el("button", "chip uni-back", "‹ " + t("uBack")); back.type = "button"; back.onclick = () => { UNI.page = null; renderUniverse(); };
+  const back = el("button", "chip uni-back", "‹ " + t("uBack")); back.type = "button"; back.onclick = () => openUniversePage(null);
   p.append(back, el("h1", null, t(k)));
   const box = el("div", "uni-box"); const dl = (pairs) => { const d = el("dl", "uni-dl"); pairs.forEach(([a, b]) => d.append(el("dt", null, a), el("dd", null, b))); return d; };
   const go = (label, fn) => { const b = el("button", "chip", label); b.type = "button"; b.onclick = fn; return b; };
   if(k === "pProfile"){ const A = window.DTAccount, ub = A && A.user && A.profile && A.profile.birth;
-    if(MYC.chart){ box.append(dl([[t(MYC.src === "account" ? "prReal" : "prDevice"), myBirthLine()]])); if(A && A.user) box.append(go(t("prEdit") + " ↗", () => A.open("birth")));
+    const editBirth = go(t("prEdit"), () => {
+      if(homeOwner || A?.user) A?.open("birth");
+      else openGuestForm();
+    });
+    if(MYC.chart){ box.append(dl([[t(MYC.src === "account" ? "prReal" : "prDevice"), myBirthLine()]]), editBirth);
       myNatalWords(box); box.appendChild(myMethodNote()); box.appendChild(go(t("myOpenChart") + " ↗", () => openPractice("western"))); }
-    else if(A && A.user){ box.append(dl([[t("prReal"), ub && ub.date ? A.birthLine(ub) : t("prNone")], [t("prCharts"), t("prChartsV")]]), go(t("prEdit") + " ↗", () => A.open("birth"))); }
-    else box.append(dl([[t("prBirth"), t("prBirthV")], [t("prCharts"), t("prChartsV")]]), el("p", "note", t("prNote")), el("span", "tag soft", t("hSample"))); }
+    else if(A && A.user){ box.append(dl([[t("prReal"), ub && ub.date ? A.birthLine(ub) : t("prNone")], [t("prCharts"), t("prChartsV")]]), editBirth); }
+    else box.append(el("p", "note", t("gfWhy")), editBirth); }
   else if(k === "pReadings"){ readingsList(box); box.appendChild(go(t("navAsk") + " ↗", () => showView("ask"))); }
   else if(k === "pFav"){ const a = store.get("savedAff", []); const ex = EX.saved.map(id => TRAD.find(x => x.id === id)).filter(Boolean);
     if(!a.length && !ex.length) box.appendChild(el("p", null, t("favEmpty")));
-    a.slice().reverse().forEach(x => box.appendChild(el("div", "uni-item aff", (S.lang==="th" ? x.th : `“${x.en}”`) + " · " + roleName(x.role))));
+    a.slice().reverse().forEach(x => {
+      const entry = savedPersonalText(x); if(!entry.text) return;
+      const item = el("div", "uni-item aff"), line = el("span", null, entry.text);
+      if(entry.language) line.lang = HTML_LANG[entry.language];
+      if(entry.kind === "reflection") item.append(t("cardReflection") + " · ");
+      item.append(line, " · " + [roleName(x.role), personalLanguageLabel(entry.language)].filter(Boolean).join(" · "));
+      box.appendChild(item);
+    });
     ex.forEach(tr => box.appendChild(el("div", "uni-item", tr.g + " " + L2(tr.name)))); }
   else if(k === "pJournal"){ box.append(el("p", null, tf("jSum", {a:(MF.journal.j1||[]).length, b:(MF.journal.j2||[]).length, c:(MF.journal.j3||[]).length})), go(t("jOpen"), () => { MF.tab = "journal"; saveMF(); renderMF(); showView("manifest"); })); }
   else if(k === "pWall"){ box.append(go(t("wOpen"), () => showView("studio")), go(t("w3d"), () => showView("collection"))); }
@@ -3368,7 +3701,7 @@ function uniPage(k){
       lay.appendChild(col);
       const sel = DECK.byId[UNI.deckSel];
       if(sel){
-        const owned = own.has(sel.id); const dups = Object.values(MF.claims).filter(c => c.id === sel.id).length;
+        const owned = own.has(sel.id); const dups = accountWallet()?.signedIn ? (accountWallet()?.dailyCounts?.[sel.id] || 0) : Object.values(MF.claims).filter(c => c.id === sel.id).length;
         const d = el("div", "deck-detail");
         const big = el("div", "deck-big"); if(owned){ const bf = el("div", "deck-thumb-face"); const bi = el("img"); bi.alt = sel.title; bf.appendChild(bi); showPrintedFace(bi, sel, sel.preview); big.appendChild(bf); } else { const bf = backImg(); const bi = bf.querySelector("img"); bi.alt = t("dkHidden"); if(DECK.back) showPrintedFace(bi, DECK.back, DECK.back.preview); big.appendChild(bf); }
         d.append(big, el("h3", null, sel.title));
@@ -3380,7 +3713,7 @@ function uniPage(k){
           const u = el("div", "deck-unlock"); u.append(el("b", null, t("dkUnlock")), el("p", null, tf("dkPriceLive", {p:price, b:bal})));
           if(bal < price) u.appendChild(el("p", "ask-warn", "⚠ " + tf("crShort", {n:price - bal})));
           const b = el("button", "btn", tf("dkUnlockBtn", {p:price})); b.type = "button"; b.disabled = bal < price;
-          b.onclick = async () => { b.disabled = true; const r = await CR.spend("deck_artwork", sel.id);
+          b.onclick = async () => { b.disabled = true; const r = await CR.spend("deck_artwork", sel.id, price);
             if(r && r.ok){ toast(t("dkDone")); renderUniverse(); }
             else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, (r.price || price) - (r.balance || 0))}) : t("crFail")); b.disabled = false; } };
           u.append(b, el("p", "note", t("dkLiveNote"))); d.appendChild(u);
@@ -3398,16 +3731,22 @@ function uniPage(k){
     }
   }
   else if(k === "pCal"){ box.append(go(t("calEyebrow") + " ↗", () => showView("calendar"))); }
-  else if(k === "pMember"){ const claimed = !!MF.claims[today()];
-    box.append(el("div", "h-eyebrow", t("memPlan")), dl([[t("memSub"), t("memSubV")], [t("memBuy"), t("memBuyV")], [t("memFree"), (claimed ? 10 : 0) + " / 10"], [t("memTarot"), trLeft() + " / 2"]]));
-    const r = el("div", "uni-act"); const a1 = go(t("memGet"), () => {}); a1.disabled = true; const a2 = go(t("memManage"), () => {}); a2.disabled = true; r.append(a1, a2); box.append(r, el("p", "note", t("memNote")), el("span", "tag soft", t("hSample")), planTable()); }
+  else if(k === "pMember"){
+    const w=accountWallet();
+    box.append(el("div","h-eyebrow",t("memPlan")), dl([
+      [t("crTitle"),w?.live ? tf("crN",{n:w.balance}) : t(w?.signedIn ? "crOffline" : "journeyGuestBalance")],
+      [t("memFree"),w?.live ? tf("journeyDailyIncluded",{n:w.dailyRemaining}) : "—"],
+      [t("memTarot"),trLeft()+" / 2"]
+    ]));
+    box.append(el("p","note",t("crBeta")),planTable());
+  }
   else if(k === "pPrefs"){
     const sec = (h, d, node) => { const s3 = el("div", "uni-pref"); s3.append(el("b", null, h)); if(d) s3.append(el("p", null, d)); if(node) s3.append(node); box.appendChild(s3); };
     sec(t("prefAppear"), null, go(t("settings"), openSheet));
     const lg = el("div", "seg"); [["en","English"],["th","ไทย"]].forEach(([v, l]) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", S.lang === v ? "true" : "false"); b.onclick = () => { setLang(v); renderUniverse(); }; lg.appendChild(b); }); sec(t("prefLang"), null, lg);
     sec(t("prefTri"), t("prefTriT")); sec(t("prefNotif"), t("prefNotifT"));
     if(isFounder()) sec(t("fcTitle"), t("fcPrivate"), go(t("fcOpen") + " ↗", () => showView("founder")));
-    sec(t("prefPriv"), t("prefPrivT"), go(t("prefClear"), () => { if(!confirm(t("prefClearQ"))) return; Object.keys(localStorage).filter(x => x.startsWith("dt.")).forEach(x => localStorage.removeItem(x)); idb.del().finally(() => location.reload()); }));
+    sec(t("prefPriv"), t("prefPrivT"), go(t("prefClear"), async () => { if(confirm(t("prefClearQ")) && await DTDeviceRecords.clear(initialDeviceOwner)) location.reload(); }));
   }
   p.appendChild(box); return p;
 }
@@ -3461,29 +3800,45 @@ const SPREADS = {
 const TR = Object.assign({spread:"three", rev:false, mode:"manual", sessions:2}, store.get("tarot", {}));
 /* The daily allowance is always read from storage, so a second tab, an old tab or a tab left open past midnight
    can never give back sessions that were already used (it could overrun before). */
-function trLeft(){ const s = store.get("tarot", {}); return s.day === today() && Number.isFinite(s.sessions) ? clamp(s.sessions, 0, 2) : 2; }
-const saveTR = (use) => { TR.sessions = Math.max(0, trLeft() - (use ? 1 : 0)); store.set("tarot", {spread:TR.spread, rev:TR.rev, mode:TR.mode, sessions:TR.sessions, day:today()}); };
+function trLeft(){
+  const w = accountWallet();
+  if(w?.signedIn) return w.live ? w.tarotLeft : 0;
+  const s = store.get("tarot", {}); return s.day === today() && Number.isFinite(s.sessions) ? clamp(s.sessions,0,2) : 2;
+}
+const saveTR = (use) => {
+  const guest = !accountWallet()?.signedIn;
+  TR.sessions = Math.max(0,trLeft() - (guest && use ? 1 : 0));
+  const prefs = {spread:TR.spread, rev:TR.rev, mode:TR.mode};
+  if(guest) Object.assign(prefs,{sessions:TR.sessions,day:today()});
+  store.set("tarot",prefs);
+};
 TR.sessions = trLeft();
 let TS = null; // current session {deck:[ids], drawn:[{id, rev, from}], revealed:Set}
 /* the reading in progress survives a reload, so a used session is never lost half-way */
 function persistTS(){ if(!TS){ store.set("tarotLive", null); return; }
-  store.set("tarotLive", {q:TS.q, ai:TS.ai || null, spread:TR.spread, deck:TS.deck, drawn:TS.drawn, revealed:[...TS.revealed], taken:TS.taken ? [...TS.taken] : [], saved:!!TS.saved, histSaved:!!TS.histSaved, day:today()}); }
+  store.set("tarotLive", {q:TS.q, historyId:TS.historyId, ticket:TS.ticket, edition:TS.edition, retry:TS.retry || null, ai:TS.ai || null, spread:TR.spread, deck:TS.deck, drawn:TS.drawn, revealed:[...TS.revealed], taken:TS.taken ? [...TS.taken] : [], saved:!!TS.saved, histSaved:!!TS.histSaved, day:today()}); }
 (function restoreTS(){ const L = store.get("tarotLive", null); if(!L || !Array.isArray(L.deck) || !SPREADS[L.spread]) return;
-  TR.spread = L.spread; TS = {q:L.q || "", ai:L.ai || null, deck:L.deck, drawn:L.drawn || [], revealed:new Set(L.revealed || []), taken:new Set(L.taken || []), saved:L.saved, histSaved:L.histSaved}; })();
+  TR.spread = L.spread; TS = {q:L.q || "", historyId:L.historyId, ticket:L.ticket || null, edition:L.edition || "", retry:L.retry || null, ai:L.ai || null, deck:L.deck, drawn:L.drawn || [], revealed:new Set(L.revealed || []), taken:new Set(L.taken || []), saved:L.saved, histSaved:L.histSaved}; })();
 addEventListener("storage", e => { if(e.key === "dt.tarot" && currentView === "tarot" && !TS) renderTarot(); });
+document.addEventListener("dt-credits",() => {
+  if(currentView==="manifest" && MF.tab==="today") renderMF();
+  if(currentView==="tarot" && !TS) renderTarot();
+  if(currentView==="home") updDailyLink();
+});
 function cryptoShuffle(a){ for(let i = a.length - 1; i > 0; i--){ const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* Readings use the free common deck (Celestial Origin, common-tarot.js) until the person owns every card of
    Celestial Genesis; then that deck is used (Bow, 2026-12-05). */
 const genesisDone = () => DECK.cards.length > 0 && ownedIds().filter(id => DECK.byId[id]).length >= DECK.cards.length;
-const readCommon = () => !!(window.DTLine && DTLine.decks.origin) && !genesisDone();
+function activeDeckName(){ return genesisDone() ? "Celestial Genesis" : "Celestial Origin"; }
+const readCommon = () => !!window.DTLine?.decks.origin && (TS?.edition || activeDeckName()) === "Celestial Origin";
 const readBack = () => readCommon() ? DTLine.backOf("origin") : DECK.back.thumb;
 function renderTarot(){
   const root = $("#tr"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   TR.sessions = trLeft(); persistTS();
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("trEyebrow")), el("h1", null, t("trTitle")));
-  const meta = el("p", null, (readCommon() ? String(t("trDeck")).replace("Celestial Genesis", "Celestial Origin") : t("trDeck")) + " · " + t("trSessions") + " " + TR.sessions + " / 2 "); meta.appendChild(el("span", "tag soft", t("hSample")));
+  const meta = el("p", null, (TS && !TS.edition ? readingText("Original edition unrecorded", "ไม่ได้บันทึกฉบับไพ่เดิม", "原始牌组版本未记录", "原始牌組版本未記錄") : String(t("trDeck")).replace("Celestial Genesis", TS?.edition || activeDeckName())) + " · " + t("trSessions") + " " + TR.sessions + " / 2 "); if(!accountWallet()?.signedIn) meta.appendChild(el("span", "tag soft", t("hSample")));
   const gx = el("button", "chip", t("gfxBtn")); gx.type = "button"; gx.onclick = openSheet; meta.appendChild(gx); head.appendChild(meta);
-  if(window.DTLine) head.appendChild(el("p", "note tr-decknote", readCommon() ? DTLine.ui(S.lang, "trReadNote") : DTLine.fill(DTLine.ui(S.lang, "trReadOwn"), {d:"Celestial Genesis"})));
+  if(window.DTLine && (!TS || TS.edition)) head.appendChild(el("p", "note tr-decknote", readCommon() ? DTLine.ui(S.lang, "trReadNote") : DTLine.fill(DTLine.ui(S.lang, "trReadOwn"), {d:"Celestial Genesis"})));
   root.appendChild(head);
   if(!TS){ root.appendChild(tarotSetup()); return; }
   const sp = SPREADS[TR.spread]; const n = sp.p.length;
@@ -3521,6 +3876,11 @@ function renderTarot(){
   updReading();
   const rs = el("button", "linkbtn tr-reset", "↺ " + t("trReset")); rs.type = "button"; rs.onclick = () => { TS = null; renderTarot(); }; root.appendChild(rs);
 }
+let openingTarot = false;
+function pendingTarotTicket(owner){
+  if(!owner) return null;
+  try { return JSON.parse(sessionStorage.getItem("dt.ticket."+owner) || "null"); } catch { return null; }
+}
 function tarotSetup(){
   const box = el("div", "tr-setup");
   const ql = el("label", "tr-field"); ql.append(el("span", null, t("trQ"))); const qi = el("input"); qi.id = "tr-qi"; qi.placeholder = t("trQPh"); qi.value = TRQ || store.get("tarotQ", ""); qi.oninput = () => { TRQ = qi.value; store.set("tarotQ", TRQ); }; ql.appendChild(qi); box.appendChild(ql);
@@ -3535,17 +3895,35 @@ function tarotSetup(){
   rv.querySelector("input").onchange = e => { TR.rev = e.target.checked; saveTR(); };
   row.append(md, rv); box.appendChild(row);
   const go = el("button", "pill", t("trStart")); go.type = "button";
-  if(TR.sessions <= 0){ go.disabled = true; box.appendChild(el("p", "ask-warn", t("noSessions")));
-    const CR = window.DTCredits;
-    if(CR && CR.live){ const p = CR.price("tarot_session"); const ex = el("button", "btn ghost", tf("trExtra", {p})); ex.type = "button"; ex.disabled = CR.balance < p;
-      ex.onclick = async () => { ex.disabled = true; const x = store.get("tarotExtra", {}); const n = x.day === today() ? (x.n || 0) + 1 : 1;
-        const r = await CR.spend("tarot_session", CR.dayISO() + "#" + n);
-        if(r && r.ok){ store.set("tarotExtra", {day:today(), n}); const s0 = store.get("tarot", {}); store.set("tarot", Object.assign({}, s0, {sessions:trLeft() + 1, day:today()})); TR.sessions = trLeft(); toast(t("trExtraDone")); renderTarot(); }
-        else { toast(r && r.reason === "credits" ? tf("crShort", {n:Math.max(0, p - CR.balance)}) : t("crFail")); ex.disabled = false; } };
-      box.appendChild(ex); } }
+  const member = !!accountWallet()?.signedIn;
+  const CR = window.DTCredits;
+  const owner = accountWallet()?.userId;
+  const previous = pendingTarotTicket(owner);
+  const maxCost = previous?.max ?? (member && CR?.live && trLeft()<=0 ? CR.price("tarot_session") : 0);
+  if(maxCost>0) go.textContent = tf("journeyPayStart",{p:maxCost});
+  go.disabled = openingTarot || !accountWallet()?.ready || (member ? !CR?.live || (!previous && CR.balance<maxCost) : trLeft()<=0);
+  if(go.disabled) box.appendChild(el("p","ask-warn",member && !CR?.live ? t("crOffline") : t("noSessions")));
   const recent = TH().slice(-3).reverse(); if(recent.length){ const hl = el("div", "tr-hist"); hl.appendChild(el("div", "h-eyebrow", t("earlier"))); recent.forEach(r => { const b2 = el("button", "uni-item rd-row"); b2.type = "button"; b2.append(el("b", null, t(SPREADS[r.spread].l) + (r.q ? " · “" + r.q + "”" : "")), el("small", null, r.drawn.map(d => (DECK.byId[d.id] || {}).title + (d.rev ? " ↺" : "")).join(", "))); b2.onclick = () => openTarotReading(r); hl.appendChild(b2); }); setTimeout(() => box.appendChild(hl), 0); }
-  go.onclick = () => { if(!DECK.cards.length) return; if(trLeft() <= 0){ toast(t("noSessions")); renderTarot(); return; }
-    TRQ = ""; store.set("tarotQ", ""); TS = {q:qi.value.trim(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()}; saveTR(true); renderTarot(); };
+  const ticketId = previous?.id || crypto.randomUUID();
+  go.onclick = async () => {
+    if(!DECK.cards.length || go.disabled) return;
+    if(member){
+      if(maxCost && !window.confirm(tf("journeyPayStart",{p:maxCost}))) return;
+      go.disabled=true;
+      openingTarot=true;
+      try{ sessionStorage.setItem("dt.ticket."+owner,JSON.stringify({id:ticketId,max:maxCost})); }catch{}
+      let r;
+      try { r = await CR.startTarot(ticketId,maxCost); } finally { openingTarot=false; }
+      if(!r?.ok){
+        if(r?.reason==="quote_changed" || r?.reason==="credits") { try { sessionStorage.removeItem("dt.ticket."+owner); } catch{} }
+        toast(t("crFail")); if(currentView==="tarot") renderTarot(); return;
+      }
+      try{ sessionStorage.removeItem("dt.ticket."+owner); }catch{}
+    } else if(trLeft()<=0){ toast(t("noSessions")); renderTarot(); return; }
+    TRQ = ""; store.set("tarotQ","");
+    TS = {q:qi.value.trim(), ticket:member ? ticketId : null, edition:activeDeckName(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()};
+    saveTR(true); renderTarot();
+  };
   box.appendChild(go);
   return box;
 }
@@ -3623,13 +4001,31 @@ function tarotInterp(side, sp){
   const ip = el("div", "tr-interp"); ip.appendChild(el("b", null, t("trInterp")));
   const paras = (box, txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => box.appendChild(el("p", null, x.trim())));
   const run = async q => {
-    if(trBusy || !window.confirm(tf("askCostV", {n:2}) + "\n\n" + t("trAgentMemory"))) return; trBusy = true; ip.appendChild(el("p", "ask-prev", TRN.msg("thinking", S.lang)));
-    const r = await TRN.ask({q, methods:["tarot"], depth:"std", lang:S.lang, mode:"tarot", draw, spread:TR.spread, deck:"Celestial Genesis",
-      session_id:TS.ai?.sessionId || null});
-    trBusy = false;
-    if(r.fallback){ toast(TRN.msg(r.fallback, S.lang)); updReading(); return; }
-    TS.ai = {sessionId:r.session_id, turns:turns.concat([{q, a:r.answer.overview, A:r.answer, trace:r.trace}])}; persistTS(); updReading();
-    if(window.DTCredits) DTCredits.refresh();
+    if(trBusy || !ASKT.owner) return;
+    const owner = ASKT.owner, original = TS;
+    const intent = {q, methods:["tarot"], depth:"std", lang:S.lang, mode:"tarot", draw, spread:TR.spread,
+      deck:TS.edition || "", session_id:TS.ai?.sessionId || null, tarot_ticket:TS.ticket || null, useProfile:false, profile_fields:[]};
+    trBusy = true;
+    try {
+      const quote = await TRN.quote(intent);
+      if(owner !== ASKT.owner || original !== TS) return;
+      if(!quote?.ok || quote.affordable === false){ toast(readingText("A credit quote is unavailable or your balance is too low.", "ยังไม่สามารถแจ้งราคาเครดิตได้", "暂时无法报价。", "暫時無法報價。")); return; }
+      if(!window.confirm(walletQuote(quote) + "\n\n" + t("trAgentMemory"))) return;
+      const signature = JSON.stringify([q,intent.session_id,quote.cost]);
+      if(original.retry?.signature !== signature) original.retry = {signature, id:crypto.randomUUID()};
+      persistTS();
+      Object.assign(intent, {approved_cost:quote.cost, approved_daily:quote.daily_cost, request_id:original.retry.id});
+      rememberIntent(owner, intent);
+      ip.appendChild(el("p", "ask-prev", TRN.msg("thinking", S.lang)));
+      const r = await TRN.ask(intent);
+      if(owner !== ASKT.owner || original !== TS) return;
+      if(!r?.answer){ if(definitiveError(r?.fallback)){ forgetIntent(owner, intent.request_id); original.retry = null; persistTS(); } toast(readError()); updReading(); return; }
+      forgetIntent(owner, intent.request_id); original.retry = null; original.ai = {sessionId:r.session_id, turns:turns.concat([{q, A:r.answer, trace:r.trace}])};
+      persistTS();
+      if(original.historyId){ const saved = TH(); const row = saved.find(x => x.id === original.historyId);
+        if(row){ row.sessionId = r.session_id; store.set("tarotHist", saved); } }
+      updReading(); loadReadingHistory(); window.DTCredits?.refresh();
+    } catch { if(owner === ASKT.owner) toast(readError()); } finally { trBusy = false; }
   };
   turns.forEach((x, j) => { if(j) ip.appendChild(el("p", "tr-q", "“" + x.q + "”"));
     paras(ip, x.A.overview); if(x.A.methods && x.A.methods.tarot){ const d = el("details"); d.appendChild(el("summary", null, t("trMeaningSpread"))); paras(d, x.A.methods.tarot); ip.appendChild(d); } });
@@ -3873,13 +4269,13 @@ function pFeng(body){
 Object.assign(T.en, {calEyebrow:"Cosmic Calendar", calTitle:"Your celestial timeline", calFilters:"Traditions", calAgenda:"Agenda", calMonth:"Month",
   calNone:"Nothing marked for this day in your selected traditions.", calRemind:"Remind me", calReminded:"Reminder saved on this device.", calNote:"Sample events for layout only. Real dates come from validated calendars per tradition, and each tradition keeps its own explanation.",
   calPersonal:"Personal", calDays:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
-  acEyebrow:"Divine Trinity Academy", acTitle:"Learn the language of the sky", acTabs:["Discover","My learning","Practice","Encyclopedia"], acLevels:["Beginner","Intermediate","Advanced"],
+  academyEyebrow:"Divine Trinity Academy", academyTitle:"Learn the language of the sky", acTabs:["Discover","My learning","Practice","Encyclopedia"], acLevels:["Beginner","Intermediate","Advanced"],
   acLesson:"lesson", acMin:"min", acProgress:"{n}% complete", acQuizQ:"Which planet is traditionally linked with relationships, values and attraction?", acRight:"Correct. Venus rules relationships, values and attraction.", acWrong:"Not quite. Try again.",
   acGloss:"Search the encyclopedia…", acPrepared:"Prepared lessons are free. Personal tutoring with Trinorya follows your allowance."});
 Object.assign(T.th, {calEyebrow:"ปฏิทินจักรวาล", calTitle:"เส้นเวลาแห่งดวงดาวของคุณ", calFilters:"ศาสตร์", calAgenda:"วาระ", calMonth:"เดือน",
   calNone:"ไม่มีเหตุการณ์ในวันนี้สำหรับศาสตร์ที่เลือก", calRemind:"เตือนฉัน", calReminded:"บันทึกการเตือนไว้ในอุปกรณ์นี้แล้ว", calNote:"เหตุการณ์ตัวอย่างเพื่อการจัดหน้าเท่านั้น วันที่จริงมาจากปฏิทินที่ตรวจสอบแล้วของแต่ละศาสตร์ และแต่ละศาสตร์มีคำอธิบายของตัวเอง",
   calPersonal:"ส่วนตัว", calDays:["จ","อ","พ","พฤ","ศ","ส","อา"],
-  acEyebrow:"Divine Trinity Academy", acTitle:"เรียนรู้ภาษาแห่งท้องฟ้า", acTabs:["ค้นพบ","การเรียนของฉัน","ฝึกฝน","สารานุกรม"], acLevels:["เริ่มต้น","ระดับกลาง","ขั้นสูง"],
+  academyEyebrow:"Divine Trinity Academy", academyTitle:"เรียนรู้ภาษาแห่งท้องฟ้า", acTabs:["ค้นพบ","การเรียนของฉัน","ฝึกฝน","สารานุกรม"], acLevels:["เริ่มต้น","ระดับกลาง","ขั้นสูง"],
   acLesson:"บทเรียน", acMin:"นาที", acProgress:"เรียนแล้ว {n}%", acQuizQ:"ดาวใดเชื่อมโยงกับความสัมพันธ์ คุณค่า และแรงดึงดูดตามธรรมเนียม", acRight:"ถูกต้อง ดาวศุกร์ดูแลความสัมพันธ์ คุณค่า และแรงดึงดูด", acWrong:"ยังไม่ใช่ ลองอีกครั้ง",
   acGloss:"ค้นหาในสารานุกรม…", acPrepared:"บทเรียนสำเร็จรูปใช้ได้ฟรี การสอนส่วนตัวกับ Trinorya ใช้สิทธิ์ของคุณ"});
 const CAL_T = [["western","☉","#B7A7DA","Western"],["chinese","八","#9DBFAC","Chinese"],["thai","๑","#D8C6A7","Thai"],["vedic","ॐ","#D8B5AA","Vedic"],["personal","✦","#DCD5FF","Personal"]];
@@ -4009,26 +4405,83 @@ function renderCalendar(){
 }
 const AC = Object.assign({tab:0, level:0, quiz:null}, store.get("academy", {}));
 const saveAC = () => store.set("academy", AC);
-const COURSES = [
-  ["☉","#B7A7DA","Astrology foundations","Signs, planets, houses and aspects",8,[35,0,0]],["八","#9DBFAC","BaZi: the Four Pillars","Stems, branches, elements and the Day Master",10,[0,0,0]],
-  ["๑","#D8C6A7","Thai astrology · โหราศาสตร์ไทย","Seven Numbers, Nine Bases and the Life Graph",9,[0,0,0]],["ॐ","#D8B5AA","Vedic charts","Rasi, nakshatras and dashas",12,[0,0,0]],
-  ["✧","#DCD5FF","Reading tarot","The 78 cards, spreads and reversals",14,[60,10,0]],["九","#AFCBD9","Numerology & Destiny Matrix","Life path, matrix points and archetypes",7,[0,0,0]],["☯","#9DBFAC","Feng Shui basics","Form, Bagua, Eight Mansions and Flying Stars",9,[0,0,0]]];
+const academyShelves = ["western","chinese","thai","vedic","tarot","numerology","fengshui"];
+let academyLessonOpen = false;
+function lessonStatus(){ return AC.venusLesson || {stage:"new", completed:false}; }
+function updateLesson(changes){ AC.venusLesson = {...lessonStatus(), ...changes}; saveAC(); }
+function academyButton(label, action, cls = "chip"){
+  const button = el("button", cls, label); button.type = "button"; button.onclick = action; return button;
+}
+const lessonName = () => readingText("Astrology foundations · Venus", "พื้นฐานโหราศาสตร์ · ดาวศุกร์", "占星基础 · 金星", "占星基礎 · 金星");
+function startVenusLesson(){
+  if(lessonStatus().stage === "new") updateLesson({stage:"read"});
+  academyLessonOpen = true; renderAcademy();
+}
+function renderVenusLesson(box){
+  const progress = lessonStatus();
+  box.append(academyButton("‹ " + t("acTabs")[AC.tab], () => { academyLessonOpen = false; renderAcademy(); }), el("h2", "ex-h", lessonName()));
+  if(progress.stage === "exercise"){
+    const exercise = el("div", "ac-quiz");
+    exercise.appendChild(el("h3", null, t("acQuizQ")));
+    const options = el("div", "ac-opts");
+    const feedback = el("p", "note"); feedback.setAttribute("role","status");
+    ["sun","venus","mars"].forEach(k => options.appendChild(academyButton(t("planets")[k][0], () => {
+      if(k !== "venus"){ feedback.textContent = t("acWrong"); return; }
+      updateLesson({stage:"complete", completed:true}); renderAcademy();
+    }, "ask-fub")));
+    exercise.append(options, feedback); box.appendChild(exercise);
+  } else if(progress.stage === "complete"){
+    const confirmed = el("p", "prc-p", t("acRight")); confirmed.setAttribute("role","status");
+    box.append(confirmed, el("p", null, readingText("Lesson complete · 1 of 1", "จบบทเรียนแล้ว · 1 จาก 1", "课程已完成 · 1/1", "課程已完成 · 1/1")),
+      academyButton(readingText("Review lesson","ทบทวนบทเรียน","复习课程","複習課程"), () => { updateLesson({stage:"read"}); renderAcademy(); }));
+  } else {
+    const source = el("div", "prc-p", "…"); box.appendChild(source);
+    const lang = S.lang;
+    const show = () => {
+      if(!source.isConnected) return;
+      const content = window.DTLibText?.[lang]?.e?.venus;
+      if(!content){ source.textContent = readError(); return; }
+      source.textContent = ""; source.appendChild(el("h3", null, content[0]));
+      content[2].split("\n").filter(Boolean).forEach(line => source.appendChild(el("p", null, line)));
+      source.appendChild(academyButton(readingText("Try the exercise", "ลองทำแบบฝึกหัด", "开始练习", "開始練習"), () => { updateLesson({stage:"exercise"}); renderAcademy(); }, "btn"));
+    };
+    window.DTLibrary?.ready().then(show).catch(() => { source.textContent = readError(); });
+  }
+}
 const GLOSS = [["Ascendant","The zodiac sign rising on the eastern horizon at birth."],["Aspect","An angle between two planets, such as a trine or square."],["Day Master · 日主","The heavenly stem of the BaZi day pillar, representing the self."],
   ["Nakshatra · नक्षत्र","One of 27 lunar mansions in Vedic astrology."],["Dasha · दशा","A planetary period in Vedic timing."],["ฐาน · Base","A row in the Thai Seven Numbers, Nine Bases table."],["Lo Shu · 洛書","The 3 × 3 magic square used in Feng Shui."],
   ["Major Arcana","The 22 archetypal cards of the tarot, from The Fool to The World."],["Transit","A current planetary position compared with a birth chart."],["Whole Sign houses","A house system where each sign is one house."]];
 const GLOSS_LIB = ["lib:h1","shelf:western/aspects","lib:c-bazi","shelf:vedic/nakshatras","lib:v-dashas","lib:t-lek7","lib:fs-luoshu","shelf:tarot/majors","lib:w-transits","lib:w-housesys"];
 function renderAcademy(){
   const root = $("#acad"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
-  const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("acEyebrow")), el("h1", null, t("acTitle")), el("p", null, t("acPrepared"))); root.appendChild(head);
-  const tabs = el("div", "ex-tabs"); t("acTabs").forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-selected", AC.tab === i ? "true" : "false"); b.onclick = () => { AC.tab = i; saveAC(); renderAcademy(); }; tabs.appendChild(b); }); root.appendChild(tabs);
-  const lv = el("div", "seg ac-lv"); t("acLevels").forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", AC.level === i ? "true" : "false"); b.onclick = () => { AC.level = i; saveAC(); renderAcademy(); }; lv.appendChild(b); });
+  const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("academyEyebrow")), el("h1", null, t("academyTitle")), el("p", null, t("acPrepared"))); root.appendChild(head);
+  const tabs = el("div", "ex-tabs"); t("acTabs").forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-selected", AC.tab === i ? "true" : "false"); b.onclick = () => { AC.tab = i; academyLessonOpen = false; saveAC(); renderAcademy(); }; tabs.appendChild(b); }); root.appendChild(tabs);
   const body = el("div", "ac-body");
-  if(AC.tab === 0 || AC.tab === 1){ root.appendChild(lv);
-    const list = AC.tab === 1 ? COURSES.filter(c => c[5][AC.level] > 0) : COURSES;
-    const g = el("div", "ex-learn"); list.forEach(([gl, acc, h, d, n, prog]) => { const c = el("button", "ex-card"); c.type = "button"; c.style.setProperty("--acc", acc);
-      const ic = el("span", "ex-g", gl); ic.style.setProperty("--acc", acc); c.append(ic, el("b", null, h), el("small", null, d), el("small", null, `${n} ${t("acLesson")} · ${n*6} ${t("acMin")}`));
-      const pr = el("i", "ac-prog"); pr.style.setProperty("--w", prog[AC.level] + "%"); c.appendChild(pr); if(prog[AC.level]) c.appendChild(el("small", null, tf("acProgress", {n:prog[AC.level]})));
-      c.onclick = () => DTLibrary.openShelf(["western","chinese","thai","vedic","tarot","numerology","fengshui"][COURSES.findIndex(x => x[2] === h)] || "western"); g.appendChild(c); }); body.appendChild(g);
+  if((AC.tab === 0 || AC.tab === 1) && academyLessonOpen){
+    renderVenusLesson(body);
+  } else if(AC.tab === 0 || AC.tab === 1){
+    const progress = lessonStatus();
+    if(AC.tab === 0 || progress.stage !== "new"){
+      const card = el("button", "ex-card"); card.type = "button"; card.onclick = startVenusLesson;
+      const action = progress.completed ? readingText("Review completed lesson", "ทบทวนบทเรียนที่เรียนจบ", "复习已完成课程", "複習已完成課程") :
+        progress.stage === "new" ? readingText("Start lesson", "เริ่มบทเรียน", "开始课程", "開始課程") : readingText("Resume lesson", "เรียนต่อ", "继续学习", "繼續學習");
+      card.append(el("small", null, t("acLevels")[0]), el("b", null, lessonName()), el("small", null, action));
+      body.appendChild(card);
+    } else {
+      body.append(el("p", null, readingText("You haven't started a lesson on this device.", "คุณยังไม่ได้เริ่มเรียนบนอุปกรณ์นี้", "您尚未在此设备开始课程。", "您尚未在此裝置開始課程。")),
+        academyButton(lessonName(), startVenusLesson));
+    }
+    body.appendChild(el("p", "note", readingText("Learning progress is saved on this device.", "ความคืบหน้าการเรียนจะบันทึกในอุปกรณ์นี้", "课程进度保存在此设备上。", "課程進度儲存在此裝置上。")));
+    if(AC.tab === 0){
+      body.appendChild(el("h2", "ex-h", readingText("Library guides", "คู่มือในห้องสมุด", "图书馆指南", "圖書館指南")));
+      const guides = el("div","ex-chips");
+      for(const id of academyShelves){
+        const tr = TRAD.find(x => x.id === id);
+        const title = window.DTLibText?.[S.lang]?.sh?.[id]?.[0] || tr?.name?.[S.lang] || tr?.name?.en || id;
+        guides.appendChild(academyButton(title + " ↗", () => DTLibrary.openShelf(id), "ex-chip"));
+      }
+      body.appendChild(guides);
+    }
   } else if(AC.tab === 2){
     const q = el("div", "ac-quiz"); q.appendChild(el("b", null, t("acQuizQ")));
     const opts = el("div", "ac-opts"); PLANETS.forEach(p => { const b = el("button", "ask-fub", p.g + VS + " " + t("planets")[p.k][0]); b.type = "button";
@@ -4079,9 +4532,18 @@ $$("#s-theme button").forEach(b => b.addEventListener("click", () => { store.set
 
 /* A2 · guest birth form (03 §2, 09 §4): date required, time exact/approx/unknown, place optional */
 function openGuestForm(){
+  const editing = DTIdentity.valid(H.originals?.[0], 0);
+  const submit = $("#gf-form [type=submit]");
+  submit.dataset.i18n = editing ? "acSave" : "gfGo";
+  submit.textContent = t(submit.dataset.i18n);
+  const dismiss = $("#gf-later");
+  dismiss.dataset.i18n = editing ? "close" : "gfLater";
+  dismiss.textContent = t(dismiss.dataset.i18n);
   const d = $("#gform"); d.hidden = false; requestAnimationFrame(() => d.classList.add("show"));
-  const g = H.guest || {}; $("#gf-date").value = g.date || ""; $("#gf-time").value = g.time || ""; $("#gf-place").value = g.place || ""; $("#gf-nick").value = g.nick || "";
-  GF_GEO = g.place && isFinite(parseFloat(g.lat)) ? {place:g.place, lat:g.lat, lon:g.lon, tz:g.tz} : null; if(gfPick) gfPick.setNote(GF_GEO);
+  const g = H.guest || {};
+  fillPersonalGoals($("#gf-goal"), g.personal_goal);
+  $("#gf-date").value = g.date || ""; $("#gf-time").value = g.time || ""; $("#gf-place").value = DTChart.birthPlaceText(g); $("#gf-nick").value = g.nick || "";
+  GF_GEO = DTChart.savedPlace(g); if(gfPick) gfPick.setNote(GF_GEO, true);
   setTimeMode(g.tmode || "unknown"); $("#gf-date").focus();
 }
 function closeGuestForm(){ const d = $("#gform"); d.classList.remove("show"); setTimeout(() => { d.hidden = true; }, 250); }
@@ -4090,19 +4552,23 @@ function setTimeMode(m){ $("#gform").dataset.tmode = m; $$("#gf-tmode button").f
 $$("#gf-tmode button").forEach(b => b.addEventListener("click", () => setTimeMode(b.dataset.v)));
 $("#gf-later").addEventListener("click", closeGuestForm);
 $("#gform").addEventListener("click", e => { if(e.target.id === "gform") closeGuestForm(); });
-$("#gf-form").addEventListener("submit", e => {
+$("#gf-form").addEventListener("submit", async e => {
   e.preventDefault(); const date = $("#gf-date").value; if(!date){ toast(t("gfNeedDate")); $("#gf-date").focus(); return; }
   const tmode = $("#gform").dataset.tmode;
-  const place = $("#gf-place").value.trim() || null, geo = place && GF_GEO && GF_GEO.place === place ? GF_GEO : null;
-  H.guest = {date, tmode, time:tmode === "unknown" ? null : ($("#gf-time").value || null), place, lat:geo ? geo.lat : null, lon:geo ? geo.lon : null, tz:geo ? geo.tz : null, nick:$("#gf-nick").value.trim() || null};
-  H.guestRevealed = true; H.sel = 0; saveH(); closeGuestForm(); myRefresh();
-  if(hEls[0]){ hEls[0].classList.remove("flipped"); hEls[0].querySelector(".hc-name").textContent = cardInfo(H.trio[0]).title; }
-  renderAff();
+  if(gfPick && !gfPick.acceptsSave()) return;
+  const placeFields = DTChart.birthPlaceFields($("#gf-place").value, GF_GEO, H.guest);
+  H.guest = {date, tmode, time:tmode === "unknown" ? null : ($("#gf-time").value || null), ...placeFields, personal_goal:$("#gf-goal").value || null, nick:$("#gf-nick").value.trim() || null};
+  H.guestRevealed = true; H.sel = 0;
+  await myRefresh();
+  if(!DTIdentity.valid(H.originals?.[0], 0)){
+    H.guestRevealed = false; saveH(); buildCards(); renderAff(); toast(t("personalInsufficient")); return;
+  }
+  saveH(); closeGuestForm(); buildCards(); renderAff();
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#gform").hidden) closeGuestForm(); });
 
 /* A5 · daily card state on Home */
-function updDailyLink(){ const b = $("#h-dailyFab span"); if(!b) return; const done = !!(typeof MF !== "undefined" && MF.claims[today()]); b.textContent = t(done ? "dcDone" : "dcReady"); $("#h-dailyFab").classList.toggle("done", done); }
+function updDailyLink(){ const b = $("#h-dailyFab span"); if(!b) return; const done = !!(typeof MF !== "undefined" && memberDayClaim()); b.textContent = t(done ? "dcDone" : "dcReady"); $("#h-dailyFab").classList.toggle("done", done); }
 
 /* A6 · lunar phase from the (sample) Sun and Moon longitudes */
 function moonPhase(src){ const e = ((SAMPLE[src].moon - SAMPLE[src].sun) % 360 + 360) % 360; const lit = Math.round((1 - Math.cos(e*Math.PI/180))/2*100); return {name:t("phases")[Math.round(e/45) % 8], lit}; }
@@ -4211,7 +4677,7 @@ function renderFounder(){
   const log = sec(t("fcLog")); FC_LOG.forEach(([n, d]) => { const r = el("div", "fc-log"); r.append(el("b", null, "H" + n), el("span", null, d)); log.appendChild(r); });
   const bud = sec(t("fcBudget")); [["AI usage this month","$0 · not connected"],["Daily Card AI requests","0"],["Hosting","Local preview only"],["Monthly cap","Not set"]].forEach(([a, b]) => { const r = el("div", "fc-log"); r.append(el("b", null, a), el("span", null, b)); bud.appendChild(r); });
   const ops = sec(t("fcOps")); [["Dev preview","Running at 127.0.0.1:8765"],["Production","Not deployed"],["Payments","Not connected"],["Incidents","None"]].forEach(([a, b]) => { const r = el("div", "fc-log"); r.append(el("b", null, a), el("span", null, b)); ops.appendChild(r); });
-  const rel = sec(t("fcReleases")); [["Celestial Genesis · Divine","79 / 79 images verified · Six of Pentacles is a working selection"],["Astral Whisper · Common","Awaiting founder delivery"]].forEach(([a, b]) => { const r = el("div", "fc-log"); r.append(el("b", null, a), el("span", null, b)); rel.appendChild(r); });
+  const rel = sec(t("fcReleases")); [["Celestial Genesis · Divine","79 / 79 images verified · Six of Pentacles B approved"],["Astral Whisper · Common","Awaiting founder delivery"]].forEach(([a, b]) => { const r = el("div", "fc-log"); r.append(el("b", null, a), el("span", null, b)); rel.appendChild(r); });
   root.appendChild(grid);
 }
 
@@ -4500,7 +4966,7 @@ T.zh = Object.assign({}, T.en, {
   dcEyebrow:"你的每日一卡", dcTap:"点击卡牌，揭晓今天的牌", dcClaim:"+10 Trinity 积分已领取", ritual:"我的每日仪式",
   uEyebrow:"你的个人空间", uTitle:"我的宇宙", uSub:"让你的宇宙独一无二的一切。", g1:"认识自己", g2:"创造与反思", g3:"管理你的宇宙",
   trEyebrow:"塔罗体验", trTitle:"卡牌正在等待。", trStart:"洗牌并开始", trReady:"你的牌阵已就绪。", trRevealAll:"揭晓所有牌", trSkip:"直接看结果", trReset:"新的解读",
-  calEyebrow:"宇宙日历", calTitle:"你的星辰时间线", acEyebrow:"Divine Trinity 学院", acTitle:"学习星空的语言",
+  calEyebrow:"宇宙日历", calTitle:"你的星辰时间线", academyEyebrow:"Divine Trinity 学院", academyTitle:"学习星空的语言",
   settings:"设置", language:"语言", rtHead:"阅读主题", gPreset:"图形预设", pLight:"轻量", pBal:"均衡", pImm:"沉浸", pCustom:"自定义", gfxBtn:"图形",
   enableMotion:"启用动感", motionOn:"动感已开", openStudio:"壁纸工作室", tabStudio:"工作室",
   dvEyebrow:"世界传统 · 占卜", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
@@ -4656,7 +5122,7 @@ zhBoth({hFounder:"创始人", sampleShort:"示例档案 · 添加出生资料查
 const isFounder = () => H.persona === "founder";
 function ownedIds(){
   if(isVisitor()) return H.guestRevealed ? [H.trio[0]] : [];
-  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? MF.collected : []), ...(window.DTCredits ? DTCredits.unlocks : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
+  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? collectedDailyCards() : []), ...(window.DTCredits ? DTCredits.unlocks : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
 }
 const roleOpen = i => !isVisitor() || (i === 0 && H.guestRevealed);
 function openStudioFor(id, aff){
@@ -4697,23 +5163,26 @@ let TRQ = "", DVQ = "";
 const TH = () => store.get("tarotHist", []);
 function saveTarotReading(){
   if(!TS || TS.histSaved) return; TS.histSaved = true;
-  const list = TH(); list.push({id:Date.now(), q:TS.q, spread:TR.spread, drawn:TS.drawn.map(d => ({id:d.id, rev:!!d.rev, pos:d.pos})), at:Date.now()}); store.set("tarotHist", list.slice(-30));
+  TS.historyId = crypto.randomUUID(); const list = TH();
+  list.push({id:TS.historyId, q:TS.q, spread:TR.spread, edition:TS.edition || "", ticket:TS.ticket || null, sessionId:TS.ai?.sessionId || null, drawn:TS.drawn.map(d => ({id:d.id, rev:!!d.rev, pos:d.pos})), at:Date.now()}); store.set("tarotHist", list.slice(-30));
   persistTS(); toast(t("trSaved"));
 }
 function openTarotReading(r){
+  if(r.sessionId && ASKT.owner){ openSavedReading(r.sessionId); return; }
   TR.spread = r.spread; saveTR();
-  TS = {q:r.q, deck:DECK.cards.map(c => c.id), drawn:r.drawn.map(d => Object.assign({}, d)), revealed:new Set(r.drawn.map((_, i) => i)), saved:true, histSaved:true, taken:new Set(r.drawn.map(d => d.pos))};
+  TS = {q:r.q, historyId:r.id, ticket:r.ticket || null, edition:r.edition || "", deck:DECK.cards.map(c => c.id), drawn:r.drawn.map(d => Object.assign({}, d)), revealed:new Set(r.drawn.map((_, i) => i)), saved:true, histSaved:true, taken:new Set(r.drawn.map(d => d.pos))};
   showView("tarot");
 }
 function openCast(c){ DV.m = c.m; saveDV(); DS = {q:c.q, picks:(c.picks || []).map(p => Object.assign({}, p)), lines:(c.lines || []).slice(), bag:[], saved:true}; showView("divination"); }
 function readingsList(box){
   const tl = TH().slice().reverse(), cl = DV.history.slice().reverse();
-  if(!tl.length && !cl.length && !ASKS.convs.length){ box.appendChild(el("p", null, t("rdEmpty"))); return; }
+  if(!tl.length && !cl.length && !ASKT.history.length){ box.appendChild(el("p", null, t("rdEmpty"))); return; }
   const row = (label, sub, fn) => { const r = el("button", "uni-item rd-row"); r.type = "button"; r.append(el("b", null, label), el("small", null, sub)); r.onclick = fn; box.appendChild(r); };
   const fmt = ts => new Date(ts).toLocaleString(S.lang==="th" ? "th-TH" : "en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   tl.forEach(r => row(`✧ ${t("trHistTarot")} · ${t(SPREADS[r.spread].l)}`, (r.q ? "“" + r.q + "” · " : "") + r.drawn.map(d => DECK.byId[d.id] ? DECK.byId[d.id].title + (d.rev ? " ↺" : "") : d.id).join(", ") + " · " + fmt(r.at), () => openTarotReading(r)));
   cl.forEach(c => row(c.m === "runes" ? `ᚱ ${t("trHistRunes")}` : `☯ ${t("trHistIching")}`, (c.q ? "“" + c.q + "” · " : "") + (c.m === "runes" ? (c.picks || []).map(p => RUNES[p.i][1] + (p.merk ? " ↺" : "")).join(", ") : (c.lines && c.lines.length === 6 ? HEXN[hexNum(c.lines) - 1] : "")) + " · " + fmt(c.at), () => openCast(c)));
-  ASKS.convs.filter(c => !(c.ms.length === 1 && c.ms[0] === "tarot")).slice().reverse().forEach(c => row("◆ Trinorya", c.q + " · " + c.ms.map(m => ASK_M.find(x => x.k === m).n.split(" · ")[0]).join(", "), () => showView("ask")));
+  ASKT.history.forEach(c => row("◆ Trinorya", c.question + " · " + c.methods.map(m => ASK_M.find(x => x.k === m)?.n || m).join(", "), () => openSavedReading(c.session_id)));
+  if(ASKT.more || ASKT.historyError) row(t("askRecent"), ASKT.historyError ? readError() : "…", () => loadReadingHistory(ASKT.more && !ASKT.historyError));
 }
 
 /* ---- 5 · compact sample banner on phones ---- */
@@ -4733,24 +5202,24 @@ const MY_T = {
     prDevice:"Birth details on this device", myOpenChart:"Open your full birth chart", calBirthPlace:"Birth place: {p}",
     myBarShort:"Your own chart · calculated from your birth details", myBarLong:"Your birth chart, horoscopes, card matches and personal calendar are calculated from your own birth details and today's real planet positions. Astrology is for reflection, not a prediction or advice.",
     myWords:"Your birth chart in words", myMethod:"Calculated for {d} {tm} local time ({u} UTC{o}){geo}. Houses: {hs}. Planets: Astronomy Engine. Node: mean.",
-    myNoTime:"birth time unknown, so no houses or Ascendant", myNoPlace:"no birth place, so no houses and the time zone of this device is assumed",
-    myGuess:"Place read as {g}. Pick it from the list in My account to be sure.", tlNoteReal:"Your real transits for the coming year: when each one begins, is exact and ends.", tlExact:"exact",
+    myNoTime:"birth time unknown, so no houses or Ascendant", myNoPlace:"birth coordinates are unconfirmed, so no houses or Ascendant",
+    myZoneMissing:"Birth time zone unconfirmed. This date-level chart uses noon UTC on {d}. The Ascendant and houses are unavailable.", myClockIssue:"The local birth time falls in a clock change and cannot identify one instant. This date-level chart uses local noon. The Ascendant and houses are unavailable.", tlNoteReal:"Your real transits for the coming year: when each one begins, is exact and ends.", tlExact:"exact",
     myErr:"This reading could not be calculated right now.", calNoteMine:"Personal events are your real transits: the day each one is exact.", calPersonalT:"{a} {asp} your natal {b}"},
   th:{myTag:"ผังของคุณ", myNatal:"ผังกำเนิด: ข้อมูลวันเกิดของคุณ", skyGeneral:"ท้องฟ้าวันนี้ · ทั่วไป", restoreMine:"คืนไพ่ตามผังดวงของคุณ",
     myNote:"คำนวณจากข้อมูลวันเกิดของคุณ: ตำแหน่งดาวจาก Astronomy Engine เรือนแบบ Placidus ตรวจเทียบกับ Swiss Ephemeris แล้ว",
     prDevice:"ข้อมูลวันเกิดในอุปกรณ์นี้", myOpenChart:"เปิดผังดวงกำเนิดฉบับเต็ม", calBirthPlace:"สถานที่เกิด: {p}",
     myBarShort:"ผังดวงของคุณเอง · คำนวณจากข้อมูลวันเกิด", myBarLong:"ผังดวงกำเนิด คำทำนาย ไพ่ประจำตัว และปฏิทินส่วนตัว คำนวณจากข้อมูลวันเกิดของคุณและตำแหน่งดาวจริงวันนี้ โหราศาสตร์มีไว้เพื่อการทบทวนตนเอง ไม่ใช่คำพยากรณ์หรือคำแนะนำ",
     myWords:"ผังดวงกำเนิดของคุณเป็นคำพูด", myMethod:"คำนวณสำหรับ {d} {tm} เวลาท้องถิ่น ({u} UTC{o}){geo} เรือน: {hs} ดาว: Astronomy Engine โหนด: ค่าเฉลี่ย",
-    myNoTime:"ไม่ทราบเวลาเกิด จึงไม่มีเรือนและลัคนา", myNoPlace:"ไม่มีสถานที่เกิด จึงไม่มีเรือนและใช้เขตเวลาของอุปกรณ์นี้",
-    myGuess:"อ่านสถานที่เป็น {g} เลือกจากรายการในบัญชีของฉันเพื่อความแม่นยำ", tlNoteReal:"ดาวจรจริงของคุณในปีข้างหน้า: เริ่ม ตรงเป๊ะ และสิ้นสุดเมื่อใด", tlExact:"ตรงเป๊ะ",
+    myNoTime:"ไม่ทราบเวลาเกิด จึงไม่มีเรือนและลัคนา", myNoPlace:"ยังไม่ยืนยันพิกัดสถานที่เกิด จึงไม่มีเรือนและลัคนา",
+    myZoneMissing:"ยังไม่ยืนยันเขตเวลาเกิด ผังนี้จึงอ้างอิงวันที่ {d} เวลาเที่ยง UTC โดยไม่แสดงลัคนาและเรือน", myClockIssue:"เวลาเกิดตรงกับช่วงปรับนาฬิกา จึงยังระบุเวลาแน่นอนไม่ได้ ผังนี้ใช้เที่ยงวันตามเวลาท้องถิ่นและไม่แสดงลัคนาหรือเรือน", tlNoteReal:"ดาวจรจริงของคุณในปีข้างหน้า: เริ่ม ตรงเป๊ะ และสิ้นสุดเมื่อใด", tlExact:"ตรงเป๊ะ",
     myErr:"ตอนนี้คำนวณคำทำนายนี้ไม่ได้", calNoteMine:"เหตุการณ์ส่วนตัวคือดาวจรจริงของคุณ: วันที่แต่ละมุมตรงเป๊ะ", calPersonalT:"{a}{asp}{b}กำเนิดของคุณ"},
   zh:{myTag:"你的星盘", myNatal:"本命盘：你的出生资料", skyGeneral:"今日星空 · 一般", restoreMine:"恢复按你星盘匹配的牌",
     myNote:"根据你的出生资料计算：行星位置来自 Astronomy Engine，宫位为普拉西德制，已与瑞士星历表核对。",
     prDevice:"本设备上的出生资料", myOpenChart:"打开完整本命盘", calBirthPlace:"出生地：{p}",
     myBarShort:"你自己的星盘 · 根据出生资料计算", myBarLong:"你的本命盘、运势、牌的匹配与个人日历，都根据你的出生资料和今日真实的行星位置计算。占星用于自我反思，不是预言或建议。",
     myWords:"用文字读你的本命盘", myMethod:"计算时间：当地 {d} {tm}（UTC {u}{o}）{geo}。宫位：{hs}。行星：Astronomy Engine。交点：平均。",
-    myNoTime:"出生时间未知，因此没有宫位和上升点", myNoPlace:"没有出生地，因此没有宫位，并使用本设备的时区",
-    myGuess:"地点识别为 {g}。请在我的账户中从列表选择以确保准确。", tlNoteReal:"你未来一年的真实行运：何时开始、何时精确、何时结束。", tlExact:"精确",
+    myNoTime:"出生时间未知，因此没有宫位和上升点", myNoPlace:"出生地坐标未确认，因此没有宫位或上升点",
+    myZoneMissing:"出生时区尚未确认。此星盘以 {d} 的 UTC 中午为参考，无法确定上升点或宫位。", myClockIssue:"当地出生时间处在时钟调整期间，无法确定唯一时刻。此星盘以当地中午为参考，无法确定上升点或宫位。", tlNoteReal:"你未来一年的真实行运：何时开始、何时精确、何时结束。", tlExact:"精确",
     myErr:"目前无法计算此解读。", calNoteMine:"个人事件是你真实的行运：每个相位精确的那一天。", calPersonalT:"{a}{asp}你的本命{b}"}};
 ["en","th","zh"].forEach(l => Object.assign(T[l], MY_T[l])); Object.assign(T.zht, toTrad(MY_T.zh));
 const MY_ZH = {prTabs:["概览","我的星盘","解读","问 Trinorya","学习"], prDepth:"解释深度", dSimple:"简明", dTech:"专业",
@@ -4775,33 +5244,203 @@ const TRN_T = {
       trOwnQ:"或者输入你自己的追问", trOwnQPh:"补充细节，或就这些牌提问"}};
 ["en","th","zh"].forEach(l => Object.assign(T[l], TRN_T[l])); Object.assign(T.zht, toTrad(TRN_T.zh));
 
+Object.assign(T.en, {identityStable:"Your original assignment and its explanation stay with your account when you edit your profile.", identityLegacyReason:"This is the card from your original guest reveal. Its individual assignment reason was not recorded.", savedReflection:"Reflection saved on this device.", identitySyncError:"Your original cards could not be synced. Reopen this page to try again.", cardReflection:"Reflection for this card"});
+Object.assign(T.th, {identityStable:"ไพ่ประจำตัวเดิมและคำอธิบายจะยังคงอยู่ในบัญชีเมื่อคุณแก้ไขโปรไฟล์", identityLegacyReason:"นี่คือไพ่ที่คุณเปิดเมื่อใช้งานแบบผู้เยี่ยมชม เหตุผลที่คุณได้รับไพ่ใบนี้ไม่ได้ถูกบันทึกไว้", savedReflection:"บันทึกคำถามชวนคิดไว้ในอุปกรณ์นี้แล้ว", identitySyncError:"ยังซิงก์ไพ่ประจำตัวเดิมไม่ได้ กรุณาเปิดหน้านี้อีกครั้ง", cardReflection:"คำถามชวนคิดสำหรับไพ่ใบนี้"});
+zhBoth({identityStable:"即使修改个人资料，你原有的身份牌和解释仍保存在账户中。", identityLegacyReason:"这是你在访客身份时揭示的牌，当时没有保存个人匹配原因。", savedReflection:"已将反思问题保存到本设备。", identitySyncError:"原有身份牌暂时无法同步，请重新打开本页。", cardReflection:"这张牌的反思问题"});
+Object.assign(T.en, {tieSource:"Original matching method", tieCorrection:"The original explanation incorrectly linked The Emperor to Venus.", rulerCorrection:"The original wording described the planet’s position. This assignment records the sign of your Ascendant only.", originalWording:"Read the original wording"});
+Object.assign(T.th, {tieSource:"วิธีเลือกไพ่เดิม", tieCorrection:"คำอธิบายเดิมระบุผิดว่าไพ่จักรพรรดิ (The Emperor) ตรงกับดาวศุกร์", rulerCorrection:"คำอธิบายเดิมกล่าวถึงตำแหน่งของดาว แต่ข้อมูลที่ใช้เลือกไพ่ใบนี้บันทึกเฉพาะราศีของลัคนา", originalWording:"อ่านคำอธิบายเดิม"});
+zhBoth({tieSource:"原选牌方式", tieCorrection:"原说明误将皇帝牌与金星对应。", rulerCorrection:"原说明提到了行星的位置。这次选牌记录的是你的上升星座。", originalWording:"查看原始说明"});
 if(window.DTRead) DTRead.setTrad(toTrad);
+Object.assign(T.en, {personalEnglishOriginal:"English original"});
+Object.assign(T.th, {personalEnglishOriginal:"ต้นฉบับภาษาอังกฤษ"});
+zhBoth({personalEnglishOriginal:"英文原文"});
 
-const MYC = {chart:null, birth:null, key:"", src:null, guessed:null, trio:null, calCache:{}, tl:null};
+Object.assign(T.en, {
+  personalFullMethod:"78-card matching method", personalEarlyMethod:"Earlier matching method", personalOriginalSource:"Original guest reveal",
+  gfWhy:"Your birth date starts your personal card match. A known birth time and city can add the rising sign and houses. After the reveal, you can see which details supported your card.",
+  gfStored:"Your birth details stay in this browser as a guest. Creating an account carries them and your first card into your profile.",
+  whyRule:"Your cards represent identity, contribution and connection. Each role gets a different card when your chart supports that choice.",
+  uReconsider:"Explore the match", personalExampleTitle:"Example · {card}", personalExample:"This card illustrates a role in the original Personal Trinity design. Add birth details in My Cosmic Profile for your own match.",
+  personalGoalLabel:"What would you like to nurture? (optional)", personalGoalHint:"When two cards have similar chart support, your focus can help match What I create and What I attract. Who I am uses the chart alone.",
+  goalSkip:"Skip for now", goalCreate:"Making something of my own", goalLearn:"Learning or sharing knowledge", goalConnect:"Building connections", goalSteady:"Finding steadiness",
+  personalCompare:"Compare cards using my birth chart", personalCompareLabel:"Explore a card", personalNewMatch:"Your current birth details suggest {card} for this role. Your original assignment is saved above.",
+  personalSameMatch:"Your current birth details also suggest {card} for this role. Explore the evidence for any card below.",
+  personalNoLink:"The current chart provides no matching evidence for {card} in this role.",
+  personalInsufficient:"There isn’t enough stable chart evidence to suggest a card yet. Check your birth date, or add a known birth time and city.",
+  personalReflectionLink:"As you think about “{words}”, explore this question from {card}.", personalNote:"How does this card feel to me?", personalNotePrompt:"What fits your experience? What would you describe differently?", personalNoteSave:"Save my reflection",
+  personalNotePrivate:"Private to this browser. You can edit or clear this reflection.", personalNoteSaved:"Reflection saved on this browser.", personalNoteRemoved:"Reflection cleared."
+});
+Object.assign(T.th, {
+  personalFullMethod:"การจับคู่จากไพ่ 78 ใบ", personalEarlyMethod:"วิธีจับคู่แบบเดิม", personalOriginalSource:"ไพ่ใบแรกของผู้เยี่ยมชม",
+  gfWhy:"วันเกิดของคุณเป็นจุดเริ่มต้นในการจับคู่ไพ่ หากทราบเวลาและเมืองเกิด เราจะใช้ลัคนาและเรือนประกอบได้ เมื่อเปิดไพ่แล้ว คุณจะดูได้ว่าข้อมูลใดสนับสนุนไพ่ใบนี้",
+  gfStored:"เมื่อใช้งานแบบผู้เยี่ยมชม ข้อมูลเกิดจะเก็บในเบราว์เซอร์นี้ เมื่อสร้างบัญชี ข้อมูลเหล่านี้และไพ่ใบแรกจะย้ายไปยังโปรไฟล์ของคุณ",
+  whyRule:"ไพ่ทั้งสามสะท้อนตัวตน สิ่งที่คุณสร้าง และสิ่งที่คุณดึงดูด หากดวงกำเนิดสนับสนุน แต่ละบทบาทจะได้ไพ่ต่างใบกัน",
+  uReconsider:"สำรวจเหตุผลที่ได้ไพ่", personalExampleTitle:"ตัวอย่าง · {card}", personalExample:"ไพ่ใบนี้เป็นตัวอย่างของบทบาทหนึ่งใน Personal Trinity เวอร์ชันแรก เพิ่มข้อมูลเกิดในโปรไฟล์ดวงของฉันเพื่อดูไพ่ที่ตรงกับคุณ",
+  personalGoalLabel:"ช่วงนี้อยากให้สิ่งใดเติบโตในชีวิต (ไม่บังคับ)", personalGoalHint:"หากดวงกำเนิดสนับสนุนไพ่สองใบใกล้เคียงกัน สิ่งที่คุณเลือกจะช่วยจับคู่ไพ่สิ่งที่ฉันสร้างและสิ่งที่ฉันดึงดูด ส่วนไพ่ตัวตนของฉันใช้ดวงกำเนิดเพียงอย่างเดียว",
+  goalSkip:"ข้ามไปก่อน", goalCreate:"สร้างสิ่งที่เป็นของตัวเอง", goalLearn:"เรียนรู้หรือแบ่งปันความรู้", goalConnect:"สร้างความสัมพันธ์", goalSteady:"หาความมั่นคง",
+  personalCompare:"เปรียบเทียบไพ่กับดวงกำเนิดของฉัน", personalCompareLabel:"เลือกไพ่ที่อยากสำรวจ", personalNewMatch:"ข้อมูลเกิดปัจจุบันของคุณชี้ไปที่ไพ่ {card} สำหรับบทบาทนี้ ไพ่เดิมของคุณแสดงอยู่ด้านบน",
+  personalSameMatch:"ข้อมูลเกิดปัจจุบันของคุณก็ชี้ไปที่ไพ่ {card} สำหรับบทบาทนี้ คุณสามารถดูเหตุผลของไพ่ใบอื่นด้านล่าง",
+  personalNoLink:"ดวงกำเนิดปัจจุบันไม่มีข้อมูลที่เชื่อมโยง {card} กับบทบาทนี้",
+  personalInsufficient:"ข้อมูลดวงกำเนิดที่แน่นอนยังไม่พอสำหรับการแนะนำไพ่ โปรดตรวจสอบวันเกิด หรือเพิ่มเวลาและเมืองเกิดหากทราบ",
+  personalReflectionLink:"เมื่อย้อนนึกถึงสิ่งที่คุณเขียนว่า “{words}” ลองพิจารณาคำถามนี้จากไพ่ {card}", personalNote:"ฉันรู้สึกอย่างไรกับไพ่ใบนี้", personalNotePrompt:"ส่วนไหนตรงกับประสบการณ์ของคุณ และส่วนไหนที่คุณอยากอธิบายต่างออกไป", personalNoteSave:"บันทึกความคิดของฉัน",
+  personalNotePrivate:"เก็บเป็นส่วนตัวในเบราว์เซอร์นี้ คุณแก้ไขหรือลบได้", personalNoteSaved:"บันทึกความคิดในเบราว์เซอร์นี้แล้ว", personalNoteRemoved:"ลบความคิดที่บันทึกไว้แล้ว"
+});
+zhBoth({
+  personalFullMethod:"78 张牌匹配法", personalEarlyMethod:"早期匹配法", personalOriginalSource:"访客最初揭示的牌",
+  gfWhy:"你的出生日期是匹配身份牌的起点。如果知道出生时间和城市，还可以参考上升星座和宫位。揭牌后，你可以查看哪些信息支持这张牌。",
+  gfStored:"作为访客，你的出生资料保存在此浏览器中。创建账户时，这些资料和第一张牌会一同存入个人档案。",
+  whyRule:"三张牌分别象征你的身份、贡献和连结。如果星盘依据充分，每个角色会优先匹配不同的牌。",
+  uReconsider:"探索匹配依据", personalExampleTitle:"示例 · {card}", personalExample:"这张牌展示了最初个人三位一体设计中的一个角色。在「我的星盘档案」添加出生资料，即可查看你的匹配。",
+  personalGoalLabel:"你想在生活中培养什么？（选填）", personalGoalHint:"当两张牌的星盘依据相近时，你的目标可帮助匹配「我创造什么」和「我吸引什么」。「我是谁」只参考星盘。",
+  goalSkip:"暂时跳过", goalCreate:"创造自己的作品", goalLearn:"学习或分享知识", goalConnect:"建立连结", goalSteady:"寻找稳定感",
+  personalCompare:"用我的星盘比较卡牌", personalCompareLabel:"选择想了解的牌", personalNewMatch:"根据你目前的出生资料，这个角色与 {card} 匹配。上方保留了原有的匹配。",
+  personalSameMatch:"你目前的出生资料也支持这个角色与 {card} 匹配。你可以查看下方任何一张牌的依据。",
+  personalNoLink:"你目前的星盘没有为 {card} 与这个角色的匹配提供依据。", personalInsufficient:"稳定的星盘信息还不足以推荐卡牌。请核对出生日期，或补充已知的出生时间和城市。",
+  personalReflectionLink:"想想你写下的「{words}」，再看看来自 {card} 的这个问题。", personalNote:"这张牌带给我怎样的感受？", personalNotePrompt:"哪些地方符合你的经历？你会怎样描述不同的地方？", personalNoteSave:"保存我的感想",
+  personalNotePrivate:"仅保存在此浏览器中，你可以编辑或清除感想。", personalNoteSaved:"感想已保存在此浏览器中。", personalNoteRemoved:"感想已清除。"
+});
+const MYC = {chart:null, birth:null, key:"", src:null, trio:null, ranking:null, calCache:{}, tl:null};
+const personalGoals = [["","goalSkip"],["creativity","goalCreate"],["learning","goalLearn"],["connection","goalConnect"],["stability","goalSteady"]];
+function fillPersonalGoals(select, saved){
+  select.replaceChildren(...personalGoals.map(([value, key]) => new Option(t(key), value)));
+  select.value = personalGoals.some(([value]) => value === saved) ? saved : "";
+}
+function appendPersonalTools(body, card){
+  if(!MYC.chart || !MYC.birth || !window.DTPersonalTrinity) return;
+  const compare = el("details", "match-compare");
+  const result = el("p", "match-result");
+  result.setAttribute("aria-live", "polite");
+  compare.append(el("summary", null, t("personalCompare")));
+  compare.addEventListener("toggle", () => {
+    if(!compare.open || compare.querySelector("select")) return;
+    if(!MYC.ranking) MYC.ranking = DTPersonalTrinity.rank(MYC.chart, {birth:MYC.birth, goal:MYC.birth.personal_goal});
+    const rows = MYC.ranking[card.role];
+    // Compare the identity independently of its saved anchor; keep the two other roles coordinated.
+    const suggested = card.role === 0 ? rows[0] : MYC.trio?.[card.role];
+    if(!suggested?.natalScore || !suggested.evidence?.length){ compare.appendChild(el("p", null, t("personalInsufficient"))); return; }
+    const select = el("select", "personal-select");
+    const label = el("label", "gf-f");
+    label.append(el("span", null, t("personalCompareLabel")), select);
+    const cardRow = new Map(rows.map(row => [row.id, row]));
+    const choices = DECK.cards.map(item => new Option(item.title, item.id));
+    select.replaceChildren(...choices);
+    select.value = suggested.id;
+    function explain(){
+      const row = cardRow.get(select.value);
+      result.textContent = row?.natalScore > 0 && row.evidence?.length
+        ? DTRead.trioWhy(row, S.lang, cardInfo(select.value).title)
+        : tf("personalNoLink", {card:cardInfo(select.value).title});
+    }
+    select.onchange = explain; explain();
+    compare.append(el("p", null, tf(suggested.id === card.id ? "personalSameMatch" : "personalNewMatch", {card:cardInfo(suggested.id).title})), label, result);
+  });
+  body.appendChild(compare);
+  if(card.role !== 0) return;
+  const note = el("details", "match-reflection");
+  const label = el("label", "gf-f"), input = el("textarea");
+  input.rows = 2; input.maxLength = 400;
+  input.value = H.identityNotes?.[card.id] || "";
+  label.append(el("span", null, t("personalNotePrompt")), input);
+  const save = el("button", "chip", t("personalNoteSave")); save.type = "button";
+  const status = el("small", null, t("personalNotePrivate")); status.setAttribute("role","status");
+  const response = el("div", "reflection-response");
+  function showReflection(value){
+    const localized = DECK.loc[S.lang]?.[card.id]?.question;
+    const question = localized || DECK.meanings[card.id]?.question;
+    response.replaceChildren(); response.hidden = !value || !question;
+    if(response.hidden) return;
+    const prompt = el("p", null, question);
+    prompt.lang = localized ? HTML_LANG[S.lang] : "en";
+    response.append(el("p", null, tf("personalReflectionLink", {words:value, card:cardInfo(card.id).title})), prompt);
+  }
+  showReflection(input.value);
+  const owner = homeOwner;
+  save.onclick = () => {
+    if(owner !== homeOwner || H.originals?.[0]?.id !== card.id) return;
+    const value = input.value.trim();
+    if(value) H.identityNotes[card.id] = value;
+    else delete H.identityNotes[card.id];
+    saveH(); showReflection(value);
+    status.textContent = t(value ? "personalNoteSaved" : "personalNoteRemoved");
+  };
+  note.append(el("summary", null, t("personalNote")), label, save, status, response);
+  body.appendChild(note);
+}
 function myBirthSource(){
   const A = window.DTAccount, ub = A && A.user && A.profile && A.profile.birth;
-  if(ub && ub.date) return {b:ub, src:"account"};
+  if(homeOwner){
+    if(A?.user?.id !== homeOwner) return null;
+    const signupBirth = A.user.user_metadata?.guest_birth;
+    if(ub?.date) return {b:ub, src:"account"};
+    return signupBirth?.date ? {b:signupBirth, src:"account"} : null;
+  }
   if(H.guest && H.guest.date) return {b:H.guest, src:"device"};
   return null;
 }
-let myBusy = null;
+let myRequest = 0, originalsLoadedFor = null;
 async function myRefresh(){
-  if(!window.DTChart || !window.DTRead || !LIVE.ok) return;
-  const m = myBirthSource(); const b = m ? Object.assign({}, m.b) : null; let guessed = null;
-  if(b && b.place && !isFinite(parseFloat(b.lat))){ try{ const g = await DTChart.resolvePlace(b.place); if(g){ b.lat = g.lat; b.lon = g.lon; b.tz = g.tz; guessed = g.guessed; } }catch(e){} }
-  if(b && !b.tz){ try{ b.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; b.tzGuess = true; }catch(e){} }
-  const key = b ? JSON.stringify([b.date, b.tmode, b.time, b.lat, b.lon, b.tz]) : "";
-  if(key === MYC.key && (MYC.chart || !b)) { MYC.src = m && m.src; return; }
-  MYC.key = key; MYC.src = m && m.src; MYC.guessed = guessed; MYC.birth = b;
+  const request = ++myRequest, userId = homeOwner;
+  if(!window.DTChart || !window.DTRead || !LIVE.ok || !DECK.cards.length) return;
+  if(userId && window.DTAccount?.user?.id !== userId) return;
+  const m = myBirthSource(); const b = m ? {...m.b, place:DTChart.birthPlaceText(m.b), tz:m.b.tz || m.b.timezone || null} : null;
+  if(b && (b.place_status === "text" || b.tzGuess)){ b.lat = null; b.lon = null; b.tz = null; }
+  const key = b ? JSON.stringify([b.date, b.tmode, b.time, b.lat, b.lon, b.tz, b.personal_goal]) : "";
+  if(request !== myRequest || userId !== homeOwner) return;
+  MYC.key = key; MYC.src = m && m.src; MYC.birth = b;
   try{ MYC.chart = b ? DTChart.compute(b) : null; }catch(e){ MYC.chart = null; }
-  applyMyChart();
+  const linked = userId ? window.DTAccount.user.user_metadata?.guest_identity : null;
+  const anchor = DTIdentity.valid(H.originals?.[0], 0) ? H.originals[0] : DTIdentity.valid(linked, 0) ? linked : null;
+  const options = {birth:b, goal:b?.personal_goal || null, anchorId:anchor?.id || null};
+  const match = MYC.chart ? DTRead.trio(MYC.chart, options) : [];
+  const proposed = match.length === 3 ? match : null;
+  MYC.ranking = null;
+  const snapshot = item => DTIdentity.snapshot(item, S.lang, DTRead.trioWhy(item, S.lang, cardInfo(item.id).title));
+  if(!userId){
+    originalsLoadedFor = null;
+    if(H.guestRevealed && !DTIdentity.valid(H.originals?.[0], 0)){
+      if(H.legacyGuest && DECK.byId[H.trio[0]]){
+        H.originals = [{version:1, edition:"celestial-genesis", method:"legacy-reveal", id:H.trio[0], role:0, basis:null,
+          language:S.lang, reason:t("identityLegacyReason"), assignedAt:new Date().toISOString()}];
+      } else if(proposed) H.originals = [snapshot(proposed[0])];
+      H.legacyGuest = false;
+    }
+  } else if(originalsLoadedFor !== userId || !DTIdentity.validTrio(H.originals)){
+    const candidates = proposed?.map(snapshot) || null;
+    if(candidates && DTIdentity.valid(linked, 0)) candidates[0] = linked;
+    if(DTIdentity.valid(linked, 0) && !DTIdentity.valid(H.originals?.[0], 0)) H.originals = [linked];
+    try{
+      const originals = await DTIdentity.loadOriginals(DTAuth.client, userId, candidates);
+      if(request !== myRequest || userId !== homeOwner) return;
+      if(originals){
+        H.originals = originals; originalsLoadedFor = userId;
+        // A successful transfer retires this guest copy on the signup device.
+        const guest = store.get(homeKey(null), null);
+        if(DTIdentity.valid(linked, 0) && guest?.originals?.[0]?.assignedAt === linked.assignedAt && guest.originals[0].id === linked.id){
+          if(guest.identityNotes?.[linked.id] && !H.identityNotes[linked.id]) H.identityNotes[linked.id] = guest.identityNotes[linked.id];
+          saveH();
+          localStorage.removeItem("dt.home:guest");
+        }
+      }
+    }catch(error){
+      if(request !== myRequest || userId !== homeOwner) return;
+      toast(t("identitySyncError"));
+    }
+  }
+  applyMyChart(proposed);
 }
-function applyMyChart(){
+function applyMyChart(proposed){
   const ch = MYC.chart;
   if(ch){ PLANETS.forEach(p => SAMPLE.natal[p.k] = ch.lon[p.k]); ASC = ch.asc != null ? ch.asc : 0; MY_CUSPS = ch.cusps; MY_NOHOUSE = !ch.cusps; }
   else { Object.assign(SAMPLE.natal, SAMPLE_EX); ASC = 0; MY_CUSPS = null; MY_NOHOUSE = false; }
-  MYC.trio = ch ? DTRead.trio(ch) : null; MYC.calCache = {}; MYC.tl = null;
-  if(MYC.trio && H.trioKey !== MYC.key){ H.trio = MYC.trio.map(x => x.id); H.trioKey = MYC.key; saveH(); }
+  MYC.trio = proposed; MYC.calCache = {}; MYC.tl = null;
+  const original = H.originals;
+  if(original?.length){
+    original.forEach((card, role) => {
+      if(!DTIdentity.valid(card, role)) return;
+      if(!H.history.some(entry => entry.role === role) || !H.trio[role]) H.trio[role] = card.id;
+    });
+    saveH();
+  }
   myRerender();
 }
 function myRerender(){
@@ -4810,8 +5449,35 @@ function myRerender(){
   try{ if(currentView === "universe") renderUniverse(); if(currentView === "practice") renderPractice(); if($("#cal") && $("#cal").childElementCount) renderCalendar(); }catch(e){}
   myPaintBar();
 }
-const baseTrio = () => MYC.trio ? MYC.trio.map(x => x.id) : ["MA14","MA01","MA03"];
-function myWhy(id, role){ const it = MYC.trio && MYC.trio[role]; if(!it || it.id !== id) return ""; try{ return DTRead.trioWhy(it, S.lang, cardInfo(id).title); }catch(e){ return ""; } }
+function appendAssignmentReason(heading, body, id, role){
+  const card = H.originals?.[role];
+  if(!DTIdentity.valid(card, role) || card.id !== id){
+    heading.appendChild(el("span", "tag soft", t("hSample")));
+    body.appendChild(el("p", null, t("personalExample")));
+    return;
+  }
+  const tieCorrection = DTIdentity.needsTieCorrection(card);
+  const rulerCorrection = DTIdentity.needsRulerCorrection(card);
+  const firstUnused = tieCorrection || card.basis?.how === "first_unused";
+  const source = card.method === "preview-whole-sign-v2" ? "personalFullMethod" : card.method === "preview-natal-correspondence-v1" ? "personalEarlyMethod" : "personalOriginalSource";
+  heading.appendChild(el("span", "tag soft", t(firstUnused ? "tieSource" : source)));
+  const describe = item => DTRead.trioWhy(item, S.lang, cardInfo(id).title);
+  if(tieCorrection || rulerCorrection){
+    const basis = {...card.basis, role, id};
+    if(tieCorrection) basis.how = "first_unused";
+    body.appendChild(el("p", null, t(tieCorrection ? "tieCorrection" : "rulerCorrection") + " " + describe(basis)));
+    const archive = el("details");
+    const original = el("p", null, card.reason); original.lang = {zh:"zh-Hans",zht:"zh-Hant"}[card.language] || card.language;
+    archive.append(el("summary", null, t("originalWording")), original);
+    body.appendChild(archive);
+    appendPersonalTools(body, card);
+    return;
+  }
+  let reason = card.reason;
+  try { reason = DTIdentity.originalReason(card, S.lang, describe); } catch { /* Older records can lack translatable evidence. */ }
+  body.appendChild(el("p", null, reason));
+  appendPersonalTools(body, card);
+}
 function myPaintBar(){
   const bar = $(".samplebar"); if(!bar) return; const on = !!MYC.chart;
   bar.classList.toggle("mine", on);
@@ -4822,10 +5488,10 @@ function myPaintBar(){
 function myBirthLine(){ const b = MYC.birth; if(!b) return ""; return [b.date, b.tmode === "unknown" || !b.time ? t("acUnknown") : b.time, b.place].filter(Boolean).join(" · "); }
 function myMethodNote(){
   const ch = MYC.chart, b = MYC.birth || {}; const o = ch.utcOffset; const off = o == null ? "" : (o >= 0 ? "+" : "−") + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ":" + String(Math.abs(o) % 60).padStart(2, "0") : "");
+  if(ch.timeIssue) return el("p", "note my-method", tf(ch.timeIssue === "zone" ? "myZoneMissing" : "myClockIssue", {d:b.date}));
   const geo = ch.hasPlace ? ` · ${Math.abs(b.lat).toFixed(2)}°${b.lat >= 0 ? "N" : "S"} ${Math.abs(b.lon).toFixed(2)}°${b.lon >= 0 ? "E" : "W"} · ${b.tz}` : "";
   const hs = ch.cusps ? ch.houseSystem : (!ch.timeKnown ? t("myNoTime") : t("myNoPlace"));
   const n = el("p", "note my-method", tf("myMethod", {d:b.date, tm:ch.timeKnown ? b.time : "12:00", u:ch.utc.toISOString().slice(11, 16), o:off ? " " + off : "", geo, hs}));
-  if(MYC.guessed) n.appendChild(el("span", null, " " + tf("myGuess", {g:MYC.guessed})));
   return n;
 }
 function myNatalWords(box){
@@ -4875,7 +5541,7 @@ function myTimeline(box){
 }
 /* the visitor form on Home: pick the birth place from the list so time zone and coordinates are right */
 let GF_GEO = null;
-const gfPick = window.DTChart ? DTChart.attachPlaces($("#gf-place"), {lang:() => S.lang, onPick:g => { GF_GEO = g; }}) : null;
+const gfPick = window.DTChart ? DTChart.attachPlaces($("#gf-place"), {lang:() => S.lang, allowText:true, onPick:g => { GF_GEO = g; }}) : null;
 document.addEventListener("dt-profile", () => myRefresh());
 setTimeout(() => myRefresh(), 0);
 
@@ -4894,7 +5560,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   buildStage(); sizeDust();
   setLang(S.lang);
   initDaily(); buildStudio(); buildSettings();
-  updateLiveSky(); showView("home"); homeInit(); exploreInit(); askInit(); manifestInit(); applyTheme(); updDailyLink(); liveTimeline(); if(location.hash === "#founder") showView("founder");
+  updateLiveSky(); showView("home"); homeInit(); exploreInit(); askInit(); manifestInit(); applyTheme(); updDailyLink(); liveTimeline(); routeReady=true; restoreViewRoute();
   requestAnimationFrame(frame);
   const v = $("#v-collection");
   if(S.reduced) v.classList.remove("intro");
@@ -4909,7 +5575,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
 /* Small bridge for account.js (the account page behind the profile picture). */
-window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonalGoals, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
 })();
 </script>
 
@@ -4949,7 +5615,7 @@ addEventListener("DOMContentLoaded", () => {
   st.textContent = ".h-astro{position:absolute;inset:0;z-index:1;pointer-events:none}.h-astro .dta{width:100%;height:100%}.sky-wrap.astro-on>#h-skysvg{visibility:hidden}.sky-wrap.astro-on .zoomctl{display:none}";
   document.head.appendChild(st);
   const check = () => {
-    let h = {}; try{ h = JSON.parse(localStorage.getItem("dt.home") || "{}") || {}; }catch(e){}
+    const h = window.DTApp?.H || {};
     const on = h.persona === "visitor" && !(h.guest && h.guest.date);
     box.hidden = !on; wrap.classList.toggle("astro-on", on);
   };
@@ -4967,7 +5633,9 @@ addEventListener("DOMContentLoaded", () => {
 addEventListener("DOMContentLoaded", async () => {
   if(!window.DTAccess) return;
   const owner = async () => { try{ const r = await DTAuth.client.rpc("adm_is_owner"); return r.data === true; }catch(e){ return false; } };
-  const check = async s => { const u = s && s.user; window.DTAccess.set(!!u, u ? await owner() : false); };
+  let accessRequest = 0;
+  const check = async s => { const order = ++accessRequest, u = s && s.user, founder = u ? await owner() : false;
+    if(order === accessRequest) window.DTAccess.set(!!u, founder, u?.id); };
   if(!window.DTAuth || !DTAuth.configured){ window.DTAccess.set(false, false); return; }
   try{ await check(await DTAuth.session()); DTAuth.onChange((ev, s) => { if(ev !== "TOKEN_REFRESHED") setTimeout(() => check(s), 0); }); }
   catch(e){ window.DTAccess.set(false, false); }

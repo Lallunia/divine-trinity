@@ -922,11 +922,13 @@
    "number": "6",
    "preview": "deck/cards/web/PE06.webp",
    "thumb": "deck/cards/thumb/PE06.webp",
-   "selection_status": "retained_selection",
-   "working_selection": true,
-   "sha256": "023728ad2026c58bf33f42f7a5d0cb257ccf2da6575cfc48a69ee7d515a6e7ea",
-   "website_png_sha256": "023728ad2026c58bf33f42f7a5d0cb257ccf2da6575cfc48a69ee7d515a6e7ea",
-   "full": "deck/cards/PE06.png"
+   "selection_status": "founder_approved",
+   "working_selection": false,
+   "sha256": "b80be081c63aaaf960160f1aef40ab50fc1621fc36f50eb98e7daa287b9f09fd",
+   "website_png_sha256": "b80be081c63aaaf960160f1aef40ab50fc1621fc36f50eb98e7daa287b9f09fd",
+   "full": "deck/cards/PE06.png",
+   "artwork_variant": "B",
+   "selection_date": "2026-12-05"
   },
   {
    "id": "PE07",

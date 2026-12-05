@@ -41,8 +41,21 @@ const allPeople = () => { const me = myBirth(); return (me ? [me] : []).concat(P
 const hasTime = p => p && p.tmode !== "unknown" && !!p.time;
 const hasPlace = p => p && isFinite(parseFloat(p.lat)) && isFinite(parseFloat(p.lon)) && p.lat !== null;
 const cache = {};
-function chartOf(p){ if(!p || !window.DTChart) return null; const k = JSON.stringify([p.date, p.tmode, p.time, p.lat, p.lon, p.tz]);
-  if(!cache[k]){ try{ cache[k] = DTChart.compute(Object.assign({}, p, {tz:p.tz || guessTz()})); }catch(e){ cache[k] = null; } } return cache[k]; }
+function chartOf(person){
+  if(!person || !window.DTChart) return null;
+  const tz = person.tz || person.timezone || null;
+  const key = JSON.stringify([person.date, person.tmode, person.time, person.lat, person.lon, tz, person.tzGuess, person.place_status]);
+  if(!cache[key]){
+    try{ cache[key] = DTChart.compute({...person, tz}); }catch{ return null; }
+  }
+  return cache[key];
+}
+function fourPillars(person){
+  const chart = chartOf(person);
+  if(!chart) return null;
+  const birth = {...person, tz:chart.tz, tmode:chart.timeKnown ? person.tmode : "unknown"};
+  return DTBazi.bazi(birth, {solar:ST.solar && chart.hasPlace, sex:ST.sex});
+}
 const guessTz = () => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){ return null; } };
 
 /* ---------------- entry points ---------------- */
@@ -92,29 +105,29 @@ function picker(slot, label, needs){
 }
 function form(){
   const p = FORM.id ? PEOPLE.find(x => x.id === FORM.id) || {} : {};
-  const f = el("form", "atl-form"); let geo = hasPlace(p) ? {place:p.place, lat:p.lat, lon:p.lon, tz:p.tz} : null;
+  const f = el("form", "atl-form"); let geo = DTChart.savedPlace(p);
   const fld = (lab, inp) => { const l = el("label", "gf-f"); l.append(el("span", null, lab), inp); return l; };
   const nm = el("input"); nm.type = "text"; nm.value = p.name || ""; nm.autocomplete = "off";
   const dt = el("input"); dt.type = "date"; dt.value = p.date || ""; dt.min = "1900-01-01"; dt.max = "2100-12-31";
   const tm = el("input"); tm.type = "time"; tm.value = p.time || "";
   const unk = el("label", "atl-chk"); const cb = el("input"); cb.type = "checkbox"; cb.checked = p.tmode === "unknown"; unk.append(cb, el("span", null, X("unknown")));
   tm.disabled = cb.checked; cb.onchange = () => { tm.disabled = cb.checked; };
-  const pl = el("input"); pl.type = "text"; pl.value = p.place || ""; pl.placeholder = X("placePh");
+  const pl = el("input"); pl.type = "text"; pl.value = DTChart.birthPlaceText(p); pl.placeholder = X("placePh"); pl.autocomplete = "off";
   const tf = el("div", "gf-f"); tf.append(el("span", null, X("time")), tm, unk);
   f.append(fld(X("name"), nm), fld(X("date"), dt), tf, fld(X("place"), pl));
-  const pick = window.DTChart ? DTChart.attachPlaces(pl, {lang:() => S.lang, onPick:g => { geo = g; }}) : null; if(pick) pick.setNote(geo);
+  const pick = DTChart.attachPlaces(pl, {lang:() => S.lang, allowText:true, onPick:g => { geo = g; }}); pick.setNote(geo, true);
   const act = el("div", "gf-act"); const sv = el("button", "btn", X("save")); sv.type = "submit"; const cn = el("button", "btn ghost", X("cancel")); cn.type = "button";
   cn.onclick = () => { FORM = null; render(); }; act.append(sv, cn); f.appendChild(act);
   f.appendChild(el("p", "note", X("stored")));
   f.onsubmit = e => { e.preventDefault();
     if(!dt.value){ toast(X("needDate")); dt.focus(); return; }
-    const place = pl.value.trim(); if(place && (!geo || geo.place !== place)){ toast(X("needPlace")); pl.focus(); return; }
+    if(!pick.acceptsSave()) return;
     const rec = {id:FORM.id || ("p" + Date.now().toString(36)), name:nm.value.trim() || X("person") + " " + (PEOPLE.length + 1), date:dt.value,
-      tmode:cb.checked || !tm.value ? "unknown" : "exact", time:cb.checked ? null : tm.value || null, place:place || null,
-      lat:geo && place ? geo.lat : null, lon:geo && place ? geo.lon : null, tz:geo && place ? geo.tz : null};
+      tmode:cb.checked || !tm.value ? "unknown" : "exact", time:cb.checked ? null : tm.value || null,
+      ...DTChart.birthPlaceFields(pl.value, geo, p)};
     const i = PEOPLE.findIndex(x => x.id === rec.id); if(i >= 0) PEOPLE[i] = rec; else PEOPLE.push(rec);
     savePeople(); ST[FORM.slot] = rec.id; FORM = null; saveST(); render(); };
-  setTimeout(() => nm.focus(), 30);
+  queueMicrotask(() => { if(f.isConnected && !f.contains(document.activeElement)) nm.focus(); });
   return f;
 }
 const card = (cls) => el("div", "prc-card atl-card " + (cls || ""));
@@ -246,8 +259,8 @@ function renderMap(body){
   if(!ST.map && myBirth()) ST.map = "me";
   body.appendChild(picker("map", X("person"), true));
   const p = person(ST.map); if(!p) return;
-  if(!hasTime(p) || !hasPlace(p)){ body.appendChild(el("p", "prc-p atl-warn", X("mapNeedTime"))); return; }
-  const ch = chartOf(p); if(!ch) return;
+  const ch = chartOf(p);
+  if(!ch?.timeKnown || !ch.hasPlace){ body.appendChild(el("p", "prc-p atl-warn", X("mapNeedTime"))); return; }
   const res = DTAcg.lines(ch.utc, 1);
   body.appendChild(el("p", "prc-p", X("mapIntro")));
   // filters
@@ -342,7 +355,7 @@ function renderMap(body){
 function baziCard(target, p, opts){
   opts = opts || {};
   const B = DTBazi, T = TX(), E5 = T.elements5;
-  const r = B.bazi(Object.assign({}, p, {tz:p.tz || guessTz()}), {solar:ST.solar && hasPlace(p), sex:ST.sex});
+  const r = fourPillars(p); if(!r) return;
   const grid = el("div", "prc-grid");
   const c = card(); c.appendChild(el("h3", null, X("pillars")));
   const tb = el("div", "bz");
@@ -444,9 +457,15 @@ function practiceBazi(body){
   return true;
 }
 
-window.DTTools = {render, open, practiceBazi, get state(){ return ST; },
+window.DTTools = {render, open, restoreRoute:restoreToolsRoute, practiceBazi, get state(){ return ST; },
   /* shared with tools-more.js (Zi Wei, Qi Men, Saju, Tibetan, Maya, oracle cards) */
-  kit:{picker, person, myBirth, hasTime, hasPlace, saveST, card, fill, toZ, guessTz, godLabel, X, TX, ELC, svg, isTh}};
+  kit:{picker, person, myBirth, fourPillars, hasTime, hasPlace, saveST, card, fill, toZ, guessTz, godLabel, X, TX, ELC, svg, isTh}};
 document.addEventListener("dt-profile", () => { if(A.view === "tools") render(); });
-if((location.hash || "").startsWith("#tools")){ const k = location.hash.split("/")[1]; const go = () => open(k || "compare"); if(document.readyState === "complete") setTimeout(go, 60); else addEventListener("load", () => setTimeout(go, 60)); }
+function restoreToolsRoute(){
+  const [view, tab] = location.hash.split("/");
+  if(view !== "#tools") return;
+  const name = Object.hasOwn(TABS, tab) ? tab : "compare";
+  if(A.view !== "tools" || ST.tab !== TABS[name]) open(name);
+}
+restoreToolsRoute();
 })();

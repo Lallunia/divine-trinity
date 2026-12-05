@@ -345,7 +345,7 @@
 /* ================= EXPLORE ================= */
 .ex{max-width:1080px;margin:0 auto;padding:6px 0 120px}
 .ex-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:22px}
-.ex-orbit{width:min(100%,560px);height:auto;overflow:visible;pointer-events:none;margin:-6px 0 -10px}
+.ex-orbit{width:min(55%,250px);height:clamp(38px,7vh,65px);overflow:visible;pointer-events:none;margin:-6px 0 -10px}
 .ex-orbit .orb-a{transform-origin:300px 130px;transform:rotate(calc(var(--oa,0) * 1deg))}
 .ex-orbit .orb-b{transform-origin:300px 130px;transform:rotate(calc(var(--oa,0) * -0.7deg))}
 .ex-orbit .orb-c{transform-origin:300px 130px;transform:rotate(calc(var(--oa,0) * 0.45deg))}
@@ -1069,7 +1069,7 @@ html:lang(zh-Hans) .h-eyebrow,html:lang(zh-Hant) .h-eyebrow{letter-spacing:.12em
   .skycap{font-size:11.5px;min-height:0;gap:2px 6px;max-width:94vw}
   .skycap > :not(b):not(.capm):not(.tag):not(.capd){display:none}
   .skycap .capd{font-size:10.5px}
-  .skycap .tag{font-size:8.5px;padding:1px 6px}
+  .skycap .tag{font-size:11px;padding:1px 6px}
   .zoomctl{display:none}
   .h-title{order:2;font-size:27px;margin-top:4px;text-align:center}
   .h-lead{display:none}
@@ -1093,7 +1093,7 @@ html:lang(zh-Hans) .h-eyebrow,html:lang(zh-Hant) .h-eyebrow{letter-spacing:.12em
   .affmeta{font-size:12px}
   .affact .arrow{width:34px;height:34px}
   .linkbtn{font-size:13px}
-  .guide{order:7;margin:14px auto 0;text-align:center;font-size:17px}
+  .guide{order:4;margin:2px auto 6px;text-align:center;font-size:17px}
   .gate{order:8}
 }
 /* 320 px: keep the settings button and all five tabs on screen */
@@ -1211,6 +1211,9 @@ body:is(.rt-pearl,.rt-comfort) #v-account .ac-sym[aria-checked="true"]{backgroun
 /* ===== Real birth charts (4 Dec 2026): place picker, your chart in words, readings ===== */
 .plc{position:relative;display:flex;flex-direction:column;width:100%}
 .plc > input{width:100%}
+#gf-form .plc-list,.ac-field .plc-list{position:static;max-height:min(30vh,220px);margin-top:4px;overscroll-behavior:contain;touch-action:pan-y}
+.plc-text{align-self:flex-start;margin-top:3px}
+.plc-text[hidden],.plc-list[hidden]{display:none}
 .plc-list{position:absolute;z-index:40;left:0;right:0;top:50px;margin:0;padding:4px;list-style:none;background:#16131F;border:1px solid rgba(200,209,220,.24);border-radius:14px;max-height:264px;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .plc-list li{padding:9px 11px;border-radius:10px;cursor:pointer;color:var(--pearl);font:14px var(--f-inter);line-height:1.3}
 .plc-list li small{color:var(--ink-faint);font-size:11.5px}
@@ -1471,3 +1474,10 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 .trn-trace summary{cursor:pointer}
 .trn-trace pre{white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin:6px 0 0;padding:8px;border-radius:10px;background:rgba(12,12,20,.6)}
 .tr-interp details summary{cursor:pointer;margin-top:8px;color:var(--pearl)}
+
+.personal-select,.match-reflection textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:8px 12px;border:1px solid rgba(200,209,220,.3);border-radius:12px;background:#141320;color:var(--pearl);color-scheme:dark;font:inherit}
+.match-compare,.match-reflection{margin-top:12px;border-top:1px solid rgba(200,209,220,.18)}
+.why .match-compare>summary,.why .match-reflection>summary{padding:10px 0;color:var(--pearl);font:inherit;cursor:pointer}
+.match-reflection textarea{resize:vertical;user-select:text}
+.match-reflection small{display:block;color:var(--muted)}
+.match-reflection button,.match-compare label{margin:8px 0}

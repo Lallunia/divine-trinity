@@ -1,0 +1,9 @@
+-- Production upgrade only. The original beta wallet must already exist.
+-- psql -X -f supabase/journey-production.psql
+\set ON_ERROR_STOP on
+begin;
+\ir preview-identity.sql
+\ir journey-readings.sql
+\ir preview-credits.sql
+\ir journey-compatibility.sql
+commit;

@@ -57,6 +57,8 @@
       why:{
         sign:(role, b, s, card) => `Your ${b} is in ${s}. In the classic Golden Dawn tarot correspondences ${s} belongs to ${card}, so ${card} is your card for ${role}.`,
         planet:(role, b, card, s) => `Your ${b} is in ${s}, whose card already holds another role. ${card} is ${b}'s own card, so it becomes your card for ${role}.`,
+        ruler:(role, sign, planet, card) => `Your Ascendant is in ${sign}. The card for that sign already holds another role. The original matching method used ${planet} as the ruler of ${sign} and assigned its corresponding card, ${card}, to ${role}.`,
+        tie:card => `The other two roles already used the sign and planet matches. The original matching method chose ${card} as the first unused card in its list. There is no individual chart evidence for this choice.`,
         roles:["who you are","what you create","what you attract"],
         basis:["Sun","Ascendant","Venus"], basisNoTime:["Sun","Mars","Venus"]}
     },
@@ -110,6 +112,8 @@
       why:{
         sign:(role, b, s, card) => `${b}ของคุณอยู่ราศี${s} ตามระบบไพ่ทาโรต์ Golden Dawn ราศี${s}คู่กับ ${card} ไพ่ ${card} จึงเป็นไพ่ประจำบทบาท “${role}” ของคุณ`,
         planet:(role, b, card, s) => `${b}ของคุณอยู่ราศี${s} ซึ่งไพ่ของราศีนี้อยู่ในบทบาทอื่นแล้ว ${card} คือไพ่ของ${b}เอง จึงเป็นไพ่ประจำบทบาท “${role}” ของคุณ`,
+        ruler:(role, sign, planet, card) => `ลัคนาของคุณอยู่ในราศี${sign} ไพ่ประจำราศีนี้ถูกใช้ในบทบาทอื่นแล้ว วิธีจับคู่เดิมใช้${planet}เป็นดาวเจ้าเรือนของราศี${sign} จึงเลือกไพ่ที่ตรงกับดาวดวงนี้ คือ ${card} สำหรับบทบาท “${role}”`,
+        tie:card => `ไพ่ที่ตรงกับราศีและดาวถูกใช้ในอีกสองบทบาทแล้ว วิธีจับคู่เดิมจึงเลือก ${card} ซึ่งเป็นไพ่ใบแรกในรายการที่ยังไม่ได้ใช้ การเลือกใบนี้ไม่มีหลักฐานเฉพาะจากดวงกำเนิดของคุณ`,
         roles:["ฉันคือใคร","ฉันสร้างอะไร","ฉันดึงดูดอะไร"],
         basis:["ดวงอาทิตย์","ลัคนา","ดาวศุกร์"], basisNoTime:["ดวงอาทิตย์","ดาวอังคาร","ดาวศุกร์"]}
     },
@@ -163,6 +167,8 @@
       why:{
         sign:(role, b, s, card) => `你的${b}在${s}。按照经典的黄金黎明塔罗对应，${s}对应${card}，所以${card}是你「${role}」的牌。`,
         planet:(role, b, card, s) => `你的${b}在${s}，这个星座的牌已经承担了另一个角色。${card}是${b}本身的牌，因此成为你「${role}」的牌。`,
+        ruler:(role, sign, planet, card) => `你的上升点位于${sign}。这个星座对应的牌已用于另一个角色。原匹配方式采用${planet}作为${sign}的守护星，因此为「${role}」选取了与${planet}对应的牌 ${card}。`,
+        tie:card => `与星座和行星对应的牌已用于另外两个角色。原匹配方式选取了列表中第一张尚未使用的牌，即 ${card}。你的个人星盘没有为这次选择提供依据。`,
         roles:["我是谁","我创造什么","我吸引什么"],
         basis:["太阳","上升点","金星"], basisNoTime:["太阳","火星","金星"]}
     }
@@ -293,23 +299,30 @@
   /* ---------- your three cards, from the chart ---------- */
   const SIGN_CARD = ["MA04","MA05","MA06","MA07","MA08","MA09","MA11","MA13","MA14","MA15","MA17","MA18"];
   const PLANET_CARD = {sun:"MA19", moon:"MA02", mercury:"MA01", venus:"MA03", mars:"MA16", jupiter:"MA10", saturn:"MA21", uranus:"MA00", neptune:"MA12", pluto:"MA20"};
-  function trio(ch){
+  function legacyTrio(ch){
     const basis = [["sun", ch.lon.sun], ch.asc != null ? ["asc", ch.asc] : ["mars", ch.lon.mars], ["venus", ch.lon.venus]];
     const used = new Set(), res = [];
     basis.forEach(([k, lon], i) => {
       const s = signOf(lon); let id = SIGN_CARD[s], how = "sign";
       if(used.has(id)){ id = PLANET_CARD[k === "asc" ? RULER(s) : k]; how = "planet"; }
-      if(used.has(id)){ id = SIGN_CARD.concat(Object.values(PLANET_CARD)).find(x => !used.has(x)); how = "planet"; }
+      if(used.has(id)){ id = SIGN_CARD.concat(Object.values(PLANET_CARD)).find(x => !used.has(x)); how = "first_unused"; }
       used.add(id); res.push({id, k, s, how, role:i});
     });
     return res;
   }
   const RULER = s => C().RULER[s];
   function trioWhy(item, lang, cardTitle){
-    const P = pack(lang), W = P.why; const b = item.k === "asc" ? P.names.asc : P.names[item.k];
+    const P = pack(lang), W = P.why;
+    if(item.how === "chart_v2") return out(lang, root.DTPersonalTrinity?.describe(item, lang, cardTitle, P) || "");
+    if(item.how === "first_unused") return out(lang, W.tie(cardTitle));
+    if(item.k === "asc" && item.how === "planet"){
+      return out(lang, W.ruler(W.roles[item.role], P.signs[item.s], P.names[RULER(item.s)], cardTitle));
+    }
+    const b = item.k === "asc" ? P.names.asc : P.names[item.k];
     const s = W[item.how === "sign" ? "sign" : "planet"];
-    return out(lang, item.how === "sign" ? s(W.roles[item.role], b, P.signs[item.s], cardTitle) : s(W.roles[item.role], item.k === "asc" ? P.names[RULER(item.s)] : b, cardTitle, P.signs[item.s]));
+    return out(lang, item.how === "sign" ? s(W.roles[item.role], b, P.signs[item.s], cardTitle) : s(W.roles[item.role], b, cardTitle, P.signs[item.s]));
   }
 
-  root.DTRead = {reading, guidance, natalReport, trio, trioWhy, transitText, setTrad:fn => trad = fn, names:lang => pack(lang).names, TOPIC};
+  const trio = (chart, options) => root.DTPersonalTrinity?.trio(chart, options) || [];
+  root.DTRead = {reading, guidance, natalReport, trio, legacyTrio, trioWhy, transitText, setTrad:fn => trad = fn, names:lang => pack(lang).names, TOPIC};
 })(typeof window !== "undefined" ? window : globalThis);

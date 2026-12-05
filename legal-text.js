@@ -8,7 +8,7 @@ config: {
   // Fill in before the full launch. Empty values show a clear placeholder on the page.
   owner: "",   // Legal name of the data controller, e.g. "Firma Divine Trinity (org.nr 000000-0000)"
   email: "",   // Contact e-mail for privacy and support, e.g. "hello@divinetrinity.se"
-  updated: "2026-12-04"
+  updated: "2026-12-05"
 },
 
 /* =============================== ENGLISH =============================== */
@@ -34,8 +34,8 @@ en: {
         "<b>Account.</b> E-mail address, password (stored only as a secure hash by our login provider, we never see it), optional display name, profile symbol and the date you joined.",
         "<b>Birth details.</b> Date of birth, time of birth and how sure you are of it, place of birth with its coordinates and time zone. We use them to calculate your birth chart, transits, horoscopes and your three personal cards.",
         "<b>Things you save.</b> Readings, cards, affirmations, charts and notes you choose to save to your account.",
-        "<b>Trinorya (AI guidance).</b> Your question, the methods you choose and earlier messages in the same conversation. If <i>Use my permitted personal context</i> is on, your birth details are included too. OpenAI retains your question and Trinorya’s reply in a session so you can ask follow-ups. Supabase records credit usage for your account.",
-        "<b>Visitor mode and this device.</b> Without an account, your settings, a birth date you add and what you create are stored only in your browser. If you later create an account, a birth date added as a visitor is copied into it.",
+        "<b>Trinorya (AI guidance).</b> Your question, the methods you choose and earlier messages in the same conversation. If <i>Use my permitted personal context</i> is on, your birth details are included too. OpenAI retains your question and Trinorya’s reply in a session so you can ask follow-ups. When you confirm a reading, Supabase saves your question, Trinorya’s answer, your selected practices and any cards drawn to your account. You can reopen the reading and continue it. Supabase also records the credits used.",
+        "<b>Visitor mode and this device.</b> Without an account, your settings, birth details you enter and what you create are stored only in your browser. If you later create an account, your guest birth details, your original “Who I am” card and any recorded reason for the match carry over to your account.",
         "<b>Technical data.</b> Like every website, the servers that deliver our pages and fonts process your IP address and basic browser information to send you the page. Our providers keep short security logs."
       ]],
       ["Why we use it, and our legal basis", [
@@ -43,7 +43,7 @@ en: {
         "• <b>To use your birth details in Trinorya's answers</b>: your consent (art. 6.1 a). Turn the switch off at any time.",
         "• <b>Security, preventing misuse and keeping AI costs under control</b>: our legitimate interest (art. 6.1 f).",
         "• <b>Bookkeeping</b>, once paid credits exist: legal obligation (art. 6.1 c).",
-        "Astrology and spiritual questions can touch on beliefs, health or relationships. Please share only what you are comfortable with. If you write such details to Trinorya, we process them only to answer you, based on your explicit consent (art. 9.2 a). Details you include are part of the OpenAI session."
+        "Astrology and spiritual questions can touch on beliefs, health or relationships. Please share only what you are comfortable with. If you write such details to Trinorya, we process them to provide your reading and let you reopen it, based on your explicit consent (art. 9.2 a). Details you include may appear in the OpenAI session and in the reading saved to your account."
       ]],
       ["Who helps us", [
         "We never sell your data and we show no advertising. These providers process data on our behalf:",
@@ -59,7 +59,7 @@ en: {
       ]],
       ["How long we keep data", [
         "• Account, birth details and saved items: until you delete them or your account.",
-        "• Daily Trinorya credit counter: deleted together with your account.",
+        "• Your saved Trinorya readings in Supabase and your daily credit counter are deleted with your account.",
         "• Anonymous usage figures: kept for cost follow-up, they cannot identify you.",
         "• Data in your browser: until you clear it or delete it in the browser settings.",
         "• Provider logs: short periods set by each provider, usually days to weeks."
@@ -178,8 +178,8 @@ sv: {
         "<b>Konto.</b> E-postadress, lösenord (sparas bara som en säker kontrollsumma hos vår inloggningstjänst, vi ser det aldrig), valfritt visningsnamn, profilsymbol och datum när du gick med.",
         "<b>Födelseuppgifter.</b> Födelsedatum, födelsetid och hur säker du är på den, födelseort med koordinater och tidszon. Vi använder dem för att räkna ut ditt födelsehoroskop, transiter, horoskop och dina tre personliga kort.",
         "<b>Det du sparar.</b> Läsningar, kort, affirmationer, horoskop och anteckningar som du väljer att spara i ditt konto.",
-        "<b>Trinorya (AI-vägledning).</b> Din fråga, de metoder du väljer och tidigare meddelanden i samma samtal. Om <i>Använd mitt tillåtna personliga sammanhang</i> är påslaget skickas även dina födelseuppgifter med. OpenAI sparar din fråga och Trinoryas svar i en session så att du kan ställa följdfrågor. Supabase registrerar kreditanvändningen för ditt konto.",
-        "<b>Besöksläge och den här enheten.</b> Utan konto sparas dina inställningar, ett födelsedatum du lägger till och det du skapar bara i din webbläsare. Skapar du senare ett konto kopieras födelsedatumet från besöksläget dit.",
+        "<b>Trinorya (AI-vägledning).</b> Din fråga, de metoder du väljer och tidigare meddelanden i samma samtal. Om <i>Använd mitt tillåtna personliga sammanhang</i> är påslaget skickas även dina födelseuppgifter med. OpenAI sparar din fråga och Trinoryas svar i en session så att du kan ställa följdfrågor. När du bekräftar en läsning sparar Supabase din fråga, Trinoryas svar, de metoder du valt och eventuella dragna kort i ditt konto. Du kan öppna läsningen igen och fortsätta samtalet. Supabase registrerar också hur många krediter som användes.",
+        "<b>Besöksläge och den här enheten.</b> Utan konto sparas dina inställningar, de födelseuppgifter du anger och det du skapar bara i din webbläsare. Skapar du senare ett konto följer dina födelseuppgifter, ditt ursprungliga kort ”Vem jag är” och den eventuella motiveringen till kortvalet med.",
         "<b>Teknisk information.</b> Som på alla webbplatser behandlar servrarna som levererar sidorna och typsnitten din IP-adress och grundläggande uppgifter om webbläsaren för att kunna skicka sidan. Våra leverantörer sparar korta säkerhetsloggar."
       ]],
       ["Varför vi använder uppgifterna och med vilken rätt", [
@@ -187,7 +187,7 @@ sv: {
         "• <b>För att använda dina födelseuppgifter i Trinoryas svar</b>: ditt samtycke (art. 6.1 a). Du kan stänga av reglaget när du vill.",
         "• <b>Säkerhet, att förhindra missbruk och hålla AI-kostnaderna under kontroll</b>: vårt berättigade intresse (art. 6.1 f).",
         "• <b>Bokföring</b>, när betalda krediter finns: rättslig förpliktelse (art. 6.1 c).",
-        "Frågor om astrologi och andlighet kan röra tro, hälsa eller relationer. Dela bara det du känner dig bekväm med. Skriver du sådant till Trinorya behandlar vi det bara för att svara dig, med ditt uttryckliga samtycke (art. 9.2 a). Uppgifter som du delar ingår i OpenAI-sessionen."
+        "Frågor om astrologi och andlighet kan röra tro, hälsa eller relationer. Dela bara det du känner dig bekväm med. Skriver du sådant till Trinorya behandlar vi det för att ge dig läsningen och låta dig öppna den igen, med ditt uttryckliga samtycke (art. 9.2 a). Uppgifter som du delar kan finnas både i OpenAI-sessionen och i läsningen som sparas i ditt konto."
       ]],
       ["Vilka som hjälper oss", [
         "Vi säljer aldrig dina uppgifter och visar ingen reklam. De här leverantörerna behandlar uppgifter för vår räkning:",
@@ -203,7 +203,7 @@ sv: {
       ]],
       ["Hur länge vi sparar uppgifter", [
         "• Konto, födelseuppgifter och sparade saker: tills du tar bort dem eller ditt konto.",
-        "• Trinoryas dagliga räknare för krediter: raderas tillsammans med ditt konto.",
+        "• Dina sparade Trinorya-läsningar i Supabase och den dagliga krediträknaren raderas tillsammans med ditt konto.",
         "• Anonym statistik: sparas för kostnadsuppföljning och kan inte identifiera dig.",
         "• Uppgifter i din webbläsare: tills du rensar dem i webbläsarens inställningar.",
         "• Leverantörernas loggar: korta tider som varje leverantör bestämmer, oftast dagar till veckor."

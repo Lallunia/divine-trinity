@@ -1,0 +1,84 @@
+-- Run only against the isolated journey preview. Test accounts and ledger entries are rolled back.
+begin;
+do $$
+declare
+  m uuid:=gen_random_uuid(); second_user uuid:=gen_random_uuid(); key1 uuid:=gen_random_uuid(); key2 uuid:=gen_random_uuid();
+  ticket uuid:=gen_random_uuid(); t2 uuid:=gen_random_uuid(); t3 uuid:=gen_random_uuid(); k uuid; q jsonb; paid jsonb; r jsonb; c jsonb;
+  rec jsonb; sess text:='sess_credit_fixture'; price int; i int;
+begin
+  insert into auth.users(id) values(m),(second_user);
+  perform set_config('request.jwt.claim.sub',m::text,true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',m)::text,true);
+  q:=public.dt_journey_wallet(); if (q->>'balance')::int<>100 or (q->>'dailyRemaining')::int<>0 then raise exception 'Opening balance %',q;end if;
+  q:=public.dt_journey_quote(array['tarot'],'quick','ask',null,null);
+  if q->>'cost'<>'1' or q->>'source'<>'wallet' then raise exception 'Quote %',q; end if;
+  c:=public.dt_journey_daily();
+  if c#>>'{wallet,balance}'<>'110' or c#>>'{wallet,claim,edition}'<>'Celestial Genesis' then raise exception 'Daily %',c;end if;
+  q:=public.dt_journey_daily();
+  if q->>'already'<>'true' or q#>>'{wallet,claim,id}'<>c#>>'{wallet,claim,id}' or q#>>'{wallet,balance}'<>'110' then raise exception 'Duplicate claim %',q;end if;
+  r:=public.dt_journey_spend('deck_artwork',c#>>'{wallet,claim,id}',40);
+  if r->>'already'<>'true' or r->>'balance'<>'110' then raise exception 'Purchased an owned daily card %',r; end if;
+  r:=public.dt_journey_begin(m,key1,'fingerprint',array['tarot'],'quick','ask',null,null,1,0);
+  if r->>'reason'<>'quote_changed' then raise exception 'Changed funding source accepted %',r; end if;
+  r:=public.dt_journey_begin(m,key1,'fingerprint',array['tarot'],'quick','ask',null,null,0,0);
+  if r->>'reason'<>'quote_changed' then raise exception 'Wrong quote accepted %',r; end if;
+  r:=public.dt_journey_begin(m,key1,'fingerprint',array['tarot'],'quick','ask',null,null,1,1);
+  if r->>'cost'<>'1' or r->>'balance'<>'109' then raise exception 'Hold %',r;end if;
+  r:=public.dt_journey_begin(m,key1,'fingerprint',array['tarot'],'quick','ask',null,null,1,1);
+  if r->>'reason'<>'pending' then raise exception 'Pending duplicate %',r;end if;
+  rec:=jsonb_build_object('request_id',key1,'q','First','methods',array['tarot'],'depth','quick','mode','ask','session_id',sess,
+    'response',jsonb_build_object('session_id',sess,'trace',jsonb_build_object('turn_id','test_turn'),'answer',jsonb_build_object('overview','fixture')));
+  paid:=public.dt_journey_finish(m,key1,rec,1,1);
+  if paid#>>'{response,receipt,balance}'<>'109' or paid#>>'{response,receipt,cost}'<>'1' then raise exception 'Settlement %',paid;end if;
+  r:=public.dt_journey_begin(m,key1,'fingerprint',array['tarot'],'quick','ask',null,null,1,1);
+  if r->'replay' is distinct from paid->'response' then raise exception 'Lost replay %',r; end if;
+  r:=public.dt_journey_begin(m,key1,'different',array['tarot'],'quick','ask',null,null,1,1);
+  if r->>'reason'<>'conflict' then raise exception 'Conflicting intent %',r;end if;
+  perform public.dt_journey_begin(m,key2,'failure',array['tarot'],'std','ask',sess,null,2,2);
+  r:=public.dt_journey_begin(m,gen_random_uuid(),'concurrent',array['tarot'],'quick','ask',sess,null,1,1);
+  if r->>'reason'<>'pending' or r ? 'session_id' then raise exception 'Another intent ran concurrently %',r;end if;
+  r:=public.dt_journey_checkpoint(m,key2,sess,'turn_known');
+  if r->>'ok'<>'true' then raise exception 'Missing upstream checkpoint %',r;end if;
+  r:=public.dt_journey_begin(m,key2,'failure',array['tarot'],'std','ask',sess,null,2,2);
+  if r->>'session_id'<>sess or r->>'turn_id'<>'turn_known' then raise exception 'Retry cannot recover provider identifiers %',r;end if;
+  r:=public.dt_journey_checkpoint(m,key2,sess,'turn_other');
+  if r->>'ok'<>'false' then raise exception 'Checkpoint was replaced';end if;
+  perform public.dt_journey_finish(m,key2,null,0,0);
+  perform public.dt_journey_finish(m,key2,null,0,0);
+  r:=public.dt_journey_wallet();
+  if r->>'balance'<>'109' or r->>'dailyRemaining'<>'9' then raise exception 'Refund not exact %',r;end if;
+  if (select count(*) from public.trn_reading_turns where user_id=m)<>1 then raise exception 'Duplicate transcript';end if;
+  r:=public.dt_journey_tarot(ticket,0);
+  if r#>>'{wallet,tarotLeft}'<>'1' then raise exception 'First ticket %',r;end if;
+  r:=public.dt_journey_tarot(ticket,0);
+  if r#>>'{wallet,tarotLeft}'<>'1' then raise exception 'Repeated ticket %',r;end if;
+  for i in 1..3 loop
+    price:=case when i<=2 then 0 else 2 end; k:=gen_random_uuid();
+    q:=public.dt_journey_quote(array['tarot'],'std','tarot',case when i>1 then sess end,ticket);
+    if q->>'cost'<>price::text then raise exception 'Ticket turn % quote %',i,q;end if;
+    r:=public.dt_journey_begin(m,k,k::text,array['tarot'],'std','tarot',case when i>1 then sess end,ticket,price,price);
+    if r->>'ok'<>'true' then raise exception 'Ticket hold %',r;end if;
+    rec:=jsonb_set(rec,'{request_id}',to_jsonb(k)) || jsonb_build_object('mode','tarot','tarot_ticket',ticket);
+    rec:=jsonb_set(rec,'{response,trace,turn_id}',to_jsonb('turn_'||i::text));
+    r:=public.dt_journey_finish(m,k,rec,2,2);
+    if r#>>'{response,receipt,cost}'<>price::text then raise exception 'Ticket settlement %',r;end if;
+  end loop;
+  perform public.dt_journey_tarot(t2,0);
+  r:=public.dt_journey_tarot(t3,0);
+  if r->>'reason'<>'quote_changed' then raise exception 'Unapproved extra draw %',r; end if;
+  r:=public.dt_journey_tarot(t3,5);
+  if r#>>'{wallet,balance}'<>'102' or r#>>'{wallet,dailyRemaining}'<>'2' then raise exception 'Extra ticket %',r; end if;
+  update public.dt_journey_cards set day=day-1 where owner=m;
+  r:=public.dt_journey_wallet(); if r->>'balance'<>'100' or r->>'dailyRemaining'<>'0' then raise exception 'Day expiry %',r; end if;
+  k:=gen_random_uuid();
+  perform public.dt_journey_begin(m,k,'interrupted',array['tarot'],'quick','ask',sess,null,1,0);
+  update public.dt_journey_requests set opened=now()-interval '11 minutes' where owner=m and id=k;
+  r:=public.dt_journey_wallet(); if r->>'balance'<>'100' then raise exception 'Orphan refund %',r;end if;
+  perform set_config('request.jwt.claim.sub',second_user::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',second_user)::text,true);
+  r:=public.dt_journey_wallet();
+  if r->>'balance'<>'100' or r->>'tarotLeft'<>'2' or r->'claim'<>'null'::jsonb then raise exception 'Account isolation %',r;end if;
+  if has_function_privilege('authenticated','public.dt_journey_begin(uuid,uuid,text,text[],text,text,text,uuid,int,int)','execute')
+    or not has_function_privilege('authenticated','public.dt_claim_daily(date)','execute') then raise exception 'Unexpected privilege';end if;
+end $$;
+rollback;
