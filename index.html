@@ -2787,7 +2787,7 @@ const ASK_M = [
 const ASK_REC = {love:["western","tarot"], career:["western","bazi","tarot"], ab:["bazi","numerology","fengshui"], self:["western","vedic","thai"]};
 const ASKS = Object.assign({mode:"smart", methods:["western","bazi","tarot"], depth:"std", convs:[]}, store.get("ask", {}));
 /* One conversation = the turns since "New". Its cards stay fixed on every follow-up (ASKT.draw). */
-const ASKT = {turns:[], draw:[], ms:null}; // ms: a follow-up keeps the methods the conversation started with
+const ASKT = {sessionId:null, pending:false, draw:[], ms:null}; // ms: a follow-up keeps the methods the conversation started with
 const saveASK = () => store.set("ask", {mode:ASKS.mode, methods:ASKS.methods, depth:ASKS.depth, convs:ASKS.convs.slice(-12)});
 let askTopic = "career";
 function smartPick(q){
@@ -2822,7 +2822,10 @@ function renderAskControls(){
     li.appendChild(b); if(i >= ASKS.convs.length){ const tg = el("span", "tag soft", t("hSample")); li.appendChild(tg); } h.appendChild(li); });
 }
 function crystal(state){ const w = $(".crystal-wrap"); w.classList.remove("idle","thinking","done"); w.classList.add(state); if(state === "done") setTimeout(() => w.classList.replace("done","idle"), 1600); }
+Object.assign(T.en, {trAgentMemory:"OpenAI keeps this conversation so Trinorya can answer follow-ups. New conversation starts a separate session."});
+Object.assign(T.th, {trAgentMemory:"OpenAI เก็บบทสนทนานี้ไว้เพื่อให้ Trinorya ตอบคำถามต่อเนื่องได้ เมื่อเริ่มบทสนทนาใหม่ ระบบจะเปิดเซสชันใหม่"});
 function scopeCard(q){
+  if(ASKT.pending) return;
   const ms = curMethods(); if(!q.trim()){ toast(t("askEmpty")); return; } if(!ms.length){ toast(t("askPickOne")); return; }
   $(".ask").classList.add("started");
   const th = $("#ask-thread");
@@ -2834,16 +2837,18 @@ function scopeCard(q){
   add(t("askMethods"), mm); add(t("askProfile"), $("#ask-ctx").checked ? t("askProfileV") : "—");
   const dep = el("div", "seg"); const costEl = el("span");
   const per = {quick:1, std:2, det:3};
-  const upd = () => { costEl.textContent = tf("askCostV", {n:ms.length * per[ASKS.depth]}); dep.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === ASKS.depth ? "true" : "false")); };
-  [["quick","dQuick"],["std","dStd"],["det","dDet"]].forEach(([d, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.dataset.d = d; b.onclick = () => { ASKS.depth = d; saveASK(); upd(); }; dep.appendChild(b); });
+  const billedMethods = new Set(ms.map(m => ["oracle","lenormand"].includes(m) ? "tarot" : m));
+  let depth = ASKS.depth;
+  const upd = () => { costEl.textContent = tf("askCostV", {n:billedMethods.size * per[depth]}); dep.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === depth ? "true" : "false")); };
+  [["quick","dQuick"],["std","dStd"],["det","dDet"]].forEach(([d, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.dataset.d = d; b.onclick = () => { depth = d; ASKS.depth = d; saveASK(); upd(); }; dep.appendChild(b); });
   add(t("askDepth"), dep); add(t("askCost"), costEl); upd();
-  add(t("askMemory"), t("askMemoryV")); add(t("askSpend"), t("askSpendV"));
+  add(t("askMemory"), t("trAgentMemory")); add(t("askSpend"), t("askSpendV"));
   const needs = ms.filter(k => ["western","bazi","thai","vedic","numerology"].includes(k));
   if(!$("#ask-ctx").checked && needs.length){ c.appendChild(el("p", "ask-warn", "⚠ " + tf("askMissing", {m:needs.map(k => ASK_M.find(x => x.k === k).n.split(" · ")[0]).join(", ")}))); }
   c.appendChild(dl);
   if(ms.length > 1) c.appendChild(el("p", "ask-comb", t("askCombined")));
   const row = el("div", "ask-row"); const ok = el("button", "btn", t("askConfirm")); ok.type = "button"; const ed = el("button", "btn ghost", t("askEdit")); ed.type = "button";
-  ok.onclick = () => { row.remove(); answer(q, ms); }; ed.onclick = () => { c.remove(); u.remove(); $("#ask-q").value = q; $("#ask-q").focus(); if(!th.children.length) $(".ask").classList.remove("started"); };
+  ok.onclick = () => { row.remove(); answer(q, ms, depth); }; ed.onclick = () => { c.remove(); u.remove(); $("#ask-q").value = q; $("#ask-q").focus(); if(!th.children.length) $(".ask").classList.remove("started"); };
   row.append(ok, ed); c.appendChild(row); th.appendChild(c);
   $("#ask-q").value = ""; c.scrollIntoView({block:"nearest", behavior:S.reduced ? "auto" : "smooth"});
 }
@@ -2854,7 +2859,7 @@ function askCredits(){ const st = window.DTTrinorya ? DTTrinorya.status : null; 
   const tg = c.querySelector(".tag"); if(tg) tg.hidden = live;
   let wx = c.querySelector(".ask-wallet"); const CR = window.DTCredits;
   if(live && CR && CR.live){ if(!wx){ wx = el("small", "ask-wallet"); c.appendChild(wx); } wx.textContent = tf("askWallet", {n:CR.balance}); } else if(wx) wx.remove(); }
-const askAnsText = A => [A.overview, ...Object.values(A.methods || {})].filter(Boolean).join("\n").slice(0, 1500);
+
 /* The verified chart for Western questions: positions from natal.js, never guessed. Unknown birth time → no Ascendant,
    no houses, and a Moon that changes sign during the day is marked uncertain with both signs. */
 function trnChart(ms){
@@ -2875,19 +2880,24 @@ function trnChart(ms){
   else out.unresolved = ["Ascendant", "Midheaven", "houses"].concat(ch.timeKnown ? [] : ["exact degrees"]);
   return out;
 }
-async function answer(q, ms){
+async function answer(q, ms, depth){
   const th = $("#ask-thread"); let live = null;
   const TR = window.DTTrinorya;
   if(TR && TR.status.live){
+    if(ASKT.pending) return;
     crystal("thinking"); const wait = el("p", "ask-prev", TR.msg("thinking", S.lang)); th.appendChild(wait);
-    const hist = ASKT.turns.slice(-6);
-    live = await TR.ask({q, methods:ms, depth:ASKS.depth, lang:S.lang, useProfile:$("#ask-ctx").checked, history:hist,
-      draw:ASKT.draw, deck:ASKT.draw.length ? "Celestial Genesis" : "", chart:trnChart(ms)});
-    wait.remove(); askCredits(); if(window.DTCredits) DTCredits.refresh().then(askCredits);
-    if(live.fallback){ toast(TR.msg(live.fallback, S.lang)); live = null; }
+    ASKT.pending = true; $("#ask-new").disabled = true;
+    try {
+      live = await TR.ask({q, methods:ms, depth, lang:S.lang, useProfile:$("#ask-ctx").checked, session_id:ASKT.sessionId,
+        draw:ASKT.draw, deck:ASKT.draw.length ? "Celestial Genesis" : "", chart:trnChart(ms)});
+    } finally {
+      ASKT.pending = false; $("#ask-new").disabled = false; wait.remove();
+    }
+    askCredits(); if(window.DTCredits) DTCredits.refresh().then(askCredits);
+    if(live.fallback){ crystal("idle"); th.appendChild(el("p","ask-warn","Trinorya could not complete this request (" + live.fallback + ").")); return; }
   }
   const A = live && live.answer;
-  if(A){ ASKT.turns.push({q, a:askAnsText(A)}); if(!ASKT.ms) ASKT.ms = ms;
+  if(A){ ASKT.sessionId = live.session_id || null; if(!ASKT.ms) ASKT.ms = ms;
     if(Array.isArray(live.draw) && live.draw.length && !ASKT.draw.length) ASKT.draw = live.draw.map(c => ({id:c.card_id, rev:c.orientation === "reversed", pos:c.position || ""})); }
   crystal("done");
   ASKS.convs.push(A ? {q, ms, at:Date.now(), a:(A.overview || "").slice(0, 600)} : {q, ms, at:Date.now()}); saveASK(); renderAskControls();
@@ -2898,15 +2908,15 @@ async function answer(q, ms){
   const show = k => { tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k ? "true" : "false")); body.textContent = "";
     const paras = (txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => body.appendChild(el("p", null, x.trim())));
     if(k === "ov"){ if(A){ paras(A.overview); } else body.append(el("h4", null, t("askSampleHead")), el("p", null, t("askSampleT")));
-      const g = el("div", "ask-two"); const a = el("div"); a.append(el("b", null, t("askShared")), el("p", null, A ? A.shared || "—" : t("askSharedT"))); const b = el("div"); b.append(el("b", null, t("askDiff")), el("p", null, A ? A.different || "—" : t("askDiffT"))); g.append(a, b); body.appendChild(g); }
+      const g = el("div", "ask-two"); const a = el("div"); a.append(el("b", null, t("askShared")), el("p", null, A ? A.shared || "—" : t("askSharedT"))); const b = el("div"); b.append(el("b", null, t("askDiff")), el("p", null, A ? A.different || "—" : t("askDiffT"))); g.append(a, b); if(!A || A.shared || A.different) body.appendChild(g); }
     else { const m = ASK_M.find(x => x.k === k); const h = el("h4", null, m.g + " " + m.n); h.style.color = m.acc; body.appendChild(h); if(A) paras(A.methods && A.methods[k]); else body.appendChild(el("p", null, tf("askMethodT", {m:m.n}))); }
     body.appendChild(el("p", "ask-prev", A ? TR.msg("note", S.lang) + (live.usedProfile ? " " + TR.msg("profile", S.lang) : "") : t("askPreview"))); };
-  [["ov", t("askOverview")], ...ms.map(k => [k, ASK_M.find(x => x.k === k).n.split(" · ")[0]])].forEach(([k, l]) => { const b = el("button", null, l); b.type = "button"; b.dataset.k = k; b.setAttribute("role","tab"); b.onclick = () => show(k); tabs.appendChild(b); });
+  [["ov", t("askOverview")], ...ms.filter(k => !A || A.methods?.[k]).map(k => [k, ASK_M.find(x => x.k === k).n.split(" · ")[0]])].forEach(([k, l]) => { const b = el("button", null, l); b.type = "button"; b.dataset.k = k; b.setAttribute("role","tab"); b.onclick = () => show(k); tabs.appendChild(b); });
   r.append(tabs, body); show("ov");
   if(A && ASKT.draw.length) r.appendChild(el("p", "ask-prev", "✧ " + ASKT.draw.map(c => (cardInfo(c.id) || {}).title + " · " + (c.rev ? t("trRevd") : t("trUp")) + (c.pos ? " · " + c.pos : "")).join("   ✧ ")));
   const trb = live && TR.traceBox(live.trace); if(trb) r.appendChild(trb);
   const fu = el("div", "ask-fu"); fu.appendChild(el("div", "h-eyebrow", t("askContinue")));
-  const fus = A && A.followups && A.followups.length ? A.followups : ["fu1","fu2","fu3"].map(k => t(k));
+  const fus = A ? (A.followups || []) : ["fu1","fu2","fu3"].map(k => t(k));
   fus.forEach(txt => { const b = el("button", "ask-fub", txt); b.type = "button"; b.onclick = () => { $("#ask-q").value = txt; $("#ask-q").focus(); if(!A) toast(t("askFollowNote")); }; fu.appendChild(b); });
   fu.appendChild(el("p", "note", t("askOwn"))); r.appendChild(fu);
   th.appendChild(r); r.scrollIntoView({block:"start", behavior:S.reduced ? "auto" : "smooth"});
@@ -2916,7 +2926,7 @@ $$("#ask-modes button").forEach(b => b.addEventListener("click", () => { ASKS.mo
 $("#ask-q").addEventListener("input", () => { if(ASKS.mode === "smart") renderAskControls(); });
 $("#ask-q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); scopeCard($("#ask-q").value); } });
 $("#ask-send").addEventListener("click", () => scopeCard($("#ask-q").value));
-$("#ask-new").addEventListener("click", () => { ASKT.turns = []; ASKT.draw = []; ASKT.ms = null; renderAskControls(); $("#ask-thread").textContent = ""; $(".ask").classList.remove("started"); closeHist(); crystal("idle"); });
+$("#ask-new").addEventListener("click", () => { ASKT.sessionId = null; ASKT.draw = []; ASKT.ms = null; renderAskControls(); $("#ask-thread").textContent = ""; $(".ask").classList.remove("started"); closeHist(); crystal("idle"); });
 $("#ask-histbtn").addEventListener("click", () => { const o = $("#ask-side").classList.toggle("open"); $("#ask-histbtn").setAttribute("aria-expanded", o ? "true" : "false"); });
 /* the crystal answers the cursor on desktop and phone tilt on mobile (VIS-05, 173 §4) */
 const CR = {x:0, y:0};
@@ -3583,7 +3593,7 @@ function updReading(){
   }
 }
 /* Trinorya reads the exact cards on the table: card ids, spread positions and orientations go to the server,
-   which looks up each card's record in the knowledge collection. Follow-ups resend the same draw and the earlier turns. */
+   which looks up each card's record in the knowledge collection. Follow-ups use the same draw and agent session. */
 let trBusy = false;
 function tarotInterp(side, sp){
   const TRN = window.DTTrinorya, live = !!(TRN && TRN.status.live);
@@ -3592,12 +3602,12 @@ function tarotInterp(side, sp){
   const ip = el("div", "tr-interp"); ip.appendChild(el("b", null, t("trInterp")));
   const paras = (box, txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => box.appendChild(el("p", null, x.trim())));
   const run = async q => {
-    if(trBusy) return; trBusy = true; ip.appendChild(el("p", "ask-prev", TRN.msg("thinking", S.lang)));
+    if(trBusy || !window.confirm(tf("askCostV", {n:2}) + "\n\n" + t("trAgentMemory"))) return; trBusy = true; ip.appendChild(el("p", "ask-prev", TRN.msg("thinking", S.lang)));
     const r = await TRN.ask({q, methods:["tarot"], depth:"std", lang:S.lang, mode:"tarot", draw, spread:TR.spread, deck:"Celestial Genesis",
-      history:turns.map(x => ({q:x.q, a:x.a}))});
+      session_id:TS.ai?.sessionId || null});
     trBusy = false;
     if(r.fallback){ toast(TRN.msg(r.fallback, S.lang)); updReading(); return; }
-    TS.ai = {turns:turns.concat([{q, a:askAnsText(r.answer), A:r.answer, trace:r.trace}])}; persistTS(); updReading();
+    TS.ai = {sessionId:r.session_id, turns:turns.concat([{q, a:r.answer.overview, A:r.answer, trace:r.trace}])}; persistTS(); updReading();
     if(window.DTCredits) DTCredits.refresh();
   };
   turns.forEach((x, j) => { if(j) ip.appendChild(el("p", "tr-q", "“" + x.q + "”"));
@@ -4441,6 +4451,7 @@ function ichingTable(){
 Object.assign(T.en, {dkSoon:"Coming soon", dkCount:"{n} of {t} collected", dkTypesLead:"Choose a type of cards to see your decks.", dkTarot:"Tarot", dkTarotEd:"{n} decks · one per rarity tier", tierCommon:"Common", tierRare:"Rare", tierEpic:"Epic", tierLegendary:"Legendary", tierMythic:"Mythic", tierDivine:"Divine", dkTierDeck:"{t} deck", dkTierEd:"Tarot · 78 cards · name coming", dkOracle:"Oracle cards", dkOracleEd:"Intuitive guidance decks", dkLenormand:"Lenormand", dkLenormandEd:"36-card European tradition", dkSeeDecks:"See decks", dkTypes:"All card types", dkDecksLead:"Choose a deck to see which cards you have collected.", dkCgEd:"Divine edition · 78 cards", dkOpenDeck:"Open deck", dkMoreTarot:"More tarot decks", dkMoreTarotEd:"New decks are on the way", dkStatHave:"Collected", dkStatMiss:"Missing", dkStatDone:"Complete", dkLegend:"Cards you have show their face. Cards you don't have yet show only the card back.", dkHidden:"Card not collected yet"});
 Object.assign(T.th, {dkSoon:"เร็ว ๆ นี้", dkCount:"สะสมแล้ว {n} จาก {t}", dkTypesLead:"เลือกประเภทไพ่เพื่อดูสำรับของคุณ", dkTarot:"ไพ่ทาโรต์", dkTarotEd:"{n} สำรับ · หนึ่งสำรับต่อระดับ", tierCommon:"Common", tierRare:"Rare", tierEpic:"Epic", tierLegendary:"Legendary", tierMythic:"Mythic", tierDivine:"Divine", dkTierDeck:"สำรับ {t}", dkTierEd:"ทาโรต์ · 78 ใบ · ชื่อกำลังจะมา", dkOracle:"ไพ่ออราเคิล", dkOracleEd:"สำรับนำทางด้วยญาณหยั่งรู้", dkLenormand:"เลอนอร์มองด์", dkLenormandEd:"ไพ่ยุโรป 36 ใบ", dkSeeDecks:"ดูสำรับ", dkTypes:"ไพ่ทุกประเภท", dkDecksLead:"เลือกสำรับเพื่อดูว่าคุณสะสมไพ่ใบไหนแล้ว", dkCgEd:"รุ่น Divine · 78 ใบ", dkOpenDeck:"เปิดสำรับ", dkMoreTarot:"สำรับทาโรต์เพิ่มเติม", dkMoreTarotEd:"สำรับใหม่กำลังมา", dkStatHave:"สะสมแล้ว", dkStatMiss:"ยังไม่มี", dkStatDone:"ครบแล้ว", dkLegend:"ไพ่ที่คุณมีจะแสดงหน้าไพ่ ไพ่ที่ยังไม่มีจะแสดงเฉพาะด้านหลัง", dkHidden:"ยังไม่ได้สะสมไพ่ใบนี้"});
 T.zh = Object.assign({}, T.en, {
+  trAgentMemory:"OpenAI 会保存这次对话，以便 Trinorya 回答后续问题。开始新对话会创建独立的会话。",
   brandShort:"DIVINE TRINITY", navHome:"首页", navExplore:"探索", navAsk:"问 Trinorya", navAskShort:"Trinorya", navManifest:"显化", navUniverse:"我的宇宙", navUniverseShort:"宇宙",
   hSample:"示例数据", hSampleBar:"使用虚构示例档案的预览。行星位置、指引和卡牌说明均为示意，并非计算出的星盘。", hMember:"会员示例", hVisitor:"访客",
   hEyebrow:"你的星空", vBirth:"本命盘", vNow:"此刻星空", vTransits:"我的行运", hTitleM:"你的星空，你的故事。", hTitleD:"星空流转，你的故事徐徐展开。",
@@ -4886,7 +4897,7 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="vendor/supabase-2.45.4.min.js" defer></script>
 <script src="auth-config.js" defer></script>
 <script src="auth.js" defer></script>
-<script src="trinorya.js?v=2" defer></script>
+<script src="trinorya.js?v=3" defer></script>
 <script src="credits.js?v=1" defer></script>
 <script src="account.js?v=4" defer></script>
 <script src="demo.js?v=2" defer></script>

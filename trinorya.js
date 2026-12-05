@@ -1,11 +1,10 @@
 /* Divine Trinity · Fråga Trinorya med riktig AI (Ask Trinorya and the Tarot Studio reading).
-   Pratar bara med serverfunktionen "trinorya" i Supabase. OpenAI-nyckeln finns aldrig här.
+   Pratar bara med serverfunktionen "trinorya-agent" i Supabase. OpenAI-nyckeln finns aldrig här.
    Är kunden utloggad, Trinorya pausad eller något går fel visar sajten provsvaret som förut.
    Exposes window.DTTrinorya. Needs auth.js (window.DTAuth). */
 (function(){
   const cfg = window.DT_SUPABASE || {};
-  // Function name: "trinorya". A tester can point one browser at a test copy with localStorage dt.trinoryaFn = "trinorya-v2".
-  const fnName = (() => { try{ const v = localStorage.getItem("dt.trinoryaFn"); return /^trinorya(-v\d+)?$/.test(v || "") ? v : "trinorya"; }catch(e){ return "trinorya"; } })();
+  const fnName = "trinorya-agent";
   const fnUrl = cfg.url ? cfg.url.replace(/\/$/, "") + "/functions/v1/" + fnName : null;
   const MSG = {
     en: {login:"Sign in to get a real answer from Trinorya. Showing a sample.", credits:"Today's free credits and your beta credits are used up. Showing a sample.",
@@ -56,7 +55,7 @@
     let r, j = null;
     try{
       r = await fetch(fnUrl, {method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer " + tok, "apikey":cfg.key},
-        body:JSON.stringify({q:o.q, methods:o.methods, depth:o.depth, lang:o.lang, useProfile:!!o.useProfile, history:o.history || [],
+        body:JSON.stringify({q:o.q, methods:o.methods, depth:o.depth, lang:o.lang, useProfile:!!o.useProfile, session_id:o.session_id || null,
           mode:o.mode || "ask", draw:o.draw || [], spread:o.spread || "", deck:o.deck || "", chart:o.chart || null, context:o.context || "",
           dry_run:dry() || undefined})});
       j = await r.json().catch(() => null);
