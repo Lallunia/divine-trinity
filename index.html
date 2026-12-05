@@ -301,7 +301,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 
 <link rel="stylesheet" href="home.css?v=37">
-<link rel="stylesheet" href="lenormand.css?v=1">
+<link rel="stylesheet" href="linecards.css?v=1">
 <link rel="stylesheet" href="tools.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
@@ -3205,6 +3205,9 @@ function uniPage(k){
     /* Three steps: card types (Tarot, Oracle…) → decks of that type → the cards.
        Cards you have show their face; cards you don't have show only the card back. */
     const own = new Set(ownedIds()); const total = DECK.cards.length || 78;
+    const LINE = window.DTLine; if(LINE) LINE.tarotMean = cardMean;
+    const lineCtx = {el, dl, today, isVisitor, lang:() => S.lang, tierName:tr => t("tier" + tr), reduced:() => S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches,
+      rerender:() => renderUniverse(), scrollTop:() => { $("#v-universe").scrollTop = 0; }, toTypes:() => { UNI.dkType = null; }};
     const nOwn = DECK.cards.filter(c => own.has(c.id)).length;
     const pct = Math.round(nOwn / total * 100);
     const crumb = (label, fn) => { const b = el("button", "dk-crumb", "← " + label); b.type = "button"; b.onclick = () => { fn(); renderUniverse(); $("#v-universe").scrollTop = 0; }; return b; };
@@ -3240,21 +3243,26 @@ function uniPage(k){
       const g = el("div", "dk-shelf");
       g.append(
         tile({name:t("dkTarot"), ed:tf("dkTarotEd", {n:DECK_TIERS.length}), art:typeArt("tarot"), btn:t("dkSeeDecks"), open:() => { UNI.dkType = "tarot"; }}),
-        tile({name:t("dkOracle"), ed:t("dkOracleEd"), art:typeArt("oracle"), soon:true}),
-        window.DTLenormand ? tile({name:t("dkLenormand"), ed:t("dkLenormandEd"), art:typeArt("lenormand"), btn:t("dkSeeDecks"), open:() => { UNI.dkType = "lenormand"; DTLenormand.reset(); }})
+        LINE && LINE.decks.oracle ? tile({name:t("dkOracle"), ed:t("dkOracleEd"), art:typeArt("oracle"), btn:t("dkSeeDecks"), open:() => { UNI.dkType = "oracle"; LINE.reset(); }})
+          : tile({name:t("dkOracle"), ed:t("dkOracleEd"), art:typeArt("oracle"), soon:true}),
+        LINE && LINE.decks.lenormand ? tile({name:t("dkLenormand"), ed:t("dkLenormandEd"), art:typeArt("lenormand"), btn:t("dkSeeDecks"), open:() => { UNI.dkType = "lenormand"; LINE.reset(); }})
           : tile({name:t("dkLenormand"), ed:t("dkLenormandEd"), art:typeArt("lenormand"), soon:true}));
       box.appendChild(g);
     }
-    else if(UNI.dkType === "lenormand" && window.DTLenormand){
-      /* Lenormand deck lives in lenormand.js (original artwork drawn in code, one free card a day) */
-      DTLenormand.render(box, {el, dl, today, isVisitor, lang:() => S.lang, reduced:() => S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches,
-        rerender:() => renderUniverse(), scrollTop:() => { $("#v-universe").scrollTop = 0; }, toTypes:() => { UNI.dkType = null; }});
+    else if((UNI.dkType === "lenormand" || UNI.dkType === "oracle") && LINE){
+      /* Oracle and Lenormand decks live in linecards.js + oracle.js / lenormand.js (original artwork drawn in code) */
+      LINE.renderType(box, lineCtx, UNI.dkType);
+    }
+    else if(UNI.dkDeck === "origin" && LINE && LINE.decks.origin){
+      /* Celestial Origin: the free common tarot deck (common-tarot.js); never in the daily card or other draws */
+      LINE.renderDeck(box, lineCtx, LINE.decks.origin, t("dkTarot"), () => { UNI.dkDeck = null; });
     }
     else if(!UNI.dkDeck){
       box.append(crumb(t("dkTypes"), () => { UNI.dkType = null; }), el("h2", "dk-h", t("dkTarot")), el("p", "dk-lead", t("dkDecksLead")));
       const g = el("div", "dk-shelf");
+      if(LINE && LINE.decks.origin) g.appendChild(LINE.tile(LINE.decks.origin, lineCtx, () => { UNI.dkDeck = "origin"; }));
       g.appendChild(tile({name:"Celestial Genesis", tier:"Divine", ed:t("dkCgEd"), art:fan(firstIds()), btn:t("dkOpenDeck"), progress:true, open:() => { UNI.dkDeck = "cg"; }}));
-      DECK_TIERS.filter(tr => tr !== "Divine").forEach(tr => g.appendChild(tile({name:tf("dkTierDeck", {t:t("tier" + tr)}), tier:tr, ed:t("dkTierEd"), art:ghost("✦", tr), soon:true})));
+      DECK_TIERS.filter(tr => tr !== "Divine" && !(tr === "Common" && LINE && LINE.decks.origin)).forEach(tr => g.appendChild(tile({name:tf("dkTierDeck", {t:t("tier" + tr)}), tier:tr, ed:t("dkTierEd"), art:ghost("✦", tr), soon:true})));
       box.appendChild(g);
     }
     else {
@@ -3396,12 +3404,19 @@ function persistTS(){ if(!TS){ store.set("tarotLive", null); return; }
   TR.spread = L.spread; TS = {q:L.q || "", deck:L.deck, drawn:L.drawn || [], revealed:new Set(L.revealed || []), taken:new Set(L.taken || []), saved:L.saved, histSaved:L.histSaved}; })();
 addEventListener("storage", e => { if(e.key === "dt.tarot" && currentView === "tarot" && !TS) renderTarot(); });
 function cryptoShuffle(a){ for(let i = a.length - 1; i > 0; i--){ const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* Readings use the free common deck (Celestial Origin, common-tarot.js) until the person owns every card of
+   Celestial Genesis; then that deck is used (Bow, 2026-12-05). */
+const genesisDone = () => DECK.cards.length > 0 && ownedIds().filter(id => DECK.byId[id]).length >= DECK.cards.length;
+const readCommon = () => !!(window.DTLine && DTLine.decks.origin) && !genesisDone();
+const readBack = () => readCommon() ? DTLine.backOf("origin") : DECK.back.thumb;
 function renderTarot(){
   const root = $("#tr"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   TR.sessions = trLeft(); persistTS();
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("trEyebrow")), el("h1", null, t("trTitle")));
-  const meta = el("p", null, t("trDeck") + " · " + t("trSessions") + " " + TR.sessions + " / 2 "); meta.appendChild(el("span", "tag soft", t("hSample")));
-  const gx = el("button", "chip", t("gfxBtn")); gx.type = "button"; gx.onclick = openSheet; meta.appendChild(gx); head.appendChild(meta); root.appendChild(head);
+  const meta = el("p", null, (readCommon() ? String(t("trDeck")).replace("Celestial Genesis", "Celestial Origin") : t("trDeck")) + " · " + t("trSessions") + " " + TR.sessions + " / 2 "); meta.appendChild(el("span", "tag soft", t("hSample")));
+  const gx = el("button", "chip", t("gfxBtn")); gx.type = "button"; gx.onclick = openSheet; meta.appendChild(gx); head.appendChild(meta);
+  if(window.DTLine) head.appendChild(el("p", "note tr-decknote", readCommon() ? DTLine.ui(S.lang, "trReadNote") : DTLine.fill(DTLine.ui(S.lang, "trReadOwn"), {d:"Celestial Genesis"})));
+  root.appendChild(head);
   if(!TS){ root.appendChild(tarotSetup()); return; }
   const sp = SPREADS[TR.spread]; const n = sp.p.length;
   const q = el("p", "tr-q", TS.q ? "“" + TS.q + "”" : ""); root.appendChild(q);
@@ -3412,7 +3427,8 @@ function renderTarot(){
     const d = TS.drawn[i];
     if(d){ const c = el("button", "tr-card" + (TS.revealed.has(i) ? " up" : "") + (d.rev ? " rev" : "")); c.type = "button"; c.dataset.i = i;
       c.innerHTML = `<div class="tr-spin"><div class="tr-face tr-front"><img alt="" draggable="false"><i class="hc-holo"></i></div><div class="tr-face tr-back"><img alt="" draggable="false"></div></div>`;
-      showPrintedFace(c.querySelector(".tr-front img"), DECK.byId[d.id], DECK.byId[d.id].preview); c.querySelector(".tr-back img").src = DECK.back.thumb;
+      if(readCommon()) c.querySelector(".tr-front img").src = DTLine.faceOf(d.id, "origin", S.lang); else showPrintedFace(c.querySelector(".tr-front img"), DECK.byId[d.id], DECK.byId[d.id].preview);
+      c.querySelector(".tr-back img").src = readBack();
       c.setAttribute("aria-label", TS.revealed.has(i) ? `${i+1}. ${label}: ${DECK.byId[d.id].title}${d.rev ? " (" + t("trRevd") + ")" : ""}` : `${i+1}. ${label}`);
       c.onclick = () => { if(TS.drawn.length < n) return; if(!TS.revealed.has(i)){ TS.revealed.add(i); c.classList.add("up"); c.setAttribute("aria-label", `${i+1}. ${label}: ${DECK.byId[d.id].title}`); if(TS.revealed.size === n) setTimeout(renderTarot, 900); else updReading(); } else focusPara(i); };
       slot.appendChild(c); }
@@ -3479,7 +3495,7 @@ function fanTable(){
       const b = el("button", "fan-card"); b.type = "button"; b.dataset.pos = pos;
       b.style.setProperty("--k", k.toFixed(3)); b.style.setProperty("--c", c); b.style.setProperty("--n", per);
       b.setAttribute("aria-label", "Face-down card " + (pos + 1));
-      const im = el("img"); im.src = DECK.back.thumb; im.alt = ""; im.draggable = false; b.appendChild(im);
+      const im = el("img"); im.src = readBack(); im.alt = ""; im.draggable = false; b.appendChild(im);
       if(TS.taken && TS.taken.has(pos)) b.classList.add("gone");
       b.onclick = () => pickCard(pos, b);
       row.appendChild(b);
@@ -3495,7 +3511,7 @@ function pickCard(pos, btn){
   const i = TS.drawn.length; TS.drawn.push({id, rev, pos});
   const from = btn.getBoundingClientRect(); btn.classList.add("gone");
   const slot = $(`#tr-spread .tr-slot[data-i="${i}"]`); const to = slot ? slot.getBoundingClientRect() : from;
-  const fly = el("img", "fly"); fly.src = DECK.back.thumb; Object.assign(fly.style, {left:from.left + "px", top:from.top + "px", width:from.width + "px", height:from.height + "px"});
+  const fly = el("img", "fly"); fly.src = readBack(); Object.assign(fly.style, {left:from.left + "px", top:from.top + "px", width:from.width + "px", height:from.height + "px"});
   document.body.appendChild(fly);
   const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dx = to.left + to.width/2 - (from.left + from.width/2), dy = to.top + to.height/2 - (from.top + from.height/2), sc = to.width / from.width;
@@ -4818,9 +4834,12 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="tools-text.js?v=1" defer></script>
 <script src="tools-text-zht.js?v=1" defer></script>
 <script src="tools.js?v=1" defer></script>
-<script src="lenormand-text.js?v=1" defer></script>
-<script src="lenormand-text-zht.js?v=1" defer></script>
-<script src="lenormand.js?v=1" defer></script>
+<script src="cards-text.js?v=1" defer></script>
+<script src="cards-text-zht.js?v=1" defer></script>
+<script src="linecards.js?v=1" defer></script>
+<script src="lenormand.js?v=2" defer></script>
+<script src="oracle.js?v=1" defer></script>
+<script src="common-tarot.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {
