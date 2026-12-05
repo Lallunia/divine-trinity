@@ -168,6 +168,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     `Methods (use these keys in "methods"): ${methods.map((m) => `${m} = ${METHODS[m]}`).join("; ")}`,
     mode === "tarot" ? "Request: interpret this tarot spread as one connected reading for the question." : "",
     draw.length ? `DRAW (fixed; deck: ${deck}; spread: ${spread || "custom"}):\n${draw.map((c, i) => `${i + 1}. ${c.pos || "position " + (i + 1)}: ${title(c.id)} (${c.id}) ${c.rev ? "reversed" : "upright"}`).join("\n")}` : "",
+    !draw.length && !deck && R.entries.includes("divination.oracle.which-deck") ? "Deck: NOT stated. The person has not said which deck (tarot, oracle or Lenormand, and which edition) the card comes from, nor its printed title. Ask for both before giving any meaning or reversal rule." : "",
     context ? `Context the person gave: ${context}` : "",
     chart ? `VERIFIED CHART (computed by the site's calculator; do not change it):\n${JSON.stringify(chart).slice(0, 3000)}` : "",
     birth ? `Saved birth data (raw, no calculated placements): ${JSON.stringify(birth)}` : (body?.useProfile ? "Birth data: none saved." : "Birth data: not shared."),
