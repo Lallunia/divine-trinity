@@ -57,7 +57,7 @@ global.window = {}; require(path.join(root, "cards-text.js"));
 // 4. In-page converter: a character map plus the phrases where a character map alone would be wrong.
 const RUN = /[㐀-鿿]+/g;
 // Phrases come from every Simplified source, so words the page borrows from the library or tools are covered too.
-const runs = new Set(); for(const f of ["index.html", "horoscope.js", "library/zh.js", "tools-text.js", "deck/meanings-zh.json", "account.js"]) for(const r of rd(f).match(RUN) || []) runs.add(r);
+const runs = new Set(); for(const f of ["index.html", "horoscope.js", "demo.js", "library/zh.js", "tools-text.js", "deck/meanings-zh.json", "account.js"]) for(const r of rd(f).match(RUN) || []) runs.add(r);
 const map = {}; for(let u = 0x4e00; u <= 0x9fff; u++){ const ch = String.fromCharCode(u), t = conv(ch); if(t !== ch && t.length === 1) map[ch] = t; }
 map["“"] = "「"; map["”"] = "」";
 const byChar = s => [...s].map(ch => map[ch] || ch).join("");
@@ -84,6 +84,7 @@ let problems = 0;
 for(const f of ["library/zht.js", "tools-text-zht.js", "tools-more-text-zht.js", "deck/meanings-zht.json", "cards-text-zht.js"]) problems += leftovers(f, out[f].split("window.DTToolsText.zhtChars")[0]);
 const zhtBlocks = (f, re) => (rd(f).match(re) || []).join("\n");
 problems += leftovers("login.html (zht)", zhtBlocks("login.html", / zht:\{[\s\S]*?\n\};/g));
+problems += leftovers("legal-text-demo.js (zht)", rd("legal-text-demo.js").split("\nzht: {")[1] || "");
 problems += leftovers("account.js (zht)", zhtBlocks("account.js", /const zht = \{[\s\S]*?\};/g));
 problems += leftovers("legal-text-asia.js (zht)", rd("legal-text-asia.js").split("window.DT_LEGAL.zht")[1] || "");
 problems += leftovers("index.html (zht)", zhtBlocks("index.html", /zht:\s*"[^"]*"|zht\s*=\s*\[[^\]]*\]|T\.zht\.\w+\s*=\s*"[^"]*"/g));

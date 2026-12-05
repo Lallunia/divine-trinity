@@ -1,4 +1,4 @@
-/* Divine Trinity · Cosmic Library · 简体中文（繁体由 tools/build-library-zht.js 生成）。事实数据在 library.js */
+/* Divine Trinity · Cosmic Library · 简体中文（繁体由 tools/build-zht.js 生成）。事实数据在 library.js */
 (window.DTLibText = window.DTLibText || {}).zh = (function(){
 const SUIT = {wands:["权杖","火元素、意志、创造力","权杖属火：欲望、勇气、计划，以及让事情开始的火花。"],
   cups:["圣杯","水元素、感受、爱、直觉","圣杯属水：情绪、关系、梦想与内心世界。"],
