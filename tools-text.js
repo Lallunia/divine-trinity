@@ -2,7 +2,7 @@
    Traditional Chinese is converted at run time with the page's toTrad. Placeholders: {a} {b} {p} … */
 window.DTToolsText = {
 en:{
-  eyebrow:"Astro tools", title:"Compare, map and read the pillars",
+  eyebrow:"Astro tools", title:"Charts, maps, pillars and cards",
   intro:"Real calculations from birth details, made in your browser. Nothing you type here is sent anywhere.",
   tabs:["Compare charts","Astro map","Chinese BaZi","Zodiac match"],
   me:"Me", add:"Add a person", edit:"Edit", del:"Remove", save:"Save", cancel:"Cancel",
@@ -97,7 +97,7 @@ en:{
   yin:"Yin", yang:"Yang"
 },
 th:{
-  eyebrow:"เครื่องมือโหราศาสตร์", title:"เทียบดวง แผนที่ดวง และสี่เสาชะตา",
+  eyebrow:"เครื่องมือโหราศาสตร์", title:"ดวง แผนที่ดวง สี่เสา และไพ่",
   intro:"คำนวณจริงจากข้อมูลวันเกิดในเบราว์เซอร์ของคุณ ข้อมูลที่พิมพ์ที่นี่ไม่ถูกส่งไปไหน",
   tabs:["เทียบดวงสองคน","แผนที่ดวง","ปาจื่อจีน","คู่นักษัตร"],
   me:"ฉัน", add:"เพิ่มบุคคล", edit:"แก้ไข", del:"ลบ", save:"บันทึก", cancel:"ยกเลิก",
@@ -188,7 +188,7 @@ th:{
   yin:"หยิน", yang:"หยาง"
 },
 zh:{
-  eyebrow:"占星工具", title:"合盘、星图与八字",
+  eyebrow:"占星工具", title:"合盘、星图、命盘与神谕",
   intro:"根据出生资料在你的浏览器中真实计算。你在这里输入的内容不会被发送到任何地方。",
   tabs:["双人合盘","占星地图","八字命盘","生肖配对"],
   me:"我", add:"添加人物", edit:"编辑", del:"删除", save:"保存", cancel:"取消",

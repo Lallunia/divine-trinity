@@ -99,7 +99,7 @@ const tgByBits = b => TG.find(x => x[3] === b)[0];
 for(let up = 0; up < 8; up++) for(let lo = 0; lo < 8; lo++){ const n = KW[up][lo];
   add("hx-" + n, {g:String(n), hex:TRI_ORDER[lo] + TRI_ORDER[up], nat:HXZ[n-1], num:n, f:[["number", "=" + n], ["upper", "@tg-" + tgByBits(TRI_ORDER[up])], ["lower", "@tg-" + tgByBits(TRI_ORDER[lo])]]}); }
 const HX_IDS = Array.from({length:64}, (_, i) => "hx-" + (i+1));
-["c-bazi","c-ziwei","c-qimen","c-iching","c-shengxiao"].forEach((id, i) => add(id, {g:["八","紫","奇","易","生"][i], art:true, go:{"c-bazi":"tool:bazi","c-iching":"div:iching","c-shengxiao":"tool:zodiac"}[id]}));
+["c-bazi","c-ziwei","c-qimen","c-iching","c-shengxiao"].forEach((id, i) => add(id, {g:["八","紫","奇","易","生"][i], art:true, go:{"c-bazi":"tool:bazi","c-ziwei":"tool:ziwei","c-qimen":"tool:qimen","c-iching":"div:iching","c-shengxiao":"tool:zodiac"}[id]}));
 
 /* Thai: planets numbered 1–8 (+9), each with a weekday and colour */
 const TH = [["t-sun","๑","sun","g-surya",0,"#D9534F"],["t-moon","๒","moon","g-chandra",1,"#E8C547"],["t-mars","๓","mars","g-mangala",2,"#EE9CC2"],["t-mercury","๔","mercury","g-budha",3,"#4FAE6E"],
@@ -133,7 +133,7 @@ const LEN_IDS = LEN_PC.map((pc, i) => add("l-" + (i+1), {g:LEN_G[i] + VS, f:[["n
 const RUNE = [["fehu","ᚠ"],["uruz","ᚢ"],["thurisaz","ᚦ"],["ansuz","ᚨ"],["raidho","ᚱ"],["kenaz","ᚲ"],["gebo","ᚷ"],["wunjo","ᚹ"],["hagalaz","ᚺ"],["nauthiz","ᚾ"],["isa","ᛁ"],["jera","ᛃ"],
   ["eihwaz","ᛇ"],["perthro","ᛈ"],["algiz","ᛉ"],["sowilo","ᛊ"],["tiwaz","ᛏ"],["berkano","ᛒ"],["ehwaz","ᛖ"],["mannaz","ᛗ"],["laguz","ᛚ"],["ingwaz","ᛜ"],["dagaz","ᛞ"],["othala","ᛟ"]];
 const RUNE_IDS = RUNE.map(([k, g], i) => add("rn-" + k, {g, rune:true, f:[["aett", "#aett" + Math.floor(i/8)], ["position", "=" + (i+1) + " / 24"]]}));
-["tr-intro","tr-spreads","tr-oracle","tr-lenormand","tr-runes"].forEach((id, i) => add(id, {g:["✧","⧉","❂","♞","ᚱ"][i] + VS, art:true, go:{"tr-intro":"tarot","tr-spreads":"tarot","tr-runes":"div:runes"}[id]}));
+["tr-intro","tr-spreads","tr-oracle","tr-lenormand","tr-runes"].forEach((id, i) => add(id, {g:["✧","⧉","❂","♞","ᚱ"][i] + VS, art:true, go:{"tr-intro":"tarot","tr-spreads":"tarot","tr-oracle":"tool:oracle","tr-runes":"div:runes"}[id]}));
 
 /* Numerology */
 const NUMPL = {1:"sun",2:"moon",3:"jupiter",4:"uranus",5:"mercury",6:"venus",7:"neptune",8:"saturn",9:"mars"};
@@ -151,7 +151,7 @@ const MAYA = [["imix","Imox"],["ik","Iq'"],["akbal","Aq'ab'al"],["kan","K'at"],[
   ["chuwen","B'atz'"],["eb","E"],["ben","Aj"],["ix","I'x"],["men","Tz'ikin"],["kib","Ajmaq"],["kaban","No'j"],["etznab","Tijax"],["kawak","Kawoq"],["ajaw","Ajpu"]];
 const MAYA_G = ["≋","〰","☾","⌗","∿","☠","✋","✶","◍","⚘","☺","⋰","♆","◐","⋏","◬","◒","◆","☂","☀"];
 const MAYA_IDS = MAYA.map(([k, kiche], i) => add("my-" + k, {g:MAYA_G[i] + VS, ring:{n:20, i, lab:Array.from({length:20}, (_, j) => String(j+1))}, f:[["position", "=" + (i+1) + " / 20"], ["kiche", "=" + kiche]]}));
-["wd-saju","wd-ninestar","wd-tibetan","wd-tzolkin"].forEach((id, i) => add(id, {g:["사","九","☸","◎"][i] + VS, art:true, calc:{"wd-tzolkin":"tzolkin","wd-ninestar":"ninestar"}[id]}));
+["wd-saju","wd-ninestar","wd-tibetan","wd-tzolkin"].forEach((id, i) => add(id, {g:["사","九","☸","◎"][i] + VS, art:true, calc:{"wd-tzolkin":"tzolkin","wd-ninestar":"ninestar"}[id], go:{"wd-saju":"tool:saju","wd-tibetan":"tool:tibetan","wd-tzolkin":"tool:maya"}[id]}));
 add("c-finder", {g:"生", art:true, calc:"animal"});
 
 /* ---------------- shelves ---------------- */
@@ -473,13 +473,13 @@ function render(){
 /* where every Explore method leads (see openMethod in index.html) */
 const METHOD_ROUTE = {
   "Birth Chart":"practice:western", "Horoscopes":"practice:western", "Personal Transits":"lib:w-transits", "Synastry":"tool:compare", "Astrocartography":"tool:map",
-  "BaZi · 八字":"practice:chinese", "Zi Wei Dou Shu · 紫微斗數":"lib:c-ziwei", "Qi Men Dun Jia · 奇門遁甲":"lib:c-qimen", "I Ching · 易經":"div:iching", "Chinese Zodiac · 生肖":"tool:zodiac",
+  "BaZi · 八字":"practice:chinese", "Zi Wei Dou Shu · 紫微斗數":"tool:ziwei", "Qi Men Dun Jia · 奇門遁甲":"tool:qimen", "I Ching · 易經":"div:iching", "Chinese Zodiac · 生肖":"tool:zodiac",
   "โหราศาสตร์ไทย":"lib:t-chart", "เลข 7 ตัว 9 ฐาน":"practice:thai", "กราฟชีวิต":"practice:thai", "สีประจำวัน":"lib:t-colours",
   "Janma Kundali":"practice:vedic", "Nakshatras":"shelf:vedic/nakshatras", "Divisional Charts":"lib:v-vargas", "Dashas":"lib:v-dashas",
-  "Tarot":"tarot", "Oracle Cards":"lib:tr-oracle", "Lenormand":"shelf:tarot/lenormand", "Runes":"div:runes",
+  "Tarot":"tarot", "Oracle Cards":"tool:oracle", "Lenormand":"shelf:tarot/lenormand", "Runes":"div:runes",
   "Pythagorean Numerology":"lib:nm-pyth", "Chaldean Numerology":"lib:nm-chald", "Destiny Matrix":"practice:numerology",
   "Form School · 巒頭":"lib:fs-form", "Eight Mansions · 八宅":"lib:fs-mansions", "Flying Stars · 玄空飛星":"lib:fs-flying",
-  "Korean Saju · 사주":"lib:wd-saju", "Nine Star Ki · 九星気学":"shelf:world/ninestar", "Tibetan Astrology":"lib:wd-tibetan", "Maya Tzolk'in":"lib:wd-tzolkin"
+  "Korean Saju · 사주":"tool:saju", "Nine Star Ki · 九星気学":"shelf:world/ninestar", "Tibetan Astrology":"tool:tibetan", "Maya Tzolk'in":"tool:maya"
 };
 function route(r){
   const [k, v] = [r.slice(0, r.indexOf(":") < 0 ? r.length : r.indexOf(":")), r.indexOf(":") < 0 ? "" : r.slice(r.indexOf(":") + 1)];
