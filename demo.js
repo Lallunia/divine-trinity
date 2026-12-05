@@ -98,34 +98,8 @@ Object.assign(T.th, {
   faq3q:"我的出生资料保存在哪里？", faq3a:"保存在你的账户中，存放于瑞典斯德哥尔摩。星盘在你自己的浏览器中计算。只有你能看到你的出生资料。",
   faq4q:"如何删除账户？", faq4a:"测试期间，我们会在收到请求后 30 天内删除所有内容。方法见隐私政策。",
   faq5q:"占星是建议吗？", faq5a:"不是。Divine Trinity 用于反思与启发，绝不是医疗、法律或财务建议。"};
-  const zht = {
-  dmBadge:"示範 · 未啟用", dmChoose:"選擇（示範）", dmClose:"關閉", dmBack:"‹ 返回", dmNext:"繼續",
-  dmBuyTitle:"購買積分", dmPlanTitle:"選擇會員方案",
-  dmLead:"試試購買流程。這只是示範：不會收款，不會收集信用卡資訊，也不會增加積分。",
-  dmStep1:"選擇", dmStep2:"付款", dmStep3:"完成",
-  dmPack1:"入門", dmPack2:"探索者", dmPack3:"神諭", dmBonus:"+{n} 贈送", dmPopular:"最多人選",
-  dmExample:"示例價格 · 正式價格在上線時確定", dmCr:"{n} 積分", dmPerMonth:"每月",
-  dmMethod:"付款方式", dmCard:"信用卡", dmWallet:"Apple Pay / Google Pay", dmPromptPay:"PromptPay（泰國）", dmSwish:"Swish（瑞典）",
-  dmCardNo:"卡號", dmExp:"月 / 年", dmCvc:"CVC", dmLocked:"示範中已鎖定。請勿在此輸入真實卡號。",
-  dmSummary:"摘要", dmTotal:"合計", dmSeller:"賣方", dmSellerV:"公司註冊後會加上公司名稱",
-  dmAccept:"我接受{terms}，並同意積分立即交付，因此 14 天退貨權隨之結束。",
-  dmTerms:"購買條款", dmNeedAccept:"請先接受購買條款。",
-  dmPay:"支付 {p}（示範）", dmPaying:"正在處理示範…",
-  dmDoneT:"示範完成", dmDoneP:"沒有扣款，你的餘額也沒有變化。開放付款後，積分會立即加到這裡，並透過電子郵件寄送收據。",
-  dmSeeReceipt:"查看收據郵件", dmToCredits:"返回我的積分",
-  dmMailTitle:"來自 Divine Trinity 的郵件", dmMailLead:"這些是客戶將收到的郵件。公司和寄件地址就緒後才會開始寄送。此頁面不會寄出任何內容。",
-  dmMailFrom:"寄件人", dmMailFromV:"Divine Trinity · 寄件地址稍後新增", dmMailTo:"收件人", dmMailToV:"你的電子郵件", dmMailSubj:"主旨",
-  dmMail_confirm:"確認註冊", dmMail_reset:"新密碼", dmMail_magic:"登入連結", dmMail_change:"變更電子郵件", dmMail_invite:"邀請", dmMail_receipt:"積分收據",
-  dmMailBtn:"預覽郵件", dmMailSec:"我們的郵件", dmMailSecT:"帳戶郵件（註冊、新密碼、登入連結）和收據。看看它們的樣子。",
-  dmContactT:"寫信給我們", dmContactLead:"測試期間此表單僅為示範。你的訊息不會被寄出或保存。公司註冊後會新增聯絡地址。",
-  dmTopic:"主題", dmTopic1:"我的帳戶", dmTopic2:"積分與付款", dmTopic3:"有功能無法使用", dmTopic4:"刪除我的資料", dmTopic5:"其他",
-  dmMsg:"訊息", dmMsgPh:"寫下你的訊息…", dmSend:"寄出（示範）", dmSentT:"未寄出 · 示範", dmSentP:"這是本來會寄出的內容。沒有任何資料離開你的瀏覽器。",
-  dmContactBtn:"開啟聯絡表單",
-  faq1q:"Divine Trinity 免費嗎？", faq1a:"是的，測試期間一切免費。註冊時和每日一牌都會獲得免費測試版積分。",
-  faq2q:"可以購買積分嗎？", faq2a:"暫時不行。你可以試用購買流程示範，但不會扣款。付款將在測試結束後開放。",
-  faq3q:"我的出生資料保存在哪裡？", faq3a:"保存在你的帳戶中，存放於瑞典斯德哥爾摩。星盤在你自己的瀏覽器中計算。只有你能看到你的出生資料。",
-  faq4q:"如何刪除帳戶？", faq4a:"測試期間，我們會在收到請求後 30 天內刪除所有內容。方法見隱私政策。",
-  faq5q:"占星是建議嗎？", faq5a:"不是。Divine Trinity 用於反思與啟發，絕不是醫療、法律或財務建議。"};
+  // Traditional Chinese comes from the Simplified text through the site's one converter (zht-runtime.js).
+  const zht = window.DTZht ? Object.fromEntries(Object.entries(zh).map(([k, v]) => [k, DTZht(v)])) : zh;
   if(T.zh) Object.assign(T.zh, zh); if(T.zht) Object.assign(T.zht, zht); }
 
 const LG = () => (["en","th","zh","zht"].includes(S.lang) ? S.lang : "en");
