@@ -136,7 +136,9 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   if (!q || !methods.length) return json({ error: "bad_request" }, 400, h);
 
   const dryRun = body?.dry_run === true;
-  if (!env.OPENAI_API_KEY && !dryRun) return json({ error: "not_configured" }, 503, h);
+  // The secret was first saved as "OPENAI_API_" (name cut short); both names work.
+  const openaiKey = env.OPENAI_API_KEY || env.OPENAI_API_;
+  if (!openaiKey && !dryRun) return json({ error: "not_configured" }, 503, h);
   const uid = await currentUser(env, req.headers.get("Authorization"));
   if (!uid) return json({ error: "login" }, 401, h);
 
@@ -198,7 +200,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     const r = await fetch(`${env.OPENAI_BASE_URL || "https://api.openai.com/v1"}/chat/completions`, {
       method: "POST",
       signal: ctl.signal,
-      headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: begin.model,
         messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
