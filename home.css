@@ -1481,3 +1481,18 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 .match-reflection textarea{resize:vertical;user-select:text}
 .match-reflection small{display:block;color:var(--muted)}
 .match-reflection button,.match-compare label{margin:8px 0}
+
+/* Home interactions: keep chart feedback and the three identity roles in place. */
+#h-skycap.has-selection{border-inline-start:2px solid var(--opal);padding-inline:12px}
+#h-skycap .capm{color:var(--opal)}
+#h-skycap .caph,#h-skycap .sky-gestures{display:block}
+.sky-gestures summary,.home-card-detail summary{cursor:pointer;min-height:44px;align-content:center}
+.sky-gestures p{margin:0 0 .5rem}
+.home-card-detail{max-width:36rem;margin:12px auto;color:var(--pearl);text-align:start;font-family:var(--f-inter);line-height:1.55;border-block:1px solid var(--divider)}
+.home-card-detail summary{padding:4px 8px}
+.home-card-detail summary .tag{margin-inline-start:.5rem}
+.home-card-detail > div{padding:0 12px}
+.birth-hint{display:block;color:var(--muted);font:12px/1.35 var(--f-inter)}
+.hcard[aria-current="true"]:not(.locked) .hc-btn{outline:1px solid var(--opal);outline-offset:3px}
+.navbar .tab[aria-selected="true"]::after{display:block;content:"";width:18px;height:2px;background:var(--opal);border-radius:2px}
+@media (prefers-reduced-motion:reduce){.boot-mark img{animation:none!important}}
