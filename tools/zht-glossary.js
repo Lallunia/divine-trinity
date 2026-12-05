@@ -24,7 +24,7 @@ exports.AFTER = [
   ["療愈", "療癒"], ["迴歸", "回歸", "Saturn return / tropical zodiac 回歸黃道"],
   ["聖盃", "聖杯", "tarot suit of Cups"], ["宿佔", "宿占"],
   ["併為", "並為"], ["升併發", "升並發"], ["剋制", "克制", "restraint"], ["揹負", "背負"],
-  ["卓爾金歷", "卓爾金曆", "Maya Tzolk'in calendar"], ["支歷", "支曆", "Panchanga 五支曆"],
+  ["卓爾金歷", "卓爾金曆", "Maya Tzolk'in calendar"], ["雅歷", "雅曆"], ["哈布歷", "哈布曆"], ["神聖歷", "神聖曆"], ["Dreamspell 歷", "Dreamspell 曆", "calendars are 曆"], ["支歷", "支曆", "Panchanga 五支曆"],
   ["臺", "台", "everyday Taiwan spelling"],
   // Taiwan names and terms
   ["公元", "西元"], ["危地馬拉", "瓜地馬拉"], ["瑪雅", "馬雅"],
