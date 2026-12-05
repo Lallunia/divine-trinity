@@ -302,6 +302,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <link rel="stylesheet" href="home.css?v=39">
 <link rel="stylesheet" href="tools.css?v=1">
+<link rel="stylesheet" href="tools-more.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
 /* the header never widens the page on small phones */#app>.top{min-width:0}.top .brand .beta-badge{flex:none}@media (max-width:400px){.top .brand-name{letter-spacing:.14em}.top .brand{gap:7px}}</style>
@@ -718,6 +719,7 @@ if(location.hash==="#visitor"){try{var h=JSON.parse(localStorage.getItem("dt.hom
 <script src="vendor/astronomy.browser.min.js"></script>
 <script src="natal.js?v=1"></script>
 <script src="astrotools.js?v=1"></script>
+<script src="astromore.js?v=1"></script>
 <script src="horoscope.js?v=1"></script>
 <script src="zht-runtime.js?v=1"></script>
 <script>
@@ -4866,6 +4868,10 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, showView, op
 <script src="tools-text.js?v=1" defer></script>
 <script src="tools-text-zht.js?v=2" defer></script>
 <script src="tools.js?v=1" defer></script>
+<script src="tools-more-text.js?v=1" defer></script>
+<script src="tools-more-text-asia.js?v=1" defer></script>
+<script src="tools-more-text-zht.js?v=1" defer></script>
+<script src="tools-more.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {

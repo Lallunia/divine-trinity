@@ -1,0 +1,159 @@
+/* ===== Divine Trinity · more astro tools (tools-more.js): Zi Wei, Qi Men, Saju, Tibetan, Maya, oracle ===== */
+.atl-lead{max-width:72ch}
+.atl-more .prc-card h3{font-size:15.5px}
+
+/* ---------------- Zi Wei Dou Shu ---------------- */
+.zw-wrap{align-items:start}
+@media (min-width:960px){.zw-wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.zw-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(112px,auto));gap:5px;width:100%;
+  font-family:var(--f-inter);--gold:#E6CF9A}
+.zw-cell{appearance:none;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;min-width:0;padding:7px 7px 6px;border-radius:12px;
+  border:1px solid rgba(200,209,220,.13);background:linear-gradient(165deg,rgba(28,26,48,.72),rgba(10,10,18,.78));color:var(--pearl);transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.zw-cell:hover{border-color:rgba(220,213,255,.4)}
+.zw-cell:focus-visible{outline:2px solid #DCD5FF;outline-offset:1px}
+.zw-cell.tri{border-color:rgba(161,199,222,.45);background:linear-gradient(165deg,rgba(60,80,120,.30),rgba(10,10,18,.8))}
+.zw-cell.sel{border-color:#DCD5FF;box-shadow:0 0 0 1px rgba(220,213,255,.35),0 0 26px rgba(168,184,255,.28);background:linear-gradient(165deg,rgba(120,100,190,.32),rgba(12,10,24,.85))}
+.zw-cell.ming::before{content:"";position:absolute;inset:-1px;border-radius:12px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(230,207,154,.75),0 0 22px rgba(230,207,154,.25);animation:zwPulse 3.6s ease-in-out infinite}
+@keyframes zwPulse{50%{box-shadow:inset 0 0 0 1px rgba(230,207,154,.45),0 0 10px rgba(230,207,154,.12)}}
+.zw-cell.now .zw-foot small:first-child{color:var(--gold);font-weight:600}
+.zw-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 4px}
+.zw-top b{white-space:nowrap}
+.zw-top b{font-family:"Noto Serif SC","Noto Serif TC",serif;font-weight:500;font-size:12px;color:var(--lav-2);letter-spacing:.06em}
+.zw-top span{font-size:11px;letter-spacing:.04em;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zw-cell.ming .zw-top span{color:var(--gold)}
+.zw-main{display:flex;flex-wrap:wrap;gap:2px 6px;min-height:20px}
+.zw-star{font-size:13px;font-weight:500;color:#F3EEFF;white-space:nowrap;text-shadow:0 0 10px rgba(200,190,255,.35)}
+.zw-grid.zh .zw-star{font-family:"Noto Serif SC","Noto Serif TC",serif;font-size:14px}
+.zw-empty{font-size:11px;color:var(--ink-faint);font-style:normal}
+.zw-minor{display:flex;flex-wrap:wrap;gap:1px 6px;font-size:10.5px;color:#B9C3D2}
+.zw-minor .harsh{color:#E3A3A8}
+.hua{font-style:normal;font-size:9.5px;font-weight:600;margin-left:3px;padding:0 4px;border-radius:5px;vertical-align:1px;color:#0b0b14}
+.hua.h0{background:#9DDCB4}.hua.h1{background:#C9B5FF}.hua.h2{background:#A1C7DE}.hua.h3{background:#F0A0A8}
+.zw-foot{margin-top:auto;display:flex;justify-content:space-between;gap:4px}
+.zw-foot small{font-size:10px;color:var(--ink-faint)}
+.zw-foot .zw-shen{color:#A1C7DE}
+.zw-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;border-radius:14px;
+  border:1px solid rgba(220,213,255,.18);background:radial-gradient(circle at 50% 40%,rgba(151,134,189,.25),rgba(10,10,18,.6) 70%);overflow:hidden;position:relative}
+.zw-mid::after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px dashed rgba(220,213,255,.16);animation:zwSpin 60s linear infinite;pointer-events:none}
+@keyframes zwSpin{to{transform:rotate(360deg)}}
+.zw-mid .h-eyebrow{font-size:10px}
+.zw-name{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:22px;color:var(--pearl)}
+.zw-dl{grid-template-columns:auto auto;gap:4px 10px;font-family:var(--f-inter);font-size:12px;text-align:left}
+.zw-dl dt{font-size:10px}
+.zw-g{font-family:"Noto Serif SC","Noto Serif TC",serif;font-size:15px;min-width:40px}
+.zw-hual{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-self:stretch;font-family:var(--f-inter);font-size:13.5px;color:var(--muted)}
+.zw-hual li{padding-left:14px;position:relative}
+.zw-hual li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%}
+.zw-hual .h0::before{background:#9DDCB4}.zw-hual .h1::before{background:#C9B5FF}.zw-hual .h2::before{background:#A1C7DE}.zw-hual .h3::before{background:#F0A0A8}
+.zw-dec{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+.zw-dec > div{cursor:pointer}
+@media (max-width:620px){
+  .zw-grid{grid-template-rows:repeat(4,minmax(96px,auto));gap:3px}
+  .zw-cell{padding:5px 4px;border-radius:9px}
+  .zw-star{font-size:11.5px}.zw-grid.zh .zw-star{font-size:12.5px}
+  .zw-minor{font-size:9.5px;gap:0 4px}
+  .zw-top b{font-size:10.5px}.zw-top span{font-size:9.5px;letter-spacing:0;text-align:left;flex-basis:100%}
+  .zw-name{font-size:17px}.zw-dl{font-size:10.5px;gap:2px 6px}
+  .hua{font-size:8.5px;padding:0 3px}
+}
+
+/* ---------------- Qi Men Dun Jia ---------------- */
+.qm-ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+@media (max-width:600px){.qm-ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qm-ctl .gf-act{grid-column:1/-1}}
+.qm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(118px,auto));gap:6px;width:100%;font-family:var(--f-inter)}
+.qm-cell{appearance:none;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 6px;border-radius:14px;min-width:0;
+  border:1px solid rgba(200,209,220,.14);background:linear-gradient(160deg,rgba(26,24,44,.75),rgba(10,10,18,.8));color:var(--pearl);text-align:center;transition:border-color .25s,box-shadow .25s}
+.qm-cell.good{border-color:rgba(161,199,222,.5);background:linear-gradient(160deg,rgba(70,110,150,.32),rgba(10,10,18,.82));box-shadow:0 0 22px rgba(120,170,220,.16)}
+.qm-cell.bad{border-color:rgba(227,163,168,.38);background:linear-gradient(160deg,rgba(120,50,60,.22),rgba(10,10,18,.82))}
+.qm-cell.sel{box-shadow:0 0 0 2px rgba(220,213,255,.7),0 0 26px rgba(168,184,255,.3)}
+.qm-cell.mid{cursor:default;border-style:dashed;background:radial-gradient(circle,rgba(151,134,189,.22),rgba(10,10,18,.7) 70%)}
+.qm-dir{align-self:stretch;text-align:left;padding-right:52px;margin-bottom:auto;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm-cell.mid .qm-dir{padding-right:0}
+.qm-door{margin-top:1px}.qm-stems{margin-bottom:auto}
+.qm-god{font-size:11px;color:var(--muted)}.qm-god.g{color:#A1C7DE}.qm-god.b{color:#E3A3A8}
+.qm-starn{font-size:12px;color:#D8D2F3}
+.qm-door{font-size:15px;font-weight:600;letter-spacing:.02em}
+.qm-door.d1{color:#BFE3F5;text-shadow:0 0 12px rgba(161,199,222,.6)}.qm-door.d-1{color:#F0B0B6}.qm-door.d0{color:var(--pearl)}
+.qm-stems{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-family:"Noto Serif SC","Noto Serif TC",serif}
+.qm-stems .hv{font-style:normal;font-size:15px;color:#E6CF9A}.qm-stems .ea{font-style:normal;font-size:12px;color:var(--muted)}
+.qm-stem{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:500;color:#E6CF9A}
+.qm-tags{position:absolute;top:5px;right:6px;display:flex;gap:3px}
+.qm-tags em{font-style:normal;font-size:9px;padding:1px 5px;border-radius:6px;border:1px solid rgba(200,209,220,.3);color:var(--muted)}
+.qm-tags .ma{border-color:rgba(230,207,154,.5);color:#E6CF9A}
+.qm-g{font-size:18px;min-width:40px;text-align:center;line-height:1.2;color:#DCD5FF}
+.qm-uses li{cursor:pointer}
+@media (max-width:620px){.qm-grid{grid-template-rows:repeat(3,minmax(104px,auto));gap:4px}.qm-door{font-size:13px}.qm-starn,.qm-god{font-size:10.5px}.qm-dir{font-size:8.5px;padding-right:56px;letter-spacing:0}.qm-tags em{font-size:8px}}
+
+/* ---------------- Korean Saju ---------------- */
+.bz.sj .bz-cell b{font-family:"Noto Sans KR","Apple SD Gothic Neo",var(--f-inter);font-weight:500}
+.sj-stage{color:#E6CF9A !important}
+
+/* ---------------- Tibetan ---------------- */
+.tb-emb b{font-family:"Noto Serif SC",serif}
+.tb-pm{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-self:stretch}
+.tb-parkha,.tb-mewa{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px;border-radius:16px;border:1px solid rgba(200,209,220,.14);background:rgba(10,10,18,.5);font-family:var(--f-inter)}
+.tb-parkha b{font-size:52px;line-height:1;color:#DCD5FF;text-shadow:0 0 18px rgba(168,184,255,.5);font-weight:400}
+.tb-parkha span,.tb-mewa span{font-size:14px;color:var(--pearl);font-weight:500}
+.tb-parkha small,.tb-mewa small{font-size:12px;color:var(--muted);line-height:1.45}
+.tb-sq{display:grid;grid-template-columns:repeat(3,22px);gap:3px}
+.tb-sq i{font-style:normal;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;border-radius:5px;border:1px solid rgba(200,209,220,.15);color:var(--ink-faint)}
+.tb-sq i.on{background:var(--m);color:#0b0b14;font-weight:700;box-shadow:0 0 14px var(--m);border-color:transparent}
+.tb-yearrow{display:flex;align-items:center;gap:8px;align-self:stretch}
+.tb-yearrow h3{margin:0 !important;flex:1;text-align:center}
+.tb-yearrow .linkbtn{font-size:22px;padding:0 8px}
+.tb-el{font-family:"Noto Serif SC",serif;font-size:17px;color:var(--e) !important;min-width:40px}
+
+/* ---------------- Maya ---------------- */
+.my-top{display:flex;align-items:center;gap:18px;align-self:stretch}
+.my-glyph{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:112px;height:132px;border-radius:20px;
+  border:1px solid rgba(230,207,154,.35);background:radial-gradient(circle at 50% 30%,rgba(230,207,154,.18),rgba(10,10,18,.7) 70%);box-shadow:0 0 30px rgba(230,207,154,.12)}
+.my-num{fill:#E6CF9A;filter:drop-shadow(0 0 6px rgba(230,207,154,.5))}
+.my-glyph b{font-size:36px;line-height:1;color:var(--pearl);margin-top:-6px}
+.my-name{display:flex;flex-direction:column;gap:2px;font-family:var(--f-inter)}
+.my-name small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--lav-2)}
+.my-name strong{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:500;color:var(--pearl);line-height:1.05}
+.my-name span{font-size:14px;color:var(--muted)}
+.my-grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;width:min(100%,290px);align-self:center}
+.my-grid i{aspect-ratio:1;border-radius:3px;background:rgba(200,209,220,.09);transition:background .3s}
+.my-grid i.edge{background:rgba(200,209,220,.16)}
+.my-grid i.me{background:#C9B5FF;box-shadow:0 0 10px #C9B5FF;animation:myGlow 2.4s ease-in-out infinite}
+.my-grid i.td{background:#E6CF9A;box-shadow:0 0 10px #E6CF9A}
+@keyframes myGlow{50%{box-shadow:0 0 3px #C9B5FF}}
+
+/* ---------------- Oracle cards ---------------- */
+.or-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.or-q{flex:1 1 240px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(200,209,220,.22);background:rgba(10,10,18,.55);color:var(--pearl);font-family:var(--f-inter);font-size:14px}
+.or-table{display:grid;gap:18px;justify-content:center;margin-top:6px}
+.or-table.n1{grid-template-columns:minmax(0,300px)}
+.or-table.n3{grid-template-columns:repeat(3,minmax(0,240px))}
+@media (max-width:680px){.or-table.n3{grid-template-columns:minmax(0,200px)}}
+.or-slot{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.or-pos{font-family:var(--f-inter);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--lav-2)}
+.or-card{width:min(100%,220px);aspect-ratio:2/3;perspective:1100px}
+.or-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.or-card.flip .or-inner{transform:rotateY(180deg)}
+.or-card.idle .or-inner{animation:orFloat 5s ease-in-out infinite}
+@keyframes orFloat{50%{transform:translateY(-6px) rotate(-1deg)}}
+.or-back,.or-face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.or-back{border:1px solid rgba(220,213,255,.35);background:radial-gradient(circle at 50% 45%,#2a2350,#0c0b18 75%);box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 30px rgba(151,134,189,.18)}
+.or-back svg{width:100%;height:100%}
+.or-back rect,.or-back circle,.or-back path{fill:none;stroke:rgba(220,213,255,.45);stroke-width:1}
+.or-face{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 10px 16px;
+  border:1px solid hsla(var(--h),70%,80%,.55);background:linear-gradient(170deg,hsla(var(--h),45%,30%,.95),hsla(calc(var(--h) + 40),40%,12%,.98));
+  box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 34px hsla(var(--h),80%,70%,.25)}
+.or-face::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);background-size:250% 100%;animation:orSheen 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes orSheen{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.or-face small{font-family:var(--f-inter);font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.6)}
+.or-face b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:24px;color:#fff;text-shadow:0 0 14px hsla(var(--h),90%,80%,.6)}
+.or-sigil{width:70%;flex:1}
+.or-sigil .o1,.or-sigil .o2{fill:none;stroke:rgba(255,255,255,.4);stroke-width:.8}
+.or-sigil .o2{stroke-dasharray:2 3}
+.or-sigil .o3{fill:#fff;opacity:.8}
+.or-sigil .o4{fill:#fff;font-size:30px;filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.or-msg{font-family:var(--f-inter);max-width:300px;opacity:0;animation:orIn .8s ease 1.2s forwards}
+.or-msg b{display:block;color:var(--pearl);font-weight:500;margin-bottom:4px}
+.or-msg p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.atl.th .or-msg p,.atl.th .zw-hual{font-family:var(--f-thai)}
+@keyframes orIn{to{opacity:1}}
+.or-sum{text-align:center;max-width:62ch;margin:4px auto 0 !important}
+@media (prefers-reduced-motion:reduce){.zw-cell.ming::before,.zw-mid::after,.or-card.idle .or-inner,.or-face::before,.my-grid i.me{animation:none}.or-inner{transition:none}.or-msg{animation:none;opacity:1}}

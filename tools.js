@@ -23,9 +23,10 @@ const fmtDeg = x => { const s = Math.floor(x / 30), d = x - s * 30; return Math.
 
 /* ---------------- state ---------------- */
 const ls = {get(k, d){ try{ const v = localStorage.getItem("dt." + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("dt." + k, JSON.stringify(v)); }catch(e){} }};
-const ST = Object.assign({tab:0, a:"me", b:null, map:"me", bz:"me", z:"me", zOther:null, filter:"all", sex:null, solar:false, tech:false, zoom:1, spot:null}, ls.get("tools.ui", {}));
+const ST = Object.assign({tab:0, a:"me", b:null, map:"me", bz:"me", z:"me", zOther:null, filter:"all", sex:null, solar:false, tech:false, zoom:1, spot:null, zw:"me", sj:"me", tb:"me", my:"me"}, ls.get("tools.ui", {}));
 ST.zoom = 1; ST.spot = null;
-const saveST = () => ls.set("tools.ui", {tab:ST.tab, a:ST.a, b:ST.b, map:ST.map, bz:ST.bz, z:ST.z, zOther:ST.zOther, filter:ST.filter, sex:ST.sex, solar:ST.solar, tech:ST.tech});
+const saveST = () => ls.set("tools.ui", {tab:ST.tab, a:ST.a, b:ST.b, map:ST.map, bz:ST.bz, z:ST.z, zOther:ST.zOther, filter:ST.filter, sex:ST.sex, solar:ST.solar, tech:ST.tech,
+  zw:ST.zw, zwHour:ST.zwHour, sj:ST.sj, tb:ST.tb, my:ST.my, orSpread:ST.orSpread});
 let PEOPLE = ls.get("tools.people", []);
 const savePeople = () => ls.set("tools.people", PEOPLE);
 let FORM = null; // {slot, id|null}
@@ -45,7 +46,8 @@ function chartOf(p){ if(!p || !window.DTChart) return null; const k = JSON.strin
 const guessTz = () => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){ return null; } };
 
 /* ---------------- entry points ---------------- */
-const TABS = {compare:0, map:1, bazi:2, zodiac:3};
+const TABS = {compare:0, map:1, bazi:2, zodiac:3, ziwei:4, qimen:5, saju:6, tibetan:7, maya:8, oracle:9};
+const MORE = () => window.DTToolsMore || null;
 function open(which){ if(which in TABS) ST.tab = TABS[which]; saveST(); showView("tools"); }
 
 function render(){
@@ -55,11 +57,12 @@ function render(){
   head.append(el("div", "h-eyebrow" + (isTh() ? " th" : ""), X("eyebrow")), el("h1", null, X("title")), el("p", "atl-intro", X("intro")));
   root.appendChild(head);
   const tabs = el("div", "ex-tabs atl-tabs"); tabs.setAttribute("role", "tablist");
-  X("tabs").forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", ST.tab === i ? "true" : "false");
+  if(ST.tab > 3 && !MORE()) ST.tab = 0;
+  X("tabs").concat(MORE() ? MORE().tabs() : []).forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", ST.tab === i ? "true" : "false");
     b.onclick = () => { ST.tab = i; ST.spot = null; ST.zoom = 1; saveST(); render(); }; tabs.appendChild(b); });
   root.appendChild(tabs);
   const body = el("div", "atl-body"); root.appendChild(body);
-  try{ [renderCompare, renderMap, renderBazi, renderZodiac][ST.tab](body); }catch(e){ console.error(e); body.appendChild(el("p", "prc-p", "…")); }
+  try{ if(ST.tab > 3) MORE().render(ST.tab - 4, body); else [renderCompare, renderMap, renderBazi, renderZodiac][ST.tab](body); }catch(e){ console.error(e); body.appendChild(el("p", "prc-p", "…")); }
   const dep = el("div", "prc-depth"); dep.appendChild(el("span", null, A.t("prDepth")));
   const sg = el("div", "seg"); [[false, "dSimple"], [true, "dTech"]].forEach(([k, l]) => { const b = el("button", null, A.t(l)); b.type = "button"; b.setAttribute("aria-pressed", ST.tech === k ? "true" : "false"); b.onclick = () => { ST.tech = k; saveST(); render(); }; sg.appendChild(b); });
   dep.appendChild(sg); root.appendChild(dep);
@@ -82,7 +85,7 @@ function picker(slot, label, needs){
   const cur = person(ST[slot]);
   if(cur && cur.id !== "me"){ const ed = el("div", "atl-edit");
     const e1 = el("button", "linkbtn", X("edit")); e1.type = "button"; e1.onclick = () => { FORM = {slot, id:cur.id}; render(); };
-    const e2 = el("button", "linkbtn", X("del")); e2.type = "button"; e2.onclick = () => { PEOPLE = PEOPLE.filter(p => p.id !== cur.id); savePeople(); ["a","b","map","bz","z","zOther"].forEach(k => { if(ST[k] === cur.id) ST[k] = null; }); saveST(); render(); };
+    const e2 = el("button", "linkbtn", X("del")); e2.type = "button"; e2.onclick = () => { PEOPLE = PEOPLE.filter(p => p.id !== cur.id); savePeople(); ["a","b","map","bz","z","zOther","zw","sj","tb","my"].forEach(k => { if(ST[k] === cur.id) ST[k] = null; }); saveST(); render(); };
     ed.append(e1, e2); box.appendChild(ed); }
   if(FORM && FORM.slot === slot) box.appendChild(form());
   return box;
@@ -441,7 +444,9 @@ function practiceBazi(body){
   return true;
 }
 
-window.DTTools = {render, open, practiceBazi, get state(){ return ST; }};
+window.DTTools = {render, open, practiceBazi, get state(){ return ST; },
+  /* shared with tools-more.js (Zi Wei, Qi Men, Saju, Tibetan, Maya, oracle cards) */
+  kit:{picker, person, myBirth, hasTime, hasPlace, saveST, card, fill, toZ, guessTz, godLabel, X, TX, ELC, svg, isTh}};
 document.addEventListener("dt-profile", () => { if(A.view === "tools") render(); });
 if((location.hash || "").startsWith("#tools")){ const k = location.hash.split("/")[1]; const go = () => open(k || "compare"); if(document.readyState === "complete") setTimeout(go, 60); else addEventListener("load", () => setTimeout(go, 60)); }
 })();
