@@ -392,6 +392,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
         <section class="h-trinity" aria-labelledby="h-trinityHead">
           <div class="h-eyebrow" id="h-trinityHead" data-i18n="hTrinity">My Divine Trinity</div>
           <div class="cards3" id="h-cards"></div>
+          <details id="home-card-detail" class="home-card-detail" hidden><summary></summary><div></div></details>
           <div class="affbox" id="h-affbox">
             <div class="h-eyebrow" data-i18n="hAffHead">Today's affirmation</div>
             <blockquote id="h-affText"></blockquote>
@@ -1933,6 +1934,8 @@ Object.assign(T.th, {brandShort:"DIVINE TRINITY",
   signs:["เมษ","พฤษภ","เมถุน","กรกฎ","สิงห์","กันย์","ตุลย์","พิจิก","ธนู","มังกร","กุมภ์","มีน"],
   aspects:{0:"กุม",60:"โยค",90:"จตุโกณ",120:"ตรีโกณ",180:"เล็ง"}
 });
+Object.assign(T.en, {touchPlanet:"Touch a planet", skyGestures:"Chart controls", discoverCard:"Discover my card", birthDateHint:"Uses your birth date", cardMeaning:"Explore this card"});
+Object.assign(T.th, {touchPlanet:"แตะดาวสักดวง", skyGestures:"วิธีใช้แผนผัง", discoverCard:"ค้นพบไพ่ของฉัน", birthDateHint:"ใช้วันเกิดของคุณ", cardMeaning:"สำรวจไพ่ใบนี้"});
 const tf = (k, o) => String(t(k)).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? "");
 
 /* ---------- sample sky data (fictional, NOT calculated) ---------- */
@@ -2311,6 +2314,7 @@ let homeSky = null, obsSky = null;
 function renderSkyCap(){
   const cap = $("#h-skycap"); const st = homeSky.state; cap.textContent = "";
   cap.classList.toggle("th", S.lang==="th");
+  cap.classList.toggle("has-selection", Boolean(st.sel || st.selAsp != null));
   if(st.sel){
     const p = PLANETS.find(x => x.k===st.sel); const src = st.view==="birth" ? "natal" : "now";
     const b = document.createElement("b"); b.textContent = `${p.g}${VS} ${t("planets")[p.k][0]}`; cap.appendChild(b);
@@ -2321,7 +2325,15 @@ function renderSkyCap(){
     const b = document.createElement("b"); b.textContent = `${P(A.a[1]).g}${VS} ${t("planets")[A.a[1]][0]} · ${t("aspects")[A.ang]} · ${P(A.b[1]).g}${VS} ${t("planets")[A.b[1]][0]}${st.view==="transits" ? " (" + t("lNatal") + ")" : ""}`; cap.appendChild(b);
     cap.appendChild(document.createTextNode(` ${A.ang}° · orb ${A.orb.toFixed(1)}°`));
     const m = document.createElement("span"); m.className = "capm"; m.textContent = t("asp"+A.ang); cap.appendChild(m);
-  } else { const hn = document.createElement("span"); hn.className = "caph"; hn.textContent = t(matchMedia("(hover:hover)").matches ? "skyHintPc" : "skyHintTouch"); cap.appendChild(hn); }
+  } else {
+    const touch = !matchMedia("(hover:hover)").matches;
+    cap.appendChild(el("span", "caph", t(touch ? "touchPlanet" : "skyHintPc")));
+    if(touch){
+      const help = el("details", "sky-gestures");
+      help.append(el("summary", null, t("skyGestures")), el("p", null, t("skyHintTouch")));
+      cap.appendChild(help);
+    }
+  }
   { const parts = []; if(st.view !== "birth" && LIVE.ok) parts.push(tf("calcFor", {d:liveFmtDate(LIVE.date)})); if(st.view !== "now") parts.push(MYC.chart ? t("myNatal") : t("exampleNatal"));
     if(parts.length){ const cf = document.createElement("span"); cf.className = "capd"; cf.textContent = parts.join(" · "); cap.appendChild(cf); } }
   const tag = document.createElement("span"); tag.className = "tag soft"; tag.textContent = (st.view !== "birth" && LIVE.ok) ? t("liveTag") : MYC.chart ? t("myTag") : t("hSample"); cap.appendChild(tag);
@@ -2365,6 +2377,8 @@ function buildCards(){
     const locked = vis && i > 0;
     const hidden = vis && i === 0 && !H.guestRevealed;
     const id = H.trio[i];
+    const needsBirth = hidden && !DTIdentity.valid(H.originals?.[i], i);
+    const revealLabel = t(needsBirth ? "discoverCard" : "tapReveal");
     const example = !vis && !DTIdentity.valid(H.originals?.[i], i);
     const wrap = document.createElement("div"); wrap.className = "hcard" + (locked ? " locked" : "") + (hidden || H.flipped[i] ? " flipped" : "");
     wrap.style.setProperty("--fd", (-i*2.3)+"s");
@@ -2372,7 +2386,7 @@ function buildCards(){
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "hc-btn";
     const info = cardInfo(id);
     const title = example ? tf("personalExampleTitle", {card:info.title}) : info.title;
-    btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${t("tapReveal")}` : `${roleName(i)}: ${title}`);
+    btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${revealLabel}` : `${roleName(i)}: ${title}`);
     btn.innerHTML = `<div class="hc-float"><div class="hc-tilt"><div class="hc-spin"><div class="hc-face hc-front"><img alt="" draggable="false"><div class="hc-holo"></div></div><div class="hc-face hc-back"><img alt="" draggable="false"><div class="hc-holo"></div></div></div></div></div><div class="hc-shadow"></div>`;
     if(locked){ btn.innerHTML = `<div class="hc-locked"></div>`; btn.firstChild.textContent = t("lockedCard"); btn.disabled = false; }
     else {
@@ -2380,8 +2394,9 @@ function buildCards(){
       btn.querySelector(".hc-back img").src = back;
     }
     const role = document.createElement("div"); role.className = "hc-role" + (S.lang==="th"?" th":""); role.textContent = roleName(i);
-    const nm = document.createElement("div"); nm.className = "hc-name"; nm.textContent = locked ? "" : hidden ? t("tapReveal") : title;
+    const nm = document.createElement("div"); nm.className = "hc-name"; nm.textContent = locked ? "" : hidden ? revealLabel : title;
     wrap.append(btn, role, nm);
+    if(needsBirth) wrap.appendChild(el("small", "birth-hint", t("birthDateHint")));
     btn.addEventListener("click", () => onCard(i));
     btn.addEventListener("pointermove", e => { const r = btn.getBoundingClientRect(); const st = hState[i]; st.ptr = true; st.nx = (e.clientX - r.left)/r.width; st.ny = (e.clientY - r.top)/r.height; });
     btn.addEventListener("pointerleave", () => { hState[i].ptr = false; });
@@ -2429,7 +2444,22 @@ function savedPersonalText(record){
   return {kind:"affirmation", language, text:record[language]};
 }
 let displayedPersonalText = null;
+function renderHomeCardDetail(){
+  const panel = $("#home-card-detail");
+  const i = isVisitor() ? 0 : H.sel;
+  const id = H.trio[i];
+  panel.hidden = !DECK.byId[id] || (isVisitor() && !H.guestRevealed);
+  if(panel.hidden){ panel.open = false; return; }
+  const key = i + ":" + id;
+  if(panel.dataset.card !== key) panel.open = false;
+  panel.dataset.card = key;
+  const heading = panel.querySelector("summary"), body = panel.querySelector("div");
+  heading.textContent = t("cardMeaning") + " · " + cardInfo(id).title;
+  body.replaceChildren();
+  appendAssignmentReason(heading, body, id, i);
+}
 function renderAff(){
+  renderHomeCardDetail();
   const q = $("#h-affText"), meta = $("#h-affMeta"), act = $("#h-affAct"), title = $("#h-affbox > .h-eyebrow");
   const vis = isVisitor();
   const i = vis ? 0 : H.sel; const id = H.trio[i];
@@ -4980,6 +5010,7 @@ function toTrad(v){ if(typeof v === "string") return window.DTZht ? DTZht(v) : v
 T.zht = Object.assign({}, T.en, toTrad(Object.fromEntries(Object.entries(T.zh).filter(([k, v]) => T.en[k] !== v))));
 /* Simplified words added later go through zhBoth so Traditional is always generated from them, never typed twice. */
 const zhBoth = o => { Object.assign(T.zh, o); Object.assign(T.zht, toTrad(o)); };
+zhBoth({touchPlanet:"轻触一颗星体", skyGestures:"星盘操作", discoverCard:"探索我的牌", birthDateHint:"需要出生日期", cardMeaning:"了解这张牌"});
 T.zht.dvIching = "易經"; T.zht.navAsk = "問 Trinorya";
 CARDS.forEach((c, i) => { c.role.zh = ["我是谁","我创造什么","我吸引什么"][i]; c.role.zht = ["我是誰","我創造什麼","我吸引什麼"][i]; });
 const LANGS = [["en","English"],["th","ไทย"],["zh","简体中文"],["zht","繁體中文"]];
