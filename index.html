@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=40">
+<link rel="stylesheet" href="home.css?v=41">
 <link rel="stylesheet" href="linecards.css?v=1">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -2411,13 +2411,14 @@ function buildCards(){
     const needsBirth = hidden && !DTIdentity.valid(H.originals?.[i], i);
     const revealLabel = t(needsBirth ? "discoverCard" : "tapReveal");
     const example = !vis && !DTIdentity.valid(H.originals?.[i], i);
-    const wrap = document.createElement("div"); wrap.className = "hcard" + (locked ? " locked" : "") + (hidden || H.flipped[i] ? " flipped" : "");
+    const awaiting = !locked && !hidden && !trioSeen(i);
+    const wrap = document.createElement("div"); wrap.className = "hcard" + (locked ? " locked" : "") + (awaiting ? " await" : "") + (hidden || awaiting || H.flipped[i] ? " flipped" : "");
     wrap.style.setProperty("--fd", (-i*2.3)+"s");
     wrap.setAttribute("aria-current", (!locked && H.sel === i) ? "true" : "false");
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "hc-btn";
     const info = cardInfo(id);
     const title = example ? tf("personalExampleTitle", {card:info.title}) : info.title;
-    btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${revealLabel}` : `${roleName(i)}: ${title}`);
+    btn.setAttribute("aria-label", locked ? `${roleName(i)}. ${t("lockedCard")}` : hidden ? `${roleName(i)}. ${revealLabel}` : awaiting ? `${roleName(i)}. ${t("tvReady")}` : `${roleName(i)}: ${title}`);
     btn.innerHTML = `<div class="hc-float"><div class="hc-tilt"><div class="hc-spin"><div class="hc-face hc-front"><img alt="" draggable="false"><div class="hc-holo"></div></div><div class="hc-face hc-back"><img alt="" draggable="false"><div class="hc-holo"></div></div></div></div></div><div class="hc-shadow"></div>`;
     if(locked){ btn.innerHTML = `<div class="hc-locked"></div>`; btn.firstChild.innerHTML = '<svg class="hc-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'; }
     else {
@@ -2425,7 +2426,7 @@ function buildCards(){
       btn.querySelector(".hc-back img").src = back;
     }
     const role = document.createElement("div"); role.className = "hc-role" + (S.lang==="th"?" th":""); role.textContent = roleName(i);
-    const nm = document.createElement("div"); nm.className = "hc-name"; nm.textContent = locked ? "" : hidden ? revealLabel : title;
+    const nm = document.createElement("div"); nm.className = "hc-name"; nm.textContent = locked ? "" : hidden ? revealLabel : awaiting ? t("tvReady") : title;
     wrap.append(btn, role, nm);
     if(needsBirth) wrap.appendChild(el("small", "birth-hint", t("birthDateHint")));
     btn.addEventListener("click", () => onCard(i));
@@ -2437,11 +2438,95 @@ function buildCards(){
 function onCard(i){
   if(isVisitor()){
     if(i > 0){ toast(t("lockedCard")); return; }
-    if(!H.guestRevealed){ if(DTIdentity.valid(H.originals?.[0], 0)){ H.guestRevealed = true; H.sel = 0; saveH(); buildCards(); renderAff(); } else openGuestForm(); return; }
+    if(!H.guestRevealed){ if(DTIdentity.valid(H.originals?.[0], 0)){ H.guestRevealed = true; H.sel = 0; saveH(); buildCards(); renderAff(); trinityReveal(0); } else openGuestForm(); return; }
   }
+  if(!trioSeen(i)){ trinityReveal(i); return; }
   if(H.sel !== i){ H.sel = i; saveH(); hEls.forEach((w,j) => w.setAttribute("aria-current", j===i && !w.classList.contains("locked") ? "true" : "false")); renderAff(); return; }
   H.flipped[i] = !H.flipped[i]; hEls[i].classList.toggle("flipped", H.flipped[i]);
 }
+
+/* ---------- Trinity reveal ritual ----------
+   Each personal card is opened once, by the person, with a ceremony: the screen dims, the card back rises,
+   spins with its tier glow (never showing the face), flashes, then shows the face with its role and line.
+   Opened cards are remembered on this device as "slot:cardId" (dt.trioSeen), so a guest's first card stays
+   opened after sign-up when it is the same card. After the third card: "Your Trinity is complete". */
+const TRIO_SEEN_KEY = "dt.trioSeen";
+function trioSeenList(){ try{ return JSON.parse(localStorage.getItem(TRIO_SEEN_KEY) || "null"); }catch(e){ return null; } }
+(function migrateTrioSeen(){
+  if(trioSeenList()) return;
+  // a guest who had already opened their first card before this ritual existed keeps it open
+  const list = (H.persona === "visitor" && H.guestRevealed && H.trio[0]) ? ["0:" + H.trio[0]] : [];
+  try{ localStorage.setItem(TRIO_SEEN_KEY, JSON.stringify(list)); }catch(e){}
+})();
+function trioSeen(i){ const l = trioSeenList(); return !l || l.includes(i + ":" + H.trio[i]); }
+function markTrioSeen(i){ const l = trioSeenList() || []; const k = i + ":" + H.trio[i]; if(!l.includes(k)){ l.push(k); try{ localStorage.setItem(TRIO_SEEN_KEY, JSON.stringify(l)); }catch(e){} } }
+let tvBusy = false;
+function tvCardEl(id, extra){
+  const c = el("div", "tv-card tier-" + cardTier(id).toLowerCase() + (extra ? " " + extra : ""));
+  c.innerHTML = `<div class="tv-spin"><div class="tv-face tv-front"><img alt="" draggable="false"><i class="tv-aura"></i></div><div class="tv-face tv-back"><img alt="" draggable="false"><i class="tv-aura"></i></div></div><i class="tv-flash" aria-hidden="true"></i>`;
+  showPrintedFace(c.querySelector(".tv-front img"), cardInfo(id), cardImg(id));
+  if(DECK.back) c.querySelector(".tv-back img").src = DECK.back.preview;
+  return c;
+}
+function trinityReveal(i){
+  if(tvBusy || !hEls[i]) return;
+  const id = H.trio[i]; if(!id) return;
+  tvBusy = true;
+  const calm = S.reduced || reduceOS;
+  const info = cardInfo(id); const line = personalCardText(id);
+  const ov = el("div", "trv" + (calm ? " calm" : "")); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", roleName(i));
+  const stage = el("div", "trv-stage");
+  const card = tvCardEl(id, "hidden");
+  const txt = el("div", "trv-text");
+  txt.append(el("div", "trv-eyebrow", tf("tvCount", {n:i + 1}) + " · " + roleName(i)), el("h2", "trv-title", info.title));
+  if(line) txt.appendChild(el("p", "trv-line" + (line.language === "th" ? " th" : ""), line.text));
+  const go = el("button", "btn trv-go", t("tvContinue")); go.type = "button"; txt.appendChild(go);
+  stage.append(card, txt); ov.appendChild(stage); document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add("in"));
+  const T0 = calm ? 0 : 900;               // card back has risen
+  setTimeout(() => { if(!calm) card.classList.add("spinning"); }, T0);
+  setTimeout(() => card.classList.add("flash"), calm ? 0 : T0 + 2200);
+  setTimeout(() => { card.classList.remove("spinning", "hidden"); card.classList.add("shown"); txt.classList.add("in"); go.focus(); markTrioSeen(i); }, calm ? 200 : T0 + 2400);
+  go.onclick = () => {
+    go.disabled = true;
+    const target = hEls[i] && hEls[i].querySelector(".hc-btn");
+    const done = () => {
+      ov.remove(); tvBusy = false;
+      H.sel = i; H.flipped[i] = false; saveH(); buildCards(); renderAff();
+      const w = hEls[i]; if(w){ w.classList.add("landed"); setTimeout(() => w.classList.remove("landed"), 1400); }
+      const open = [0,1,2].filter(j => roleOpen(j));
+      if(open.length === 3 && open.every(trioSeen) && !trioCompleteShown()) setTimeout(trinityComplete, 500);
+    };
+    if(calm || !target){ ov.classList.remove("in"); setTimeout(done, 250); return; }
+    target.scrollIntoView({block:"center", behavior:"smooth"});
+    setTimeout(() => {
+      const a = card.getBoundingClientRect(), b = target.getBoundingClientRect();
+      card.style.transition = "transform .8s cubic-bezier(.5,0,.2,1)";
+      card.style.transform = `translate(${b.left + b.width/2 - (a.left + a.width/2)}px, ${b.top + b.height/2 - (a.top + a.height/2)}px) scale(${b.width / a.width})`;
+      ov.classList.add("out"); setTimeout(done, 820);
+    }, 350);
+  };
+}
+function trioCompleteShown(){ try{ return localStorage.getItem("dt.trioComplete") === H.trio.join(","); }catch(e){ return false; } }
+function trinityComplete(){
+  try{ localStorage.setItem("dt.trioComplete", H.trio.join(",")); }catch(e){}
+  const calm = S.reduced || reduceOS;
+  const ov = el("div", "trv trv-done" + (calm ? " calm" : "")); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", t("tvDone"));
+  const row = el("div", "trv-row");
+  row.innerHTML = `<svg class="trv-lines" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M100 150 L300 120 L500 150" /><circle cx="100" cy="150" r="3"/><circle cx="300" cy="120" r="3.5"/><circle cx="500" cy="150" r="3"/></svg>`;
+  H.trio.forEach((id, j) => { const c = tvCardEl(id, "shown mini"); c.style.setProperty("--d", (j * .18) + "s"); const cell = el("div", "trv-cell"); cell.append(c, el("div", "trv-role", roleName(j)), el("div", "trv-name", cardInfo(id).title)); row.appendChild(cell); });
+  const txt = el("div", "trv-text in");
+  txt.append(el("div", "trv-eyebrow", t("tvDoneEyebrow")), el("h2", "trv-title", t("tvDone")), el("p", "trv-line", t("tvDoneLine")));
+  const go = el("button", "btn trv-go", t("tvEnter")); go.type = "button"; txt.appendChild(go);
+  ov.append(row, txt); document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add("in"));
+  go.focus();
+  go.onclick = () => { ov.classList.remove("in"); setTimeout(() => ov.remove(), 400); };
+}
+Object.assign(T.en, {tvReady:"Ready to reveal", tvCount:"Card {n} of 3", tvContinue:"Keep this card", tvDone:"Your Trinity is complete", tvDoneEyebrow:"Who I am · What I create · What I attract",
+  tvDoneLine:"Three cards, chosen for you alone. Return to them whenever you need their light.", tvEnter:"Enter my Trinity"});
+Object.assign(T.th, {tvReady:"พร้อมเปิดไพ่", tvCount:"ไพ่ใบที่ {n} จาก 3", tvContinue:"เก็บไพ่ใบนี้", tvDone:"ไตรลักษณ์ของคุณครบแล้ว", tvDoneEyebrow:"ตัวตน · สิ่งที่สร้าง · สิ่งที่ดึงดูด",
+  tvDoneLine:"ไพ่สามใบที่ถูกเลือกเพื่อคุณเท่านั้น กลับมาหาแสงของไพ่เหล่านี้ได้ทุกเมื่อ", tvEnter:"เข้าสู่ไตรลักษณ์ของฉัน"});
 
 /* today's affirmation: stable per day and card (no reroll on refresh); arrows browse the prepared options */
 const affOffset = {};
@@ -4639,6 +4724,7 @@ $("#gf-form").addEventListener("submit", async e => {
     H.guestRevealed = false; saveH(); buildCards(); renderAff(); toast(t("personalInsufficient")); return;
   }
   saveH(); closeGuestForm(); buildCards(); renderAff();
+  setTimeout(() => trinityReveal(0), 280);
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#gform").hidden) closeGuestForm(); });
 
