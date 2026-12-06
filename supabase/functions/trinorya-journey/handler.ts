@@ -6,6 +6,8 @@
 
 import { AGENT_ID, askAgent, recoverAgent, UnsettledTurn } from "./agent-session.ts";
 import { loadKB, retrieve, type DrawCard } from "../trinorya/knowledge.ts";
+import { planForSite, policyFrom, skillBlock } from "../_shared/skill-router.ts";
+import { baziFacts, verifyChart } from "../_shared/chart-verify.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -84,7 +86,7 @@ function cleanDraw(d: unknown): DrawCard[] {
   })).filter((c) => CARD_ID.test(c.id));
 }
 
-export async function handle(req: Request, env: Env, services = { currentUser, birthData, rpc }): Promise<Response> {
+export async function handle(req: Request, env: Env, services: { currentUser: typeof currentUser; birthData: typeof birthData; rpc: typeof rpc; verifyChart?: typeof verifyChart } = { currentUser, birthData, rpc }): Promise<Response> {
   const h = cors(req.headers.get("Origin"), env);
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   if (req.method !== "POST") return json({ error: "method" }, 405, h);
@@ -134,8 +136,23 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
   const draw = cleanDraw(prior ? prior.draw : body?.draw);
   const spread = clip(prior ? prior.spread : body?.spread, 30);
   const deck = clip(prior ? prior.edition : body?.deck, 80);
-  const chart = shareBirth && methods.includes("western") && body?.chart && typeof body.chart === "object" ? body.chart : null;
+  const sentChart = shareBirth && methods.includes("western") && body?.chart && typeof body.chart === "object" ? body.chart : null;
   const context = clip(body?.context, 600);
+
+  // Trinorya AI Skills: the server picks the skills from trusted values (selected practices, saved conversation,
+  // shared birth data), recomputes the visitor's chart and authorizes specialist subagents only by policy.
+  const policy = policyFrom(env);
+  let calc: ReturnType<typeof verifyChart> | null = null;
+  if (policy.enabled && sentChart) {
+    try { calc = (services.verifyChart || verifyChart)(sentChart, birth); }
+    catch { calc = { status: "unverifiable", engine_id: "unavailable", checked: [], differences: [], reason: "engine_error" }; }
+  }
+  // BaZi pillars from the site's own checked engine, only from birth fields the visitor chose to share.
+  const bazi = policy.enabled && methods.includes("bazi") && birth ? baziFacts(birth) : null;
+  // A chart that disagrees with the saved birth data is never shown to the model.
+  const chart = calc?.status === "mismatch" ? null : sentChart;
+  const skillPlan = policy.enabled ? planForSite({ methods, mode, followup: !!sessionId, depth, drawCount: draw.length,
+    chart: sentChart, birth }, policy) : null;
 
   const R = retrieve(kbx, { q, history: [], methods, mode, draw, spread, chart });
   const kb = kbx.kb;
@@ -149,13 +166,25 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
     !draw.length && !deck && R.entries.includes("divination.oracle.which-deck") ? "Deck: NOT stated. The person has not said which deck (tarot, oracle or Lenormand, and which edition) the card comes from, nor its printed title. Ask for both before giving any meaning or reversal rule." : "",
     draw.length ? "Use card identities for traditional symbolism. Only attribute artwork details or assignment reasons if the supplied sources explicitly support this exact edition or assignment." : "",
     context ? `Context the person gave: ${context}` : "",
-    chart ? `CHART FROM VISITOR APPLICATION (browser-calculated placements, not independently verified by the server; do not invent missing values):\n${JSON.stringify(chart).slice(0, 3000)}` : "",
+    chart && (calc?.status === "verified" || calc?.status === "partial")
+      ? `VERIFIED CHART (calculated in the visitor's browser and recomputed by the server from the saved birth data with the same engine, ${calc.engine_id}; ${calc.status === "verified" ? "placements, degrees and angles agree" : "signs agree; birth time unknown, so no exact degrees, Ascendant, Midheaven or houses"}; do not change or add values):\n${JSON.stringify(chart).slice(0, 3000)}`
+      : chart ? `CHART FROM VISITOR APPLICATION (browser-calculated placements, not independently verified by the server; do not invent missing values):\n${JSON.stringify(chart).slice(0, 3000)}` : "",
+    bazi && bazi.status !== "unavailable" ? `CALCULATED BAZI (computed by the server from the shared birth data with the site's BaZi engine ${bazi.engine_id}, checked against published charts; status ${bazi.status}${bazi.uncertain ? "; uncertain: " + bazi.uncertain.join(", ") + " (birth time unknown; say so instead of choosing)" : ""}; do not change or add pillars):\n${JSON.stringify({ pillars: bazi.pillars, day_master: bazi.day_master, visible_elements: bazi.visible_elements })}` : "",
+    calc?.status === "mismatch" ? "Chart: the placements sent by the visitor's browser did not match the saved birth data, so they were withheld. Do not state any placements; suggest reopening My Cosmic Profile to refresh the chart." : "",
     birth ? `Saved birth data (raw, no calculated placements): ${JSON.stringify(birth)}` : (body?.useProfile ? "Birth data: none saved." : "Birth data: not shared."),
     `Answer language: ${LANG[lang]}`,
     `Requested reading depth: ${depth}`,
     `Today's date: ${new Date().toISOString().slice(0, 10)}`,
     R.text,
   ].filter(Boolean).join("\n\n");
+  const skills = skillPlan ? skillBlock(skillPlan, policy, [
+    `Calculation status: ${[calc ? "Western chart " + calc.status + (calc.reason ? " (" + calc.reason + ")" : "") : "",
+      bazi ? "BaZi " + bazi.status + (bazi.reason ? " (" + bazi.reason + ")" : "") : ""].filter(Boolean).join("; ") ||
+      (methods.some((m) => m !== "tarot" && m !== "oracle" && m !== "lenormand") ? "no calculated values were supplied; never invent chart placements or pillars, and show any simple arithmetic (such as a numerology sum) step by step" : "not needed")}.`,
+    `Knowledge library: Divine Trinity knowledge collection v${kbx.kb.knowledge_version}; ground meanings in the KNOWLEDGE COLLECTION block below and cite entry ids.`,
+    sessionId ? "This is a follow-up in a saved conversation: keep the same cards, positions, orientations and practices." : "",
+  ].filter(Boolean)) : null;
+  const prompt = skills ? skills.text + "\n\n" + user : user;
 
   const traceOf = (answer: any, model: string) => ({
     knowledge_version: kb.knowledge_version, edition_date: kb.edition_date,
@@ -163,6 +192,10 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
     entries_used_by_model: Array.isArray(answer?.used_entries) ? answer.used_entries.filter((x: unknown) => typeof x === "string" && (kb.entries[x as string] || R.answers.includes(x as string))).slice(0, 20) : [],
     public_sources_supplied: R.sourcesUsed, cards_named_in_text: R.detectedCards,
     draw_sent: draw.map((c) => ({ id: c.id, rev: c.rev, pos: c.pos })), chart_sent: !!chart, mode, model,
+    skills: skillPlan ? { registry_version: skillPlan.registry_version, status: skillPlan.status, methods: skillPlan.methods,
+      loaded: skills!.loaded.map((s) => s.id + "@" + s.version), summarized: skills!.summarized, limitations: skillPlan.limitations,
+      subagents_authorized: skillPlan.subagents.map((a) => a.role), chars: skills!.chars } : { status: "off" },
+    calculation: { chart: calc, bazi: bazi ? { status: bazi.status, engine_id: bazi.engine_id, reason: bazi.reason, uncertain: bazi.uncertain } : null },
   });
 
 
@@ -175,7 +208,7 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
   }
   // Bind an intent to the visitor-approved input, independent of server time or knowledge updates.
   const input = JSON.stringify([q, methods, depth, lang, mode, sessionId, ticket, draw, spread, deck,
-    chart, context, !!body.useProfile, body.profile_fields || [], body.approved_cost, body.approved_daily]);
+    sentChart, context, !!body.useProfile, body.profile_fields || [], body.approved_cost, body.approved_daily]);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input)));
   const fingerprint = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
   const begin = await services.rpc(env, "dt_journey_begin", {p_user:uid, p_id:id, p_fingerprint:fingerprint,
@@ -195,10 +228,10 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
     if(checked.state === "done") result = checked.result;
   } else {
     try {
-      result = await askAgent(openaiKey!, uid, sessionId, user, id, async (session, turn) => {
+      result = await askAgent(openaiKey!, uid, sessionId, prompt, id, async (session, turn) => {
         const saved = await services.rpc(env, "dt_journey_checkpoint", {p_user:uid,p_id:id,p_session:session,p_turn:turn});
         if(!saved?.ok) throw Error("checkpoint_failed");
-      });
+      }, { subagentCeiling: policy.enabled ? policy.ceiling : undefined });
     } catch (e) {
       if(e instanceof UnsettledTurn) return json({error:"pending", request_id:id}, 409, h);
       console.error("Saved agent request failed", e instanceof Error ? e.message : "unknown");
@@ -209,7 +242,7 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
     answer:{overview:result.reply.answer, followups:result.reply.follow_up_questions, team_request_id:result.reply.team_request_id},
     draw:draw.map(c => ({card_id:c.id, title:title(c.id), position:c.pos || "", orientation:c.rev ? "reversed" : "upright"})),
     trace:{...traceOf(null,result.model), agent_id:AGENT_ID, session_id:result.sessionId, turn_id:result.turnId,
-      text_deltas:result.textDeltas, credit_usage_id:begin.usage},
+      text_deltas:result.textDeltas, credit_usage_id:begin.usage, subagent_turns:result.subagentTurns ?? 0},
     usedProfile:!!birth,
   } : null;
   const record = result && response ? {response, session_id:result.sessionId, turn_id:result.turnId, q, methods, depth, mode,

@@ -95,7 +95,11 @@ export async function recoverAgent(key: string, owner: string, sessionId: string
   return {state:"pending" as const};
 }
 
-export async function askAgent(key: string, owner: string, existing: string | null, input: string, requestId: string, checkpoint: Progress) {
+// subagentCeiling: server-side hard stop on specialist subagent turns in one request (TRINORYA_SUBAGENT_CEILING).
+export async function askAgent(key: string, owner: string, existing: string | null, input: string, requestId: string, checkpoint: Progress,
+  limits: { subagentCeiling?: number } = {}) {
+  const ceiling = limits.subagentCeiling ?? Infinity;
+  let subagentTurns = 0;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 90000);
   const headers = headersFor(key);
@@ -162,6 +166,10 @@ export async function askAgent(key: string, owner: string, existing: string | nu
           error: "This application function is unavailable on this site.",
         })) })).text();
       }
+      if (event.type === "agent.session.turn.created" && event.turn?.subagent_id) {
+        // Cost control: stop waiting and release the visitor's reservation when delegation exceeds the ceiling.
+        if (++subagentTurns > ceiling) throw new Error("delegation_limit");
+      }
       if (event.type === "agent.session.turn.created" && !event.turn.subagent_id) {
         turnId = event.turn.id;
         if(sessionId) await checkpoint(sessionId, turnId);
@@ -176,14 +184,14 @@ export async function askAgent(key: string, owner: string, existing: string | nu
       if (event.type === "agent.session.turn.completed") {
         if(!sessionId) throw Error("missing_session_id");
         const reply = decodeReply(finalText);
-        return { sessionId, turnId, model, reply, textDeltas, usage: event.turn.usage };
+        return { sessionId, turnId, model, reply, textDeltas, usage: event.turn.usage, subagentTurns };
       }
     }
     throw new Error("incomplete_turn");
   } catch (error) {
     const reason = error instanceof Error ? error.message : "";
     // A definitive rejection or terminal failure can release the reservation immediately.
-    if(!submitted || reason === "turn_failed" || reason === "session_failed" || reason === "invalid_reply" ||
+    if(!submitted || reason === "turn_failed" || reason === "session_failed" || reason === "invalid_reply" || reason === "delegation_limit" ||
        /^agents_http_4\d\d$/.test(reason)) throw error;
     if(sessionId){
       let recovered;

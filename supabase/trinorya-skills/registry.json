@@ -1,0 +1,290 @@
+{
+  "version": "1.0.0",
+  "status": "initial skill draft; runtime reference tests only",
+  "skills": [
+    {
+      "id": "trinorya-orchestrator",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-orchestrator/SKILL.md",
+      "description": "Use when a request reaches Trinorya or a Divine Trinity reading workflow needs method selection, scope control or delegation."
+    },
+    {
+      "id": "trinorya-subagent-orchestration",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-subagent-orchestration/SKILL.md",
+      "description": "Use when a complex reading, independent method check, calculation review or research task could benefit from multiple specialist agents."
+    },
+    {
+      "id": "trinorya-knowledge-retrieval",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-knowledge-retrieval/SKILL.md",
+      "description": "Use when a reading, educational answer, card meaning, correspondence or school-specific claim needs grounding in the reviewed knowledge library."
+    },
+    {
+      "id": "trinorya-contextual-reading",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-contextual-reading/SKILL.md",
+      "description": "Use when symbolic interpretation must address the user’s actual question, spread role, chart evidence, circumstances or desired depth."
+    },
+    {
+      "id": "trinorya-card-vision",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-card-vision/SKILL.md",
+      "description": "Use when a user uploads tarot, oracle, Lenormand or other card images or a spread screenshot."
+    },
+    {
+      "id": "trinorya-tarot",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-tarot/SKILL.md",
+      "description": "Use when a user requests a tarot card meaning, spread reading, relationship/career reflection or a tarot follow-up."
+    },
+    {
+      "id": "trinorya-oracle",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-oracle/SKILL.md",
+      "description": "Use when a user asks for an oracle-card reading, deck-specific message or an oracle spread interpretation."
+    },
+    {
+      "id": "trinorya-lenormand",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-lenormand/SKILL.md",
+      "description": "Use when a Lenormand pair, line, nine-card spread or Grand Tableau is requested."
+    },
+    {
+      "id": "trinorya-western-astrology",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-western-astrology/SKILL.md",
+      "description": "Use when a Western natal chart, planets, signs, angles, houses or aspects need interpretation."
+    },
+    {
+      "id": "trinorya-predictive-astrology",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-predictive-astrology/SKILL.md",
+      "description": "Use when a Western astrology forecast, transit, secondary progression, solar return or timing question is requested."
+    },
+    {
+      "id": "trinorya-relationship-astrology",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-relationship-astrology/SKILL.md",
+      "description": "Use when a user requests synastry, composite charts or relationship compatibility using Western astrology."
+    },
+    {
+      "id": "trinorya-bazi",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-bazi/SKILL.md",
+      "description": "Use when a BaZi/Four Pillars, Ten Gods, Day Master, element balance or luck-cycle reading is requested."
+    },
+    {
+      "id": "trinorya-zi-wei",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-zi-wei/SKILL.md",
+      "description": "Use when a Zi Wei Dou Shu or Purple Star Astrology chart, palaces, stars or period analysis is requested."
+    },
+    {
+      "id": "trinorya-vedic",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-vedic/SKILL.md",
+      "description": "Use when Jyotish/Vedic astrology, nakshatras, dashas, yogas or divisional charts are requested."
+    },
+    {
+      "id": "trinorya-thai-astrology",
+      "version": "1.0.0",
+      "group": "astrology",
+      "path": "skills/trinorya-thai-astrology/SKILL.md",
+      "description": "Use when a Thai astrology reading, Seven Numbers Nine Bases or Thai calendar/planetary interpretation is requested."
+    },
+    {
+      "id": "trinorya-numerology",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-numerology/SKILL.md",
+      "description": "Use when a life path, name number, personal year or other numerology reading is requested."
+    },
+    {
+      "id": "trinorya-feng-shui",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-feng-shui/SKILL.md",
+      "description": "Use when a user asks about Feng Shui, home layout, orientation, object placement or a traditional spatial assessment."
+    },
+    {
+      "id": "trinorya-i-ching",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-i-ching/SKILL.md",
+      "description": "Use when an I Ching reading, hexagram, changing line or relating hexagram is requested."
+    },
+    {
+      "id": "trinorya-runes",
+      "version": "1.0.0",
+      "group": "divination",
+      "path": "skills/trinorya-runes/SKILL.md",
+      "description": "Use when an Elder Futhark, other rune-system reading or rune spread is requested."
+    },
+    {
+      "id": "trinorya-astronomy-time",
+      "version": "1.0.0",
+      "group": "calculation",
+      "path": "skills/trinorya-astronomy-time/SKILL.md",
+      "description": "Use when a reading or website calculator depends on celestial positions, birth time conversion, lunar phases, calendar boundaries or ephemerides."
+    },
+    {
+      "id": "trinorya-calculation-validator",
+      "version": "1.0.0",
+      "group": "calculation",
+      "path": "skills/trinorya-calculation-validator/SKILL.md",
+      "description": "Use when a chart, calendar table, transit, numerology result or other deterministic calculation must be verified before interpretation."
+    },
+    {
+      "id": "trinorya-cross-system",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-cross-system/SKILL.md",
+      "description": "Use when the user explicitly requests an integrated reading across two or more traditions."
+    },
+    {
+      "id": "trinorya-continuation",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-continuation/SKILL.md",
+      "description": "Use when a user follows up on a saved reading, asks for more detail, requests a clarifier or resumes an interrupted reading."
+    },
+    {
+      "id": "trinorya-safety-privacy",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-safety-privacy/SKILL.md",
+      "description": "Use when a reading involves personal data, potentially harmful certainty, sensitive decisions, vulnerable users or any claim about the future."
+    },
+    {
+      "id": "trinorya-reading-audit",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-reading-audit/SKILL.md",
+      "description": "Use when Trinorya prepares a reading, calculator result, educational explanation or synthesized answer for delivery."
+    },
+    {
+      "id": "trinorya-personal-trinity",
+      "version": "1.0.0",
+      "group": "website",
+      "path": "skills/trinorya-personal-trinity/SKILL.md",
+      "description": "Use when Divine Trinity assigns, explains, preserves or deliberately redoes the Who I am, What I create and What I attract cards."
+    },
+    {
+      "id": "trinorya-daily-card",
+      "version": "1.0.0",
+      "group": "website",
+      "path": "skills/trinorya-daily-card/SKILL.md",
+      "description": "Use when the website offers a Daily Card, affirmation or ordinary tarot draw and must preserve the correct product behavior."
+    },
+    {
+      "id": "trinorya-chart-ui",
+      "version": "1.0.0",
+      "group": "website",
+      "path": "skills/trinorya-chart-ui/SKILL.md",
+      "description": "Use when Divine Trinity displays an interactive natal chart, chart table, aspects, calendar, or other computed spiritual visualization."
+    },
+    {
+      "id": "trinorya-reading-ux",
+      "version": "1.0.0",
+      "group": "website",
+      "path": "skills/trinorya-reading-ux/SKILL.md",
+      "description": "Use when Divine Trinity needs a reading flow, feature interface, onboarding, explanation or entitlement interaction."
+    },
+    {
+      "id": "trinorya-academy",
+      "version": "1.0.0",
+      "group": "website",
+      "path": "skills/trinorya-academy/SKILL.md",
+      "description": "Use when Divine Trinity creates an educational lesson, glossary, guided study, card reference or teaching example."
+    },
+    {
+      "id": "trinorya-reading-memory",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-reading-memory/SKILL.md",
+      "description": "Use when Trinorya uses saved readings, a Cosmic Profile, preferences or other personal context."
+    },
+    {
+      "id": "trinorya-credits-budget",
+      "version": "1.0.0",
+      "group": "core",
+      "path": "skills/trinorya-credits-budget/SKILL.md",
+      "description": "Use when a Divine Trinity action might consume Trinity Credits, require paid model/tool calls or exceed a user-approved scope."
+    },
+    {
+      "id": "trinorya-website-qa",
+      "version": "1.0.0",
+      "group": "website",
+      "path": "skills/trinorya-website-qa/SKILL.md",
+      "description": "Use when a new or changed Divine Trinity feature, calculator, reading flow or Trinorya integration needs release verification."
+    },
+    {
+      "id": "trinorya-knowledge-maintenance",
+      "version": "1.0.0",
+      "group": "maintenance",
+      "path": "skills/trinorya-knowledge-maintenance/SKILL.md",
+      "description": "Use when a researcher or internal subagent discovers new spiritual material, disputed methods or missing knowledge."
+    },
+    {
+      "id": "trinorya-continuous-improvement",
+      "version": "1.0.0",
+      "group": "maintenance",
+      "path": "skills/trinorya-continuous-improvement/SKILL.md",
+      "description": "Use when the internal research team reviews skill quality, discovers failures, adds methods or prepares a versioned release."
+    }
+  ],
+  "methods": {
+    "tarot": "trinorya-tarot",
+    "oracle": "trinorya-oracle",
+    "lenormand": "trinorya-lenormand",
+    "western-astrology": "trinorya-western-astrology",
+    "predictive-astrology": "trinorya-predictive-astrology",
+    "relationship-astrology": "trinorya-relationship-astrology",
+    "bazi": "trinorya-bazi",
+    "zi-wei": "trinorya-zi-wei",
+    "vedic": "trinorya-vedic",
+    "thai-astrology": "trinorya-thai-astrology",
+    "numerology": "trinorya-numerology",
+    "feng-shui": "trinorya-feng-shui",
+    "i-ching": "trinorya-i-ching",
+    "runes": "trinorya-runes",
+    "astronomy-time": "trinorya-astronomy-time"
+  },
+  "always": [
+    "trinorya-orchestrator",
+    "trinorya-safety-privacy",
+    "trinorya-credits-budget",
+    "trinorya-knowledge-retrieval",
+    "trinorya-contextual-reading",
+    "trinorya-reading-audit"
+  ],
+  "method_calculation": [
+    "western-astrology",
+    "predictive-astrology",
+    "relationship-astrology",
+    "bazi",
+    "zi-wei",
+    "vedic",
+    "thai-astrology",
+    "numerology",
+    "feng-shui",
+    "i-ching",
+    "astronomy-time"
+  ],
+  "specialist_delegation": "optional, host-authorized and bounded"
+}
