@@ -63,15 +63,30 @@ const TABS = {compare:0, map:1, bazi:2, zodiac:3, ziwei:4, qimen:5, saju:6, tibe
 const MORE = () => window.DTToolsMore || null;
 function open(which){ if(which in TABS) ST.tab = TABS[which]; saveST(); showView("tools"); }
 
+const GROUPS = [{n:0, ix:[0, 1]}, {n:1, ix:[2, 3, 4, 5, 6]}, {n:2, ix:[7, 8]}, {n:3, ix:[9]}];
+const GNAMES = {en:["Western", "Chinese & Korean", "World traditions", "Cards", "Tool groups"],
+  th:["ตะวันตก", "จีนและเกาหลี", "ศาสตร์ทั่วโลก", "ไพ่", "กลุ่มเครื่องมือ"],
+  zh:["西方", "中国与韩国", "世界传统", "卡牌", "工具分组"],
+  zht:["西方", "中國與韓國", "世界傳統", "卡牌", "工具分組"]};
+const gName = n => (GNAMES[S.lang] || GNAMES.en)[n < 0 ? 4 : n];
 function render(){
   const root = document.getElementById("atl"); if(!root || !window.DTToolsText) return;
   root.textContent = ""; root.classList.toggle("th", isTh());
   const head = el("header", "atl-head");
   head.append(el("div", "h-eyebrow" + (isTh() ? " th" : ""), X("eyebrow")), el("h1", null, X("title")), el("p", "atl-intro", X("intro")));
   root.appendChild(head);
-  const tabs = el("div", "ex-tabs atl-tabs"); tabs.setAttribute("role", "tablist");
   if(ST.tab > 3 && !MORE()) ST.tab = 0;
-  X("tabs").concat(MORE() ? MORE().tabs() : []).forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", ST.tab === i ? "true" : "false");
+  const all = X("tabs").concat(MORE() ? MORE().tabs() : []);
+  const groups = GROUPS.map(g => ({n:g.n, ix:g.ix.filter(i => i < all.length)})).filter(g => g.ix.length);
+  const cur = groups.find(g => g.ix.includes(ST.tab)) || groups[0];
+  if(groups.length > 1){
+    const gr = el("div", "seg atl-groups"); gr.setAttribute("role", "group"); gr.setAttribute("aria-label", gName(-1));
+    groups.forEach(g => { const b = el("button", null, gName(g.n)); b.type = "button"; b.setAttribute("aria-pressed", g === cur ? "true" : "false");
+      b.onclick = () => { if(g === cur) return; ST.tab = g.ix[0]; ST.spot = null; ST.zoom = 1; saveST(); render(); }; gr.appendChild(b); });
+    root.appendChild(gr);
+  }
+  const tabs = el("div", "ex-tabs atl-tabs"); tabs.setAttribute("role", "tablist");
+  all.forEach((l, i) => { if(!cur.ix.includes(i)) return; const b = el("button", null, l); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", ST.tab === i ? "true" : "false");
     b.onclick = () => { ST.tab = i; ST.spot = null; ST.zoom = 1; saveST(); render(); }; tabs.appendChild(b); });
   root.appendChild(tabs);
   const body = el("div", "atl-body"); root.appendChild(body);

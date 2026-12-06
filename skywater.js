@@ -9,6 +9,9 @@
   if (window.__dtSkyWater) return; var info = window.__dtSkyWater = { frames: 0 };
 
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  /* "Calm background" (Settings): no falling stars, no random drops, slower swell; the cursor still moves the water */
+  var calm = false; try { calm = localStorage.getItem("dt.water") === "calm"; } catch (e) {}
+  function quiet() { return calm || reduce.matches; }
   var cv = document.createElement("canvas");
   cv.id = "skywater"; cv.setAttribute("aria-hidden", "true");
   var gl = cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: "low-power" })
@@ -21,7 +24,9 @@
     "html.skywater,html.skywater body{background:#05060d}" +
     /* the old painted backgrounds are replaced by the water */
     "html.skywater :is(.aurora,.sweep,.grid-bg,#stars,#dust){display:none!important}" +
-    "html.skywater .view.scroll:not(#v-founder){background:none}";
+    "html.skywater .view.scroll:not(#v-founder){background:none}" +
+    /* a soft dark halo keeps text readable when a ripple passes behind it */
+    "html.skywater main :is(p,h1,h2,h3,li,label,small,blockquote,dd,dt,figcaption){text-shadow:0 0 14px rgba(5,6,13,.9),0 1px 3px rgba(5,6,13,.75)}";
   document.head.appendChild(css);
 
   var VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
@@ -175,7 +180,7 @@
     var ang = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.5); // falling left or right
     var dx = Math.sin(ang), dy = -Math.cos(ang) * 0.75; var l = Math.hypot(dx, dy); dx /= l; dy /= l;
     var k = mi * 4;
-    met[k] = x0; met[k + 1] = y0; met[k + 2] = now; met[k + 3] = 0.9 + Math.random() * 0.8;
+    met[k] = x0; met[k + 1] = y0; met[k + 2] = swell; met[k + 3] = 0.9 + Math.random() * 0.8;
     met2[k] = dx; met2[k + 1] = dy; met2[k + 2] = 0.12 + Math.random() * 0.14; met2[k + 3] = 0.7 + Math.random() * 0.6;
     mi = (mi + 1) % NM;
   }
@@ -198,7 +203,7 @@
   addEventListener("resize", size);
 
   /* ---- loop ---- */
-  var simAcc = 0, nextMeteor = 1.5, nextDrop = 2, running = true, slow = 0, frames = 0, acc = 0, last = 0;
+  var simAcc = 0, swell = 0, nextMeteor = 1.5, nextDrop = 2, running = true, slow = 0, frames = 0, acc = 0, last = 0;
   function frame(ts) {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -206,8 +211,8 @@
     if (reduce.matches && t - now < 1 / 15) return; // calmer for people who asked for less motion
     var dt = t - now; now = t;
 
-    if (!reduce.matches && now > nextMeteor) { addMeteor(); nextMeteor = now + 2.5 + Math.random() * 5; }
-    if (now > nextDrop) { // a quiet drop now and then, so the water lives on phones too
+    if (!quiet() && now > nextMeteor) { addMeteor(); nextMeteor = now + 2.5 + Math.random() * 5; }
+    if (!quiet() && now > nextDrop) { // a quiet drop now and then, so the water lives on phones too
       addRipple(Math.random() * innerWidth, Math.random() * innerHeight, 0.5 + Math.random() * 0.4);
       nextDrop = now + 2.2 + Math.random() * 3.5;
     }
@@ -220,7 +225,8 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, GW, GH, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px8);
 
     gl.uniform2f(uRes, W, Hpx);
-    gl.uniform1f(uT, now);
+    swell += dt * (quiet() ? 0.35 : 1);
+    gl.uniform1f(uT, swell);
     var sx = W / innerWidth;
     gl.uniform3f(uMouse, mouse.x * sx, Hpx - mouse.y * sx, mouse.on);
     gl.uniform1i(uWave, 0);
@@ -243,6 +249,10 @@
   });
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); running = false; cv.remove(); document.documentElement.classList.remove("skywater"); });
 
+  window.DTSkyWater = {
+    calm: function () { return calm; },
+    setCalm: function (on) { calm = !!on; try { localStorage.setItem("dt.water", calm ? "calm" : "moving"); } catch (e) {} }
+  };
   function mount() {
     document.body.insertBefore(cv, document.body.firstChild);
     document.documentElement.classList.add("skywater");

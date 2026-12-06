@@ -65,3 +65,16 @@ body.public-document { color: var(--moon-pearl); }
 .uni-card.locked .uc-lock { color: var(--moon-pearl); }
 .obs-side,.obs-ctrl { border-color: var(--orbit-rule); }
 .obs-side :is(dd,time),.skycap .capd { font-variant-numeric: tabular-nums; }
+
+/* skip link: hidden until a keyboard user presses Tab */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:200;padding:10px 16px;border-radius:999px;background:var(--moon-pearl);color:#141322;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+main:focus{outline:none}
+/* small labels stay readable on phones */
+@media (max-width:520px){
+  .beta-badge{font-size:10px!important}
+  .tag,.samplebar .tag{font-size:11px!important}
+}
+/* bigger tap areas for small text links, without moving the layout */
+.toc a,.foot a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+#forgot{display:inline-block;padding:12px 4px;margin:-12px -4px}
