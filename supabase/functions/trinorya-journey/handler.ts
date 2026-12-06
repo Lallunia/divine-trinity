@@ -86,6 +86,16 @@ function cleanDraw(d: unknown): DrawCard[] {
   })).filter((c) => CARD_ID.test(c.id));
 }
 
+// Usage as reported by the agent API (numbers only, for checking the cost cap). Nothing personal.
+function numbersOnly(u: unknown, depth = 0): Record<string, unknown> | null {
+  if (!u || typeof u !== "object" || depth > 2) return null;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(u as Record<string, unknown>)) {
+    if (typeof v === "number") out[k] = v; else if (v && typeof v === "object") out[k] = numbersOnly(v, depth + 1);
+  }
+  return out;
+}
+
 // Specialist helpers per request when the deployment does not set TRINORYA_MAX_SPECIALISTS (0 = off, at most 3).
 const DEFAULT_SPECIALISTS = 2;
 
@@ -259,7 +269,8 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
     answer:{overview:result.reply.answer, followups:result.reply.follow_up_questions, team_request_id:result.reply.team_request_id},
     draw:draw.map(c => ({card_id:c.id, title:title(c.id), position:c.pos || "", orientation:c.rev ? "reversed" : "upright"})),
     trace:{...traceOf(null,result.model), agent_id:AGENT_ID, session_id:result.sessionId, turn_id:result.turnId,
-      text_deltas:result.textDeltas, credit_usage_id:begin.usage, skills:skillTrace, specialists:helperTrace},
+      text_deltas:result.textDeltas, credit_usage_id:begin.usage, skills:skillTrace, specialists:helperTrace,
+      agent_usage:numbersOnly(result.usage)},
     usedProfile:!!birth,
   } : null;
   const record = result && response ? {response, session_id:result.sessionId, turn_id:result.turnId, q, methods, depth, mode,
