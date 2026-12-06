@@ -300,9 +300,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=39">
+<link rel="stylesheet" href="home.css?v=40">
 <link rel="stylesheet" href="linecards.css?v=1">
-<link rel="stylesheet" href="tools.css?v=1">
+<link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
 <style>.acct{text-decoration:none}.acct-i{display:grid;place-items:center;width:22px;height:22px;margin:0 -6px;border-radius:50%;font:600 11px var(--f-ui);color:var(--midnight);background:conic-gradient(from 210deg,#E8B4EE,#A8B8FF,#8EDFE8,#A4E4C7,#E8B4EE)}.acct.in svg{display:none}.acct-i.sym{font:400 14px/1 "Noto Sans Symbols 2","Segoe UI Symbol",var(--f-ui)}@media (max-width:440px){.top .brand{flex:1 1 auto}.top .tools{gap:4px}.top .tools .chip{padding:0 8px;min-width:30px}}
@@ -318,10 +318,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 <script>/* login.html "Continue as visitor" → open Home in Visitor mode */
 if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+location.search);</script>
-<link rel="stylesheet" href="celestial.css">
+<link rel="stylesheet" href="celestial.css?v=2">
 <script src="skywater.js?v=3" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="aurora" aria-hidden="true"></div>
 <canvas id="dust" aria-hidden="true"></canvas>
 <div class="sweep" aria-hidden="true"></div>
@@ -353,7 +354,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- HOME · Celestial Observatory (development build) -->
     <section class="view scroll on" id="v-home" aria-label="Home">
       <div class="home">
@@ -387,7 +388,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
             <h2 class="h-sub" data-i18n="hGuideHead">Today's cosmic guidance</h2>
             <div class="topics" id="h-topics" role="group" aria-label="Guidance topic"></div>
             <p class="guide" id="h-guide" aria-live="polite"></p>
-            <div class="h-ctas"><button class="pill" type="button" id="h-obsBtn"><span data-i18n="hEnterObs">Enter the Observatory</span> <span aria-hidden="true">↗</span></button><button class="dailylink" type="button" id="h-dailyFab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.3 2.7L16 12l-2.7 1.3L12 16l-1.3-2.7L8 12l2.7-1.3z"/></svg><span data-i18n="dailyFab">Daily Card</span></button></div>
+            <div class="h-ctas"><button class="pill primary birth" type="button" id="h-birthBtn" hidden><span data-i18n="hAddBirth">Add my birth date</span></button><button class="pill" type="button" id="h-obsBtn"><span data-i18n="hEnterObs">Enter the Observatory</span> <span aria-hidden="true">↗</span></button><button class="dailylink" type="button" id="h-dailyFab" aria-label="Daily Card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.3 2.7L16 12l-2.7 1.3L12 16l-1.3-2.7L8 12l2.7-1.3z"/></svg><span data-i18n="dailyFab">Daily Card</span></button></div>
           </div>
         </section>
 
@@ -478,7 +479,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
             <p class="ask-modehelp" id="ask-modehelp"></p>
             <div class="ask-methods" id="ask-methods"></div>
             </details>
-            <div class="composer"><textarea id="ask-q" rows="2" data-i18n-ph="askPh" aria-label="Your question"></textarea><button class="btn" type="button" id="ask-send" data-i18n="askReview">Review request</button></div>
+            <div class="composer"><textarea id="ask-q" rows="2" data-i18n-ph="askPh" aria-label="Your question"></textarea><button class="btn" type="button" id="ask-send" data-i18n="askReview">Ask Trinorya</button></div>
             <div class="ask-topics" id="ask-topics"></div>
             <label class="ask-ctx"><span class="switch"><input type="checkbox" id="ask-ctx"><span></span></span><span data-i18n="askCtx">Use my permitted personal context</span></label>
             <p class="note" data-i18n="askNote">AI-assisted symbolic guidance. Your decisions remain your own.</p>
@@ -668,6 +669,10 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
   <div class="sgroup">
     <div class="row"><span data-i18n="rtHead">Reading theme</span></div>
     <div class="seg presets" id="s-theme" role="group" aria-label="Reading theme"><button type="button" data-v="mid" data-i18n="rtMid">Celestial Midnight</button><button type="button" data-v="pearl" data-i18n="rtPearl">Luminous Pearl</button><button type="button" data-v="comfort" data-i18n="rtComf">Soft Comfort</button></div>
+  </div>
+  <div class="sgroup" id="s-watergrp" hidden>
+    <div class="row"><span data-i18n="waterHead">Background</span></div>
+    <div class="seg presets" id="s-water" role="group" aria-label="Background"><button type="button" data-v="moving" data-i18n="waterMoving">Moving water</button><button type="button" data-v="calm" data-i18n="waterCalm">Calm background</button></div>
   </div>
   <div class="sgroup" id="s-sliders"></div>
   <div class="sgroup">
@@ -2783,7 +2788,7 @@ function tradRow(tr, open){
   const row = el("div", "ex-trad" + (open ? " open" : "")); row.style.setProperty("--acc", tr.acc);
   const head = el("button", "ex-th"); head.type = "button"; head.setAttribute("aria-expanded", open ? "true" : "false");
   const g = el("span", "ex-g", tr.g);
-  const tx = el("span", "ex-tt"); const nb = el("b", null, L2(tr.name) + " "); nb.appendChild(el("span", "tag soft st", t(tr.id === "world" ? "stUpcoming" : "stPreview"))); tx.append(nb, el("small", null, tr.m.slice(0,3).map(m => m[0]).join(" · ")));
+  const tx = el("span", "ex-tt"); const nb = el("b", null, L2(tr.name) + " "); tx.append(nb, el("small", null, tr.m.slice(0,3).map(m => m[0]).join(" · ")));
   const ch = el("span", "ex-chev"); ch.setAttribute("aria-hidden","true");
   head.append(g, tx, ch);
   const body = el("div", "ex-tb"); tr.m.forEach(m => body.appendChild(methodChip(tr, m)));
@@ -2912,7 +2917,7 @@ Object.assign(T.en, {askNew:"New conversation", askRecent:"Recent conversations"
   askTitle:"What would you like to discover?", askText:"One question. Many perspectives.",
   askSmart:"Intelligent selection", askManual:"Choose methods", askAll:"All applicable",
   askHelpSmart:"Trinorya recommends suitable methods for your question.", askHelpManual:"Choose one method, or several to combine them deliberately.", askHelpAll:"Explore every supported tradition after reviewing the scope.",
-  askPh:"Ask about love, career, timing or yourself…", askReview:"Review request", askCtx:"Use my permitted personal context", askNote:"AI-assisted symbolic guidance. Your decisions remain your own.",
+  askPh:"Ask about love, career, timing or yourself…", askReview:"Ask Trinorya", askCtx:"Use my permitted personal context", askNote:"AI-assisted symbolic guidance. Your decisions remain your own.",
   askScope:"Before Trinorya begins", askMethods:"Methods", askProfile:"Profile", askProfileV:"Example profile (fictional)", askDepth:"Depth",
   dQuick:"Quick", dStd:"Standard", dDet:"Detailed", askCost:"Estimated cost", askCostV:"{n} credits · sample estimate, prices are not set yet",
   askConfirm:"Confirm and ask", askEdit:"Edit", askEmpty:"Write a question or pick a topic first.", askPickOne:"Choose at least one method.",
@@ -2931,7 +2936,7 @@ Object.assign(T.th, {askNew:"บทสนทนาใหม่", askRecent:"บ�
   askTitle:"วันนี้อยากค้นพบอะไร", askText:"คำถามเดียว หลายมุมมอง",
   askSmart:"ให้ Trinorya เลือก", askManual:"เลือกศาสตร์เอง", askAll:"ทุกศาสตร์ที่ใช้ได้",
   askHelpSmart:"Trinorya แนะนำศาสตร์ที่เหมาะกับคำถามของคุณ", askHelpManual:"เลือกศาสตร์เดียว หรือหลายศาสตร์เพื่อรวมกันโดยตั้งใจ", askHelpAll:"สำรวจทุกศาสตร์ที่รองรับหลังจากตรวจขอบเขต",
-  askPh:"ถามเรื่องความรัก การงาน จังหวะเวลา หรือตัวคุณเอง…", askReview:"ตรวจคำขอ", askCtx:"ใช้ข้อมูลส่วนตัวที่อนุญาต", askNote:"คำแนะนำเชิงสัญลักษณ์โดย AI การตัดสินใจยังเป็นของคุณ",
+  askPh:"ถามเรื่องความรัก การงาน จังหวะเวลา หรือตัวคุณเอง…", askReview:"ถาม Trinorya", askCtx:"ใช้ข้อมูลส่วนตัวที่อนุญาต", askNote:"คำแนะนำเชิงสัญลักษณ์โดย AI การตัดสินใจยังเป็นของคุณ",
   askScope:"ก่อนที่ Trinorya จะเริ่ม", askMethods:"ศาสตร์", askProfile:"โปรไฟล์", askProfileV:"โปรไฟล์ตัวอย่าง (สมมติ)", askDepth:"ความลึก",
   dQuick:"สั้น", dStd:"มาตรฐาน", dDet:"ละเอียด", askCost:"ค่าใช้จ่ายโดยประมาณ", askCostV:"{n} เครดิต · ตัวอย่าง ยังไม่ได้กำหนดราคา",
   askConfirm:"ยืนยันและถาม", askEdit:"แก้ไข", askEmpty:"พิมพ์คำถามหรือเลือกหัวข้อก่อน", askPickOne:"เลือกอย่างน้อยหนึ่งศาสตร์",
@@ -3066,9 +3071,9 @@ function renderAskControls(){
   const box = $("#ask-methods"); box.textContent = ""; const cur = curMethods();
   $("#ask-selsum").textContent = t(ASKS.mode === "smart" ? "askSmart" : ASKS.mode === "manual" ? "askManual" : "askAll") + " · " + cur.map(k => ASK_M.find(x => x.k === k).n.split(" · ")[0]).join(" · ");
   ASK_M.forEach(m => { const b = el("button", "ask-m"); b.type = "button"; b.style.setProperty("--acc", m.acc);
-    const on = cur.includes(m.k); b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = ASKS.mode !== "manual" && !on;
+    const on = cur.includes(m.k); b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("off", !on);
     b.append(el("span", "ask-mg", m.g), document.createTextNode(m.n));
-    b.onclick = () => { if(ASKS.mode !== "manual") return; ASKS.methods = on ? ASKS.methods.filter(x => x !== m.k) : [...ASKS.methods, m.k]; saveASK(); renderAskControls(); };
+    b.onclick = () => { if(ASKS.mode !== "manual"){ ASKS.methods = cur.slice(); ASKS.mode = "manual"; } ASKS.methods = on ? ASKS.methods.filter(x => x !== m.k) : [...ASKS.methods, m.k]; saveASK(); renderAskControls(); };
     box.appendChild(b); });
   const tp = $("#ask-topics"); tp.textContent = "";
   [["love","askTopicLove","qLove"],["career","askTopicCareer","qCareer"],["ab","askTopicAb","qAb"],["self","askTopicSelf","qSelf"]].forEach(([k, lab, q]) => {
@@ -4638,7 +4643,7 @@ $("#gf-form").addEventListener("submit", async e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#gform").hidden) closeGuestForm(); });
 
 /* A5 · daily card state on Home */
-function updDailyLink(){ const b = $("#h-dailyFab span"); if(!b) return; const done = !!(typeof MF !== "undefined" && memberDayClaim()); b.textContent = t(done ? "dcDone" : "dcReady"); $("#h-dailyFab").classList.toggle("done", done); }
+function updDailyLink(){ const b = $("#h-dailyFab span"); if(!b) return; const done = !!(typeof MF !== "undefined" && memberDayClaim()); b.textContent = t(done ? "dcDone" : "dcReady"); $("#h-dailyFab").setAttribute("aria-label", b.textContent); $("#h-dailyFab").classList.toggle("done", done); }
 
 /* A6 · lunar phase from the (sample) Sun and Moon longitudes */
 function moonPhase(src){ const e = ((SAMPLE[src].moon - SAMPLE[src].sun) % 360 + 360) % 360; const lit = Math.round((1 - Math.cos(e*Math.PI/180))/2*100); return {name:t("phases")[Math.round(e/45) % 8], lit}; }
@@ -5030,7 +5035,7 @@ T.zh = Object.assign({}, T.en, {
   skyHintPc:"移动光标感受景深 · 拖动切换视图 · 点击行星或相位线 · Ctrl/⌘ + 滚轮缩放", skyHintTouch:"滑动切换视图 · 点击行星或相位线 · 双指缩放",
   exEyebrow:"古老智慧 · 现代发现", exTitle:"探索宇宙。", exText:"发现不同的传统与新的视角。", exSearch:"搜索占星、方法、符号……", exTabTrad:"传统", exTabTopics:"人生主题", exTabWorld:"环游世界", exTabLearn:"学习",
   exDiscover:"发现传统", exTopicsHead:"什么对你重要？", exWorldHead:"智慧无国界", exLearnHead:"Divine Trinity 学院", exSaved:"已保存与最近", exSave:"保存", exSaved1:"已保存", stPreview:"预览", stUpcoming:"即将推出",
-  askTitle:"你想发现什么？", askText:"一个问题，多种视角。", askSmart:"智能选择", askManual:"自选方法", askAll:"所有适用方法", askReview:"查看请求", askNew:"新对话", askRecent:"最近的对话",
+  askTitle:"你想发现什么？", askText:"一个问题，多种视角。", askSmart:"智能选择", askManual:"自选方法", askAll:"所有适用方法", askReview:"问 Trinorya", askNew:"新对话", askRecent:"最近的对话",
   askPh:"问关于爱情、事业、时机或你自己的问题……", askCtx:"使用我允许的个人信息", askNote:"AI 辅助的象征性指引。决定权始终在你。",
   mfEyebrow:"创造你的道路", mfTitle:"显化", mfSub:"有意识地生活，按自己的节奏成长。", mfToday:"今天", mfIntent:"意图", mfJournal:"日记", mfVision:"愿景板", mfReflect:"与 Trinorya 一起反思",
   dcEyebrow:"你的每日一卡", dcTap:"点击卡牌，揭晓今天的牌", dcClaim:"+10 Trinity 积分已领取", ritual:"我的每日仪式",
@@ -5051,6 +5056,17 @@ T.zht = Object.assign({}, T.en, toTrad(Object.fromEntries(Object.entries(T.zh).f
 /* Simplified words added later go through zhBoth so Traditional is always generated from them, never typed twice. */
 const zhBoth = o => { Object.assign(T.zh, o); Object.assign(T.zht, toTrad(o)); };
 zhBoth({touchPlanet:"轻触一颗星体", skyGestures:"星盘操作", discoverCard:"探索我的牌", birthDateHint:"需要出生日期", cardMeaning:"了解这张牌"});
+Object.assign(T.en, {hAddBirth:"Add my birth date", skyHintPc:"Drag to switch view · click a planet or line to learn more · use + and − to zoom"});
+Object.assign(T.th, {hAddBirth:"เพิ่มวันเกิดของฉัน", skyHintPc:"ลากเพื่อเปลี่ยนมุมมอง · คลิกดาวหรือเส้นเพื่อดูความหมาย · ใช้ + และ − เพื่อซูม"});
+zhBoth({hAddBirth:"添加我的出生日期", skyHintPc:"拖动切换视图 · 点击行星或连线了解更多 · 用 + 和 − 缩放"});
+$("#h-birthBtn").addEventListener("click", () => openGuestForm());
+Object.assign(T.en, {waterHead:"Background", waterMoving:"Moving water", waterCalm:"Calm background"});
+Object.assign(T.th, {waterHead:"พื้นหลัง", waterMoving:"ผิวน้ำเคลื่อนไหว", waterCalm:"พื้นหลังสงบ"});
+zhBoth({waterHead:"背景", waterMoving:"流动的水面", waterCalm:"平静背景"});
+function paintWater(){ const w = window.DTSkyWater; const g = $("#s-watergrp"); if(!g) return; g.hidden = !w; if(!w) return;
+  $$("#s-water button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "calm") === w.calm() ? "true" : "false")); }
+$$("#s-water button").forEach(b => b.addEventListener("click", () => { if(window.DTSkyWater){ DTSkyWater.setCalm(b.dataset.v === "calm"); paintWater(); } }));
+$("#setBtn").addEventListener("click", () => setTimeout(paintWater, 0));
 T.zht.dvIching = "易經"; T.zht.navAsk = "問 Trinorya";
 CARDS.forEach((c, i) => { c.role.zh = ["我是谁","我创造什么","我吸引什么"][i]; c.role.zht = ["我是誰","我創造什麼","我吸引什麼"][i]; });
 const LANGS = [["en","English"],["th","ไทย"],["zh","简体中文"],["zht","繁體中文"]];
@@ -5552,6 +5568,7 @@ function appendAssignmentReason(heading, body, id, role){
 function myPaintBar(){
   const bar = $(".samplebar"); if(!bar) return; const on = !!MYC.chart;
   bar.classList.toggle("mine", on);
+  const bb = $("#h-birthBtn"); if(bb) bb.hidden = on;
   const tg = bar.querySelector(".tag"), sh = bar.querySelector(".sb-short"), p = bar.querySelector("p");
   if(tg) tg.textContent = on ? t("myTag") : t(tg.dataset.i18n); if(sh) sh.textContent = on ? t("myBarShort") : t(sh.dataset.i18n); if(p) p.textContent = on ? t("myBarLong") : t(p.dataset.i18n);
   const ot = $("#o-tag"); if(ot) ot.textContent = on ? t("myTag") : t("hSample");
@@ -5664,7 +5681,7 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="library.js?v=3" defer></script>
 <script src="tools-text.js?v=1" defer></script>
 <script src="tools-text-zht.js?v=2" defer></script>
-<script src="tools.js?v=1" defer></script>
+<script src="tools.js?v=2" defer></script>
 <script src="tools-more-text.js?v=1" defer></script>
 <script src="tools-more-text-asia.js?v=1" defer></script>
 <script src="tools-more-text-zht.js?v=1" defer></script>

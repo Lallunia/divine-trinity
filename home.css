@@ -479,6 +479,7 @@
 .ask-m .ask-mg{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);font-size:12px}
 .ask-m[aria-pressed="true"]{color:var(--pearl);border-color:color-mix(in srgb,var(--acc) 70%,transparent);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .ask-m:disabled{opacity:.4;cursor:default}
+.ask-m.off{opacity:.62}.ask-m.off:hover{opacity:1}
 .ask .composer{width:100%}
 .ask .composer textarea{color:var(--pearl);outline:none;-webkit-user-select:text;user-select:text}
 .ask .composer .btn{flex:none}
@@ -1496,3 +1497,14 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 .hcard[aria-current="true"]:not(.locked) .hc-btn{outline:1px solid var(--opal);outline-offset:3px}
 .navbar .tab[aria-selected="true"]::after{display:block;content:"";width:18px;height:2px;background:var(--opal);border-radius:2px}
 @media (prefers-reduced-motion:reduce){.boot-mark img{animation:none!important}}
+
+/* Home: one clear first step for new visitors */
+.pill.primary{background:linear-gradient(180deg,#F3F6FA,#C8D1DC 60%,#AAB4C4);color:#141322;border-color:transparent;font-weight:600;box-shadow:0 6px 24px rgba(168,184,255,.25)}
+.pill.primary:hover{filter:brightness(1.05)}
+@media (max-width:899px){.h-ctas{flex-wrap:wrap!important}.h-ctas .pill.birth{flex:1 1 100%;max-width:340px}}
+/* the sample-data note is a quiet line, not a warning */
+.samplebar{border-style:solid;border-color:rgba(200,209,220,.14);background:rgba(10,11,22,.35)}
+.samplebar:not(.mine) > .tag{background:transparent;border:1px solid rgba(227,192,223,.45);color:#E3C0DF}
+/* same headline on phone and computer */
+.h-title .m{display:none}.h-title .d{display:inline}
+.pill[hidden]{display:none!important}

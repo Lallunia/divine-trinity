@@ -155,3 +155,6 @@
 .atl-card .bz-luck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .atl-card .bz-luck div{min-width:0}
 .prc-body > .pill{align-self:flex-start}
+
+.atl-groups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.atl-groups button{flex:0 1 auto}
