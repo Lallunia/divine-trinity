@@ -86,14 +86,12 @@ function cleanDraw(d: unknown): DrawCard[] {
   })).filter((c) => CARD_ID.test(c.id));
 }
 
-// Usage as reported by the agent API (numbers only, for checking the cost cap). Nothing personal.
-function numbersOnly(u: unknown, depth = 0): Record<string, unknown> | null {
-  if (!u || typeof u !== "object" || depth > 2) return null;
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(u as Record<string, unknown>)) {
-    if (typeof v === "number") out[k] = v; else if (v && typeof v === "object") out[k] = numbersOnly(v, depth + 1);
-  }
-  return out;
+// When the agent API reports no token usage, count a cautious estimate so the monthly cost cap still sees the answer:
+// UTF-8 bytes / 3 (about 1 token per Thai/Chinese character, over-counts English) plus the saved agent's own instructions.
+export const AGENT_OVERHEAD_TOKENS = 2500;
+export function estimateUsage(input: string, reply: unknown) {
+  const bytes = (s: string) => new TextEncoder().encode(s).length;
+  return { input_tokens: Math.ceil(bytes(input) / 3) + AGENT_OVERHEAD_TOKENS, output_tokens: Math.ceil(bytes(JSON.stringify(reply ?? "")) / 3) };
 }
 
 // Specialist helpers per request when the deployment does not set TRINORYA_MAX_SPECIALISTS (0 = off, at most 3).
@@ -264,21 +262,25 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
       console.error("Saved agent request failed", e instanceof Error ? e.message : "unknown");
     }
   }
+  // Recovery cannot know the exact text sent before, so it estimates from this request's input, which is the same.
+  const reported = result?.usage && (result.usage.input_tokens || result.usage.output_tokens) ? result.usage : null;
+  const usageSource = !result ? "none" : reported ? "reported" : "estimated";
+  const agentUsage = !result ? { input_tokens: 0, output_tokens: 0 } : reported || estimateUsage(agentInput, result.reply);
   const response = result ? {
     session_id:result.sessionId,
     answer:{overview:result.reply.answer, followups:result.reply.follow_up_questions, team_request_id:result.reply.team_request_id},
     draw:draw.map(c => ({card_id:c.id, title:title(c.id), position:c.pos || "", orientation:c.rev ? "reversed" : "upright"})),
     trace:{...traceOf(null,result.model), agent_id:AGENT_ID, session_id:result.sessionId, turn_id:result.turnId,
       text_deltas:result.textDeltas, credit_usage_id:begin.usage, skills:skillTrace, specialists:helperTrace,
-      agent_usage:numbersOnly(result.usage)},
+      agent_usage:{source:usageSource, counted:agentUsage, shape:result.usageShape || null}},
     usedProfile:!!birth,
   } : null;
   const record = result && response ? {response, session_id:result.sessionId, turn_id:result.turnId, q, methods, depth, mode,
     deck, spread, draw, answer:response.answer, usedProfile:!!birth, useProfile:!!body.useProfile,
     lang, request_id:id, tarot_ticket:ticket, cost:begin.cost} : null;
   // Helper tokens are added so the founder's monthly cost cap counts them. The visitor's price stays as approved.
-  const settlement = {p_user:uid, p_id:id, p_record:record, p_in:(result?.usage?.input_tokens || 0) + delegation.usage.input,
-    p_out:(result?.usage?.output_tokens || 0) + delegation.usage.output};
+  const settlement = {p_user:uid, p_id:id, p_record:record, p_in:agentUsage.input_tokens + delegation.usage.input,
+    p_out:agentUsage.output_tokens + delegation.usage.output};
   // Repeating settlement is safe after an ambiguous HTTP result. Never call the agent again here.
   for (let attempt=0; attempt<3; attempt++) {
     try {

@@ -132,7 +132,7 @@ test('a failing helper is dropped, usage is counted, notes are quoted as drafts'
   assert.ok(!notesBlock(d).includes('--- bazi'));
 });
 
-async function journey({methods, env = {}, q = 'How can I grow this year?'}) {
+async function journey({methods, env = {}, q = 'How can I grow this year?', usage = {input_tokens:1000,output_tokens:300}}) {
   const kb = await readFile(new URL('../../../trinorya/knowledge-v1.21.0.json', import.meta.url));
   const E = {OPENAI_API_KEY:'fixture', TRINORYA_KNOWLEDGE_URL:'https://fixture.invalid/kb', TRINORYA_KNOWLEDGE_SHA256:createHash('sha256').update(kb).digest('hex'), ...env};
   const seen = {chat:[], agentInput:null, settle:null};
@@ -143,10 +143,11 @@ async function journey({methods, env = {}, q = 'How can I grow this year?'}) {
       seen.chat.push(JSON.parse(opts.body));
       return Response.json({usage:{prompt_tokens:200,completion_tokens:80}, choices:[{message:{content:JSON.stringify({facts:['f'],interpretation:'helper view',limitations:[],used_entries:[]})}}]});
     }
+    if (!opts.method || opts.method === 'GET') { seen.turnReads = (seen.turnReads || 0) + 1; return Response.json({id:'turn_t', status:'completed'}); }
     seen.agentInput = JSON.parse(opts.body).input;
     const ev = [{type:'agent.session.created',session:{id:'sess_t',agent}}, {type:'agent.session.turn.created',turn:{id:'turn_t',subagent_id:null}},
       {type:'agent.session.turn.item.done',turn_id:'turn_t',item:{role:'assistant',phase:'final_answer',content:[{type:'output_text',text:JSON.stringify({answer:'A.',follow_up_questions:[],team_request_id:null})}]}},
-      {type:'agent.session.turn.completed',turn_id:'turn_t',turn:{id:'turn_t',usage:{input_tokens:1000,output_tokens:300}}}];
+      {type:'agent.session.turn.completed',turn_id:'turn_t',turn:usage ? {id:'turn_t',usage} : {id:'turn_t'}}];
     return new Response(ev.map(e => 'data: ' + JSON.stringify(e) + '\n\n').join(''), {headers:{'content-type':'text/event-stream'}});
   };
   const services = {currentUser:async()=>'u1', birthData:async()=>null, rpc:async(_e, fn, args) => {
@@ -182,4 +183,16 @@ test('live journey: single practice and switched-off helpers make no extra calls
   const off = await journey({methods:['tarot','bazi'], env:{TRINORYA_MAX_SPECIALISTS:'0'}});
   assert.equal(off.seen.chat.length, 0); assert.equal(off.json.trace.specialists.reason, 'off');
   assert.equal(off.seen.settle.p_in, 1000);
+});
+
+test('cost cap: an answer without reported usage is still counted, with a cautious estimate', async (t) => {
+  const real = globalThis.fetch; t.after(() => { globalThis.fetch = real; });
+  const {json, seen} = await journey({methods:['tarot'], usage:null});
+  assert.equal(seen.turnReads, 1, 'reads the stored turn once');
+  assert.equal(json.trace.agent_usage.source, 'estimated');
+  const bytes = new TextEncoder().encode(seen.agentInput.replace(/^Site consultation request [^\n]*\n/, '')).length;
+  assert.ok(seen.settle.p_in >= Math.ceil(bytes / 3) + 2500, 'input estimate ' + seen.settle.p_in);
+  assert.ok(seen.settle.p_out > 0);
+  const rep = await journey({methods:['tarot']});
+  assert.equal(rep.json.trace.agent_usage.source, 'reported'); assert.equal(rep.seen.settle.p_in, 1000);
 });

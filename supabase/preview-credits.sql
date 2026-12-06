@@ -285,7 +285,7 @@ end $$;
 
 create or replace function public.dt_journey_finish(p_user uuid,p_id uuid,p_record jsonb,p_in int,p_out int)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare r public.dt_journey_requests%rowtype; resp jsonb; w int;
+declare r public.dt_journey_requests%rowtype; resp jsonb; w int; s jsonb := public.trn_settings();
 begin
   perform public.dt_wallet_open(p_user);
   select * into r from public.dt_journey_requests where owner=p_user and id=p_id for update;
@@ -293,6 +293,13 @@ begin
   if r.state='done' then return jsonb_build_object('ok',true,'response',r.response); end if;
   if p_record is null then
     perform public.dt_journey_release(p_user,p_id);
+    -- The visitor is refunded, but tokens already spent (specialist helpers) still count toward the monthly cost cap.
+    if greatest(coalesce(p_in,0),0)+greatest(coalesce(p_out,0),0) > 0 then
+      update public.trn_usage set input_tokens=greatest(coalesce(p_in,0),0), output_tokens=greatest(coalesce(p_out,0),0),
+        cost_sek=(greatest(coalesce(p_in,0),0)*coalesce((s->>'priceInUsd')::numeric,0)
+          + greatest(coalesce(p_out,0),0)*coalesce((s->>'priceOutUsd')::numeric,0))/1000000*coalesce((s->>'usdSek')::numeric,11)
+        where id=r.usage_id;
+    end if;
     return jsonb_build_object('ok',true);
   end if;
   w:=public.dt_journey_reconcile(p_user);
