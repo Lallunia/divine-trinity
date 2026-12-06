@@ -1,6 +1,6 @@
 /* Divine Trinity · Sky Water
-   One shared background for every page: a still, dark water surface under a
-   starry sky. The stars (and the falling stars) are mirrored in the water,
+   One shared background for every page: the whole screen is still, dark
+   water seen from above. The starry sky (and its falling stars) is mirrored in it,
    and the water ripples where the mouse or a finger moves over it.
    Drop-in: <script src="skywater.js" defer></script>. No libraries.
    Falls back to the page's own CSS background if WebGL is missing. */
@@ -33,7 +33,7 @@
     "#endif",
     "#define NR 24",
     "#define NM 3",
-    "uniform vec2 uRes;uniform float uT;uniform float uH;uniform vec3 uMouse;",
+    "uniform vec2 uRes;uniform float uT;uniform vec3 uMouse;",
     "uniform vec4 uRip[NR];",   // world x, world z, start time, strength
     "uniform vec4 uMet[NM];",   // x0, y0 (sky units), start time, duration
     "uniform vec4 uMet2[NM];",  // dir x, dir y, length, brightness
@@ -63,61 +63,46 @@
     "  float glow=exp(-dot(v,v)/(.000012+w*w*3.));",
     "  col+=(vec3(.85,.88,1.)*core+vec3(.95,.9,1.)*glow)*fade*m2.w;}",
     " return col;}",
-    // the sky above the horizon; y measured upward from the horizon
-    "vec3 sky(vec2 q,float near){",
-    " float y=max(q.y,0.);",
-    " vec3 zen=vec3(.035,.047,.094);vec3 mid=vec3(.098,.098,.196);vec3 hor=vec3(.267,.204,.36);",
-    " vec3 c=mix(mid,zen,smoothstep(.0,.55,y));c=mix(hor,c,smoothstep(0.,.16,y));",
-    " c+=vec3(.63,.6,.86)*.10*exp(-y*14.);",                       // lavender glow on the horizon
+    // the night sky as the water mirrors it (seen from above, so no horizon)
+    "vec3 sky(vec2 q){",
+    " vec3 deep=vec3(.035,.047,.094);vec3 mid=vec3(.098,.098,.196);vec3 lav=vec3(.267,.204,.36);",
+    " float gl=exp(-dot(q-vec2(.35,.78),q-vec2(.35,.78))*2.2);",       // soft moon-haze in the water
+    " vec3 c=mix(deep,mid,.35+.4*gl);c+=lav*.28*gl;",
     " vec2 mq=vec2(q.x*.8+q.y*.55,q.y*.8-q.x*.5);",                   // tilted Milky Way band
-    " float band=exp(-pow((mq.y-.28+.08*sin(mq.x*2.1))*4.2,2.));",
+    " float band=exp(-pow((mq.y-.28+.08*sin(mq.x*2.1))*3.4,2.));",
     " float neb=fbm(mq*vec2(3.,7.)+vec2(uT*.004,0.));",
-    " c+=band*(.35+.9*neb*neb)*vec3(.20,.20,.34)*.55;",
-    " c+=band*fbm(q*9.+4.)*vec3(.22,.14,.28)*.18;",
-    " vec3 s=stars(q,34.,.09,2.2,1.25)+stars(q+.37,90.,.11,1.45,.9)+stars(q+.71,210.,.10,1.0,.45);",
-    " s*=smoothstep(0.,.05,y);",                                      // stars fade into the horizon haze
-    " c+=s*near;",
+    " c+=band*(.35+.9*neb*neb)*vec3(.20,.20,.34)*.5;",
+    " c+=band*fbm(q*9.+4.)*vec3(.22,.14,.28)*.16;",
+    " c+=stars(q,34.,.09,2.2,1.2)+stars(q+.37,90.,.11,1.45,.85)+stars(q+.71,210.,.10,1.0,.42);",
     " c+=meteor(q);",
     " return c;}",
     "void main(){",
     " vec2 fc=gl_FragCoord.xy;float asp=uRes.x/uRes.y;",
-    " vec2 uv=fc/uRes.y;float H=uH;float cx=asp*.5;",
+    " vec2 uv=fc/uRes.y;float cx=asp*.5;",
+    " vec2 w=vec2(uv.x-cx,uv.y);",                                    // the water plane, seen from above
     " vec2 mp=uMouse.xy/uRes.y;",
-    " vec3 col;",
-    " if(uv.y>=H){",
-    "  vec2 q=vec2(uv.x-cx,uv.y-H);",
-    "  float md=length(uv-mp);float near=1.+uMouse.z*1.2*exp(-md*md*90.);", // stars brighten near the cursor
-    "  col=sky(q,near);",
-    " }else{",
-    "  float d=H-uv.y;float z=H/max(d,.0015);",                     // depth of this water pixel
-    "  vec2 w=vec2((uv.x-cx)*z,z);",
     // slow swell + small waves (gradient only)
-    "  vec2 gr=vec2(0.);",
-    "  gr+=vec2(.30,1.)*cos(w.x*3.+w.y*10.-uT*.55)*.0045;",
-    "  gr+=vec2(-.7,.8)*cos(-w.x*7.+w.y*17.+uT*.8)*.0028;",
-    "  gr+=vec2(.9,.4)*cos(w.x*13.+w.y*5.-uT*1.1)*.0016;",
-    "  gr+=vec2(.2,1.)*cos(w.x*2.+w.y*31.+uT*1.4)*.0012;",
-    "  float crest=0.;",
-    "  for(int i=0;i<NR;i++){vec4 r=uRip[i];if(r.w<=0.)continue;",
-    "   float age=uT-r.z;if(age<0.||age>6.)continue;",
-    "   vec2 dv=w-r.xy;float rr=length(dv)+1e-4;",
-    "   float front=age*.32;float x=rr-front;",
-    "   float env=exp(-x*x/(.0016+age*.006))*exp(-age*.75)*r.w;",
-    "   env*=smoothstep(0.,.05,rr+.02);",
-    "   float k=95.;float s=sin(k*x);",
-    "   gr+=dv/rr*(-k*s*env*.0011);crest+=cos(k*x)*env;}",
-    "  float fz=1./(1.+z*.9);",                                       // distant water: smaller distortion
-    "  vec2 off=vec2(gr.x*.8,gr.y)*fz*.9;",
-    "  vec2 rq=vec2(uv.x-cx+off.x,d+off.y*1.4);",                      // mirror about the horizon
-    "  float fres=mix(.42,.95,exp(-d*7.));",                          // brighter mirror near the horizon
-    "  col=sky(rq,1.)*fres;",
-    "  col=mix(vec3(.010,.013,.034),col,.85);",
-    "  col+=vec3(.62,.6,.95)*(max(crest,0.)*.15+abs(crest)*.04)*fz;",                // moonlit ripple crests
-    "  float md=length(uv-mp);col+=vec3(.5,.48,.8)*.05*uMouse.z*exp(-md*md*60.);",
-    "  col*=1.-.35*smoothstep(.0,H,d);",                              // darker toward the viewer
-    " }",
-    " float hl=exp(-pow((uv.y-H)*uRes.y/2.5,2.));col+=vec3(.75,.7,.95)*hl*.10;", // thin horizon line
-    " vec2 vg=fc/uRes-.5;col*=1.-.35*dot(vg,vg);",
+    " vec2 gr=vec2(0.);",
+    " gr+=vec2(.30,1.)*cos(w.x*4.+w.y*9.-uT*.45)*.0035;",
+    " gr+=vec2(-.7,.8)*cos(-w.x*9.+w.y*13.+uT*.7)*.0022;",
+    " gr+=vec2(.9,.4)*cos(w.x*15.+w.y*6.-uT*.95)*.0013;",
+    " gr+=vec2(.2,1.)*cos(w.x*3.+w.y*27.+uT*1.2)*.0009;",
+    " float crest=0.;",
+    " for(int i=0;i<NR;i++){vec4 r=uRip[i];if(r.w<=0.)continue;",
+    "  float age=uT-r.z;if(age<0.||age>6.)continue;",
+    "  vec2 dv=w-r.xy;float rr=length(dv)+1e-4;",
+    "  float front=age*.16;float x=rr-front;",
+    "  float env=exp(-x*x/(.0005+age*.0022))*exp(-age*.7)*r.w;",
+    "  env*=smoothstep(0.,.025,rr+.01);",
+    "  float k=170.;float s=sin(k*x);",
+    "  gr+=dv/rr*(-k*s*env*.00045);crest+=cos(k*x)*env;}",
+    " vec2 rq=w+gr*1.1;",
+    " vec3 col=sky(rq)*.88;",
+    " col=mix(vec3(.010,.013,.034),col,.88);",
+    " col+=vec3(.62,.6,.95)*(max(crest,0.)*.09+abs(crest)*.025);",      // moonlit ripple crests
+    " col+=vec3(.42,.42,.7)*max(0.,gr.x+gr.y)*.9;",                    // soft sheen on the swell
+    " float md=length(uv-mp);col+=vec3(.5,.48,.8)*.045*uMouse.z*exp(-md*md*70.);",
+    " vec2 vg=fc/uRes-.5;col*=1.-.45*dot(vg,vg);",
     " col+=(h21(fc+fract(uT))-.5)/255.;",                             // dither, no banding
     " gl_FragColor=vec4(col,1.);}"
   ].join("\n");
@@ -133,32 +118,28 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   function U(n) { return gl.getUniformLocation(pr, n); }
-  var uRes = U("uRes"), uT = U("uT"), uH = U("uH"), uMouse = U("uMouse"), uRip = U("uRip"), uMet = U("uMet"), uMet2 = U("uMet2");
+  var uRes = U("uRes"), uT = U("uT"), uMouse = U("uMouse"), uRip = U("uRip"), uMet = U("uMet"), uMet2 = U("uMet2");
 
   /* ---- state ---- */
   var NR = 24, NM = 3;
   var rip = new Float32Array(NR * 4), ri = 0;
   var met = new Float32Array(NM * 4), met2 = new Float32Array(NM * 4), mi = 0;
-  var W = 0, Hpx = 0, scale = 1, horizon = 0.56; // horizon height from the bottom, as a share of the screen height
+  var W = 0, Hpx = 0, scale = 1;
   var t0 = performance.now(), now = 0;
   var mouse = { x: -1e4, y: -1e4, on: 0, target: 0, lx: -1e4, ly: -1e4, lt: 0 };
 
-  function horizonFor() { return innerWidth < 700 ? 0.6 : 0.56; } // water fills the lower ~44%
   function size() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var base = innerWidth < 700 ? 0.75 : 1;
     W = Math.max(1, Math.round(innerWidth * dpr * base * scale));
     Hpx = Math.max(1, Math.round(innerHeight * dpr * base * scale));
     cv.width = W; cv.height = Hpx; gl.viewport(0, 0, W, Hpx);
-    horizon = horizonFor();
   }
 
-  /* screen point (CSS px) → water world position, or null if it is sky */
+  /* screen point (CSS px) → water world position, (the whole screen is water) */
   function toWorld(px, py) {
-    var uvx = px / innerHeight, uvy = 1 - py / innerHeight;
-    var d = horizon - uvy; if (d <= 0.004) return null;
-    var z = horizon / d, cx = (innerWidth / innerHeight) * 0.5;
-    return [(uvx - cx) * z, z];
+    var cx = (innerWidth / innerHeight) * 0.5;
+    return [px / innerHeight - cx, 1 - py / innerHeight];
   }
   function addRipple(px, py, strength) {
     var w = toWorld(px, py); if (!w) return;
@@ -166,8 +147,8 @@
     ri = (ri + 1) % NR;
   }
   function addMeteor() {
-    var asp = innerWidth / innerHeight, sky = 1 - horizon;
-    var x0 = (Math.random() - 0.5) * asp * 0.9, y0 = sky * (0.55 + Math.random() * 0.4);
+    var asp = innerWidth / innerHeight;
+    var x0 = (Math.random() - 0.5) * asp * 0.9, y0 = 0.45 + Math.random() * 0.5;
     var ang = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.5); // falling left or right
     var dx = Math.sin(ang), dy = -Math.cos(ang) * 0.75; var l = Math.hypot(dx, dy); dx /= l; dy /= l;
     var k = mi * 4;
@@ -204,15 +185,13 @@
 
     if (!reduce.matches && now > nextMeteor) { addMeteor(); nextMeteor = now + 2.5 + Math.random() * 5; }
     if (now > nextDrop) { // a quiet drop now and then, so the water lives on phones too
-      var asp = innerWidth, y = innerHeight * (1 - horizon) + Math.random() * innerHeight * horizon * 0.95;
-      addRipple(Math.random() * asp, y + 4, 0.5 + Math.random() * 0.4);
+      addRipple(Math.random() * innerWidth, Math.random() * innerHeight, 0.5 + Math.random() * 0.4);
       nextDrop = now + 2.2 + Math.random() * 3.5;
     }
     mouse.on += (mouse.target - mouse.on) * Math.min(1, dt * 4);
 
     gl.uniform2f(uRes, W, Hpx);
     gl.uniform1f(uT, now);
-    gl.uniform1f(uH, horizon);
     var sx = W / innerWidth;
     gl.uniform3f(uMouse, mouse.x * sx, Hpx - mouse.y * sx, mouse.on);
     gl.uniform4fv(uRip, rip); gl.uniform4fv(uMet, met); gl.uniform4fv(uMet2, met2);
