@@ -71,7 +71,7 @@
     try{
       r = await fetch(fnUrl, {method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer " + tok, "apikey":cfg.key},
         body:JSON.stringify({q:o.q, methods:o.methods, depth:o.depth, lang:o.lang, useProfile:!!o.useProfile, session_id:o.session_id || null,
-          mode:o.mode || "ask", draw:o.draw || [], spread:o.spread || "", deck:o.deck || "", chart:o.chart || null, context:o.context || "",
+          mode:o.mode || "ask", draw:o.draw || [], spread:o.spread || "", deck:o.deck || "", chart:o.chart || null, calcs:o.calcs || null, context:o.context || "",
           profile_fields:o.profile_fields || [], request_id:o.request_id, approved_cost:o.approved_cost, approved_daily:o.approved_daily, tarot_ticket:o.tarot_ticket || null})});
       j = await r.json().catch(() => null);
     }catch(e){ return {fallback:"failed"}; }

@@ -43,6 +43,25 @@ function decodeReply(text: string) {
   }
   return reply;
 }
+/** Token counts in the shapes the API may use. Null when the API reports none. */
+export function usageOf(x: any): { input_tokens: number; output_tokens: number } | null {
+  const u = x?.usage ?? x?.metrics?.usage ?? null;
+  if (!u || typeof u !== "object") return null;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
+  const i = n(u.input_tokens) ?? n(u.prompt_tokens) ?? n(u.input?.tokens);
+  const o = n(u.output_tokens) ?? n(u.completion_tokens) ?? n(u.output?.tokens);
+  if (i === null && o === null) return null;
+  return { input_tokens: i ?? 0, output_tokens: o ?? 0 };
+}
+/** Key names and numbers only (no text), to see where the API puts usage. */
+export function shapeOf(x: unknown, depth = 0): unknown {
+  if (x === null || x === undefined) return null;
+  if (typeof x === "number" || typeof x === "boolean") return x;
+  if (typeof x === "string") return "str";
+  if (Array.isArray(x)) return depth > 2 ? "arr" : x.slice(0, 2).map((v) => shapeOf(v, depth + 1));
+  if (typeof x === "object" && depth <= 3) return Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([k, v]) => [k, shapeOf(v, depth + 1)]));
+  return "obj";
+}
 const headersFor = (key: string) => ({
   Authorization: `Bearer ${key}`, "OpenAI-Project": PROJECT_ID,
   "OpenAI-Beta": "agents=v1", "Content-Type": "application/json",
@@ -85,7 +104,7 @@ export async function recoverAgent(key: string, owner: string, sessionId: string
     if(final){
       const text = final.content.filter((p: any) => p.type === "output_text").map((p: any) => p.text).join("");
       const reply = decodeReply(text);
-      return {state:"done" as const, result:{sessionId,turnId,model:state.agent.model,reply,textDeltas:0,usage:turn.usage}};
+      return {state:"done" as const, result:{sessionId,turnId,model:state.agent.model,reply,textDeltas:0,usage:usageOf(turn),usageShape:{stored:shapeOf(turn)}}};
     }
     const next = page.has_more ? page.last_id : "";
     if(next && next === after) throw Error("invalid_cursor");
@@ -176,7 +195,15 @@ export async function askAgent(key: string, owner: string, existing: string | nu
       if (event.type === "agent.session.turn.completed") {
         if(!sessionId) throw Error("missing_session_id");
         const reply = decodeReply(finalText);
-        return { sessionId, turnId, model, reply, textDeltas, usage: event.turn.usage };
+        // Usage is needed for the founder's monthly cost cap. Take it from the event, else read the stored turn once.
+        let usage = usageOf(event.turn) || usageOf(event);
+        let stored: any = null;
+        if (!usage) {
+          stored = await fetch(sessions + "/" + encodeURIComponent(sessionId) + "/turns/" + encodeURIComponent(turnId!),
+            { headers, signal: AbortSignal.timeout(4000) }).then((r) => r.ok ? r.json() : null).catch(() => null);
+          usage = usageOf(stored);
+        }
+        return { sessionId, turnId, model, reply, textDeltas, usage, usageShape: { event: shapeOf(event), stored: shapeOf(stored) } };
       }
     }
     throw new Error("incomplete_turn");

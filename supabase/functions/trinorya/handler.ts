@@ -5,6 +5,7 @@
 // and the response carries a trace with the knowledge version and the entry ids that were supplied.
 
 import { loadKB, retrieve, type DrawCard } from "./knowledge.ts";
+import { checkChart, selectSkills, skillBlock } from "./skills.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -159,6 +160,8 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const chart = body?.chart && typeof body.chart === "object" ? body.chart : null;
   const context = clip(body?.context, 600);
 
+  const chartCheck = checkChart(chart);
+  const sel = selectSkills({ q, methods, mode, depth, followup: history.length > 0, draw, chart, birth });
   const R = retrieve(kbx, { q, history, methods, mode, draw, spread, chart });
   const kb = kbx.kb;
   const title = (id: string) => kb.cards.find((c) => c.id === id)?.name || id;
@@ -177,6 +180,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     `Today's date: ${new Date().toISOString().slice(0, 10)}`,
     history.length ? `Earlier in this conversation (oldest first):\n${history.map((t: any) => `Person: ${t.q}\nTrinorya: ${t.a}`).join("\n")}` : "",
     R.text,
+    skillBlock(sel, chartCheck),
   ].filter(Boolean).join("\n\n");
 
   const traceOf = (answer: any, model: string) => ({
@@ -185,6 +189,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     entries_used_by_model: Array.isArray(answer?.used_entries) ? answer.used_entries.filter((x: unknown) => typeof x === "string" && (kb.entries[x as string] || R.answers.includes(x as string))).slice(0, 20) : [],
     public_sources_supplied: R.sourcesUsed, cards_named_in_text: R.detectedCards,
     draw_sent: draw.map((c) => ({ id: c.id, rev: c.rev, pos: c.pos })), chart_sent: !!chart, mode, model,
+    skills: { pack_version: sel.plan.registry_version, selected: sel.versions, intent: sel.intent, mentioned_only: sel.mentionedOnly, limitations: sel.limitations, chart_check: chartCheck },
   });
   // Dry run (testing): shows exactly what Trinorya would receive. No AI call, no credits.
   if (dryRun) return json({ dry_run: true, trace: traceOf(null, "none"), prompt: user }, 200, h);
