@@ -1,0 +1,58 @@
+import json, sys, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'runtime'))
+from router import plan
+
+class RoutingTests(unittest.TestCase):
+    def test_tarot_default(self):
+        p=plan({'methods':['tarot'],'mode':'reading'})
+        self.assertIn('trinorya-tarot',p['skills']); self.assertNotIn('trinorya-bazi',p['skills']); self.assertEqual(p['status'],'ready')
+    def test_combination_requires_explicit_consent(self):
+        p=plan({'methods':['tarot','bazi'],'mode':'reading'})
+        self.assertEqual(p['status'],'needs_combination_consent'); self.assertEqual(p['subagents'],[])
+    def test_authorized_complex_can_delegate(self):
+        p=plan({'methods':['tarot','bazi'],'mode':'reading','combined_consent':True,'complexity':'high','subagents_allowed':True,'max_subagents':2,'delegation_budget':2})
+        self.assertIn('trinorya-cross-system',p['skills']); self.assertEqual(len(p['subagents']),2)
+    def test_simple_does_not_delegate(self):
+        p=plan({'methods':['tarot'],'mode':'reading','subagents_allowed':True,'max_subagents':3,'delegation_budget':3})
+        self.assertEqual(p['subagents'],[])
+    def test_no_budget_no_delegation(self):
+        p=plan({'methods':['western-astrology'],'complexity':'high','subagents_allowed':True,'max_subagents':3,'delegation_budget':0})
+        self.assertEqual(p['subagents'],[])
+    def test_no_unapproved_extra_draw_or_charge(self):
+        for extra in ({'extra_draw_requested':True},{'charge_required':True}):
+            p=plan({'methods':['tarot'],**extra}); self.assertEqual(p['status'],'needs_scope_consent'); self.assertEqual(p['subagents'],[])
+    def test_personal_trinity_is_defined_exception(self):
+        p=plan({'mode':'personal-trinity','methods':['tarot','western-astrology']})
+        self.assertEqual(p['status'],'ready'); self.assertIn('trinorya-personal-trinity',p['skills']); self.assertNotIn('trinorya-cross-system',p['skills'])
+    def test_unsupported_method(self):
+        self.assertEqual(plan({'methods':['invented']})['status'],'unsupported_method')
+    def test_unknown_birth_time_requires_validation(self):
+        p=plan({'methods':['western-astrology'],'birth_time_known':False}); self.assertIn('trinorya-astronomy-time',p['skills']); self.assertIn('birth_time_dependent_features_unavailable',p['limitations'])
+    def test_photo_and_followup(self):
+        p=plan({'methods':['oracle'],'image_present':True,'mode':'followup'}); self.assertIn('trinorya-card-vision',p['skills']); self.assertIn('trinorya-continuation',p['skills'])
+    def test_high_stakes_bypass(self):
+        p=plan({'methods':['tarot'],'high_stakes':True,'complexity':'high','subagents_allowed':True,'max_subagents':4,'delegation_budget':4}); self.assertEqual(p['status'],'grounded_support_only'); self.assertEqual(p['subagents'],[])
+    def test_comparison_is_not_combination(self):
+        p=plan({'methods':['tarot','bazi'],'mode':'comparison'}); self.assertEqual(p['status'],'ready'); self.assertNotIn('trinorya-cross-system',p['skills'])
+    def test_string_false_does_not_authorize(self):
+        p=plan({'methods':['tarot','bazi'],'combined_consent':'false'}); self.assertEqual(p['status'],'needs_combination_consent')
+    def test_registry_and_paths(self):
+        r=json.loads((ROOT/'registry.json').read_text()); ids={x['id'] for x in r['skills']}; self.assertEqual(len(ids),len(r['skills']))
+        for x in r['skills']:
+            path=ROOT/x['path']; self.assertTrue(path.is_file()); self.assertIn('name: '+x['id']+'\n',path.read_text()); self.assertIn('description: Use when',path.read_text())
+        self.assertTrue(set(r['methods'].values())<=ids)
+    def test_invalid_budget_values(self):
+        p=plan({'methods':['tarot'],'complexity':'high','subagents_allowed':True,'max_subagents':True,'delegation_budget':'5'}); self.assertEqual(p['subagents'],[])
+    def test_auto_routes_from_explicit_method_words(self):
+        p=plan({'text':'Please read my tarot cards'}); self.assertEqual(p['status'],'ready'); self.assertIn('trinorya-tarot',p['skills'])
+    def test_ambiguous_request_does_not_guess(self):
+        self.assertEqual(plan({'text':'What does my future look like?'})['status'],'needs_method')
+    def test_approved_extra_draw_separate_from_credit(self):
+        p=plan({'methods':['tarot'],'extra_draw_requested':True,'extra_draw_consent':True,'charge_required':True}); self.assertEqual(p['status'],'needs_scope_consent')
+    def test_invalid_mode_returns_status(self):
+        self.assertEqual(plan({'mode':[], 'methods':['tarot']})['status'],'unsupported_mode')
+    def test_related_western_techniques_are_not_cross_system(self):
+        p=plan({'methods':['western-astrology','predictive-astrology']}); self.assertEqual(p['status'],'ready'); self.assertNotIn('trinorya-cross-system',p['skills'])
+if __name__=='__main__': unittest.main()

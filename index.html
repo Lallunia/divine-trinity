@@ -3094,6 +3094,7 @@ function currentProfileScope(methods){
   const fields = DTReadingHistory.consentFields(birth, $("#ask-ctx").checked, methods);
   const sameChart = fields.length && MYC.birth && fields.every(k => String(MYC.birth[k]) === String(birth[k]));
   const chart = sameChart ? trnChart(methods) : null;
+  const calcs = sameChart ? trnCalcs(methods) : null;
   let label = readingText("No new profile details will be shared.", "จะไม่ส่งข้อมูลโปรไฟล์เพิ่มเติม", "不会分享新的个人资料。", "不會分享新的個人資料。");
   if($("#ask-ctx").checked && !birth){
     label = readingText("No saved birth profile is available to share.", "ไม่มีข้อมูลเกิดที่บันทึกไว้สำหรับการแบ่งปัน", "没有可分享的已保存出生资料。", "沒有可分享的已儲存出生資料。");
@@ -3107,9 +3108,10 @@ function currentProfileScope(methods){
     };
     const list = [...new Set(fields.map(k => labels[k] || k))];
     if(chart) list.push(readingText("calculated chart placements","ตำแหน่งดาวที่คำนวณแล้ว","已计算的星位","已計算的星位"));
+    if(calcs) list.push(readingText("calculated BaZi pillars","เสาปาจื้อที่คำนวณแล้ว","已计算的八字四柱","已計算的八字四柱"));
     label = readingText("From your saved birth profile","จากข้อมูลเกิดที่คุณบันทึกไว้","来自已保存的出生资料","來自已儲存的出生資料") + " · " + list.join(", ");
   }
-  return {fields, chart, label};
+  return {fields, chart, calcs, label};
 }
 function costText(n){
   if(S.lang === "en") return n + (n === 1 ? " credit" : " credits");
@@ -3135,7 +3137,7 @@ function scopeCard(q){
   const c = el("div", "ask-scope"); c.dataset.askDraft = ""; c.appendChild(el("div", "h-eyebrow", t("askScope")));
   const profile = currentProfileScope(ms);
   const intent = {request_id:crypto.randomUUID(), q, methods:ms, depth:ASKS.depth, lang:S.lang, mode:ASKT.mode,
-    useProfile:!!profile.fields.length, profile_fields:profile.fields, chart:profile.chart, session_id:ASKT.sessionId,
+    useProfile:!!profile.fields.length, profile_fields:profile.fields, chart:profile.chart, calcs:profile.calcs, session_id:ASKT.sessionId,
     draw:ASKT.draw, deck:ASKT.deck, spread:ASKT.spread, tarot_ticket:ASKT.ticket};
   const dl = el("dl");
   const add = (k, node) => { dl.append(el("dt", null, k)); const dd = el("dd"); typeof node === "string" ? dd.textContent = node : dd.appendChild(node); dl.appendChild(dd); };
@@ -3201,6 +3203,18 @@ document.addEventListener("dt-profile", askCredits);
 
 /* The verified chart for Western questions: positions from natal.js, never guessed. Unknown birth time → no Ascendant,
    no houses, and a Moon that changes sign during the day is marked uncertain with both signs. */
+/* BaZi pillars from the site's own calculator (astrotools.js DTBazi), checked again on the server. No luck pillars (needs sex). */
+function trnCalcs(ms){
+  const ch = MYC.chart, b = MYC.birth;
+  if(!ch || !b || !ms.includes("bazi") || !$("#ask-ctx").checked || !window.DTBazi) return null;
+  try{
+    const r = DTBazi.bazi({...b, tz:ch.tz, tmode:ch.timeKnown ? b.tmode : "unknown"}, {});
+    const gz = p => p ? p.stem + p.branch : null;
+    const counts = {}; DTBazi.ELEMENTS.forEach((e, i) => counts[e] = r.count[i]);
+    return {bazi:{time_known:!!r.timeKnown, pillars:{year:gz(r.pillars.year), month:gz(r.pillars.month), day:gz(r.pillars.day), hour:gz(r.pillars.hour)},
+      day_master:DTBazi.STEMS[r.dm], day_master_element:DTBazi.ELEMENTS[r.dmEl], element_counts:counts}};
+  }catch(e){ return null; }
+}
 function trnChart(ms){
   const ch = MYC.chart, b = MYC.birth; if(!ch || !ms.includes("western") || !$("#ask-ctx").checked) return null;
   const SG = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
