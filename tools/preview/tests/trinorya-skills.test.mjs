@@ -39,12 +39,12 @@ const CASES = [
 ];
 test('TypeScript planner gives the same plan as the pack\'s Python router', () => {
   const py = `import json,sys\nsys.path.insert(0,sys.argv[1])\nfrom router import plan\nprint(json.dumps([plan(c) for c in json.load(sys.stdin)]))`;
-  const out = JSON.parse(execFileSync('python3', ['-I', '-c', py, root + 'ai/trinorya/runtime'], {input: JSON.stringify(CASES)}).toString());
+  const out = JSON.parse(execFileSync('python3', ['-I', '-B', '-c', py, root + 'ai/trinorya/runtime'], {input: JSON.stringify(CASES)}).toString());
   CASES.forEach((c, i) => assert.deepEqual(plan(c), out[i], JSON.stringify(c)));
 });
 
 test('pack Python tests pass', () => {
-  execFileSync('python3', ['-I', '-m', 'unittest', 'discover', '-s', 'tests'], {cwd: root + 'ai/trinorya', stdio: 'pipe'});
+  execFileSync('python3', ['-I', '-B', '-m', 'unittest', 'discover', '-s', 'tests'], {cwd: root + 'ai/trinorya', stdio: 'pipe'});
 });
 
 const base = {mode:'ask', depth:'std', followup:false, draw:[], chart:null, birth:null};
