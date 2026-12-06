@@ -31,10 +31,9 @@
     "#else",
     "precision mediump float;",
     "#endif",
-    "#define NR 24",
-    "#define NM 3",
+        "#define NM 3",
     "uniform vec2 uRes;uniform float uT;uniform vec3 uMouse;",
-    "uniform vec4 uRip[NR];",   // world x, world z, start time, strength
+    "uniform sampler2D uWave;uniform vec2 uGrid;uniform vec2 uTS;uniform vec2 uTO;",   // world x, world z, start time, strength
     "uniform vec4 uMet[NM];",   // x0, y0 (sky units), start time, duration
     "uniform vec4 uMet2[NM];",  // dir x, dir y, length, brightness
     "float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
@@ -87,19 +86,19 @@
     " gr+=vec2(-.7,.8)*cos(-w.x*9.+w.y*13.+uT*.7)*.0022;",
     " gr+=vec2(.9,.4)*cos(w.x*15.+w.y*6.-uT*.95)*.0013;",
     " gr+=vec2(.2,1.)*cos(w.x*3.+w.y*27.+uT*1.2)*.0009;",
-    " float crest=0.;",
-    " for(int i=0;i<NR;i++){vec4 r=uRip[i];if(r.w<=0.)continue;",
-    "  float age=uT-r.z;if(age<0.||age>6.)continue;",
-    "  vec2 dv=w-r.xy;float rr=length(dv)+1e-4;",
-    "  float front=age*.16;float x=rr-front;",
-    "  float env=exp(-x*x/(.0005+age*.0022))*exp(-age*.7)*r.w;",
-    "  env*=smoothstep(0.,.025,rr+.01);",
-    "  float k=170.;float s=sin(k*x);",
-    "  gr+=dv/rr*(-k*s*env*.00045);crest+=cos(k*x)*env;}",
+    // the cursor's wake: a real wave simulation, sampled from a small texture
+    " vec2 tu=(fc/uRes)*uTS+uTO;vec2 e=uGrid;",
+    " float hL=texture2D(uWave,tu-vec2(e.x,0.)).r,hR=texture2D(uWave,tu+vec2(e.x,0.)).r;",
+    " float hD=texture2D(uWave,tu-vec2(0.,e.y)).r,hU=texture2D(uWave,tu+vec2(0.,e.y)).r;",
+    " vec2 wg=vec2(hR-hL,hU-hD)*2.;",                                // slope of the wake
+    " float hc=texture2D(uWave,tu).r-.5;",
+    " gr+=wg*.22;",
     " vec2 rq=w+gr*1.1;",
     " vec3 col=sky(rq)*.88;",
     " col=mix(vec3(.010,.013,.034),col,.88);",
-    " col+=vec3(.62,.6,.95)*(max(crest,0.)*.09+abs(crest)*.025);",      // moonlit ripple crests
+    " float lit=dot(wg,normalize(vec2(-.45,.9)));",                    // light from the moon-haze
+    " col+=vec3(.66,.64,1.)*max(lit,0.)*1.0+vec3(.03,.03,.07)*min(lit,0.)*3.;",
+    " col+=vec3(.5,.5,.85)*abs(hc)*.06;",
     " col+=vec3(.42,.42,.7)*max(0.,gr.x+gr.y)*.9;",                    // soft sheen on the swell
     " float md=length(uv-mp);col+=vec3(.5,.48,.8)*.045*uMouse.z*exp(-md*md*70.);",
     " vec2 vg=fc/uRes-.5;col*=1.-.45*dot(vg,vg);",
@@ -118,11 +117,43 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   function U(n) { return gl.getUniformLocation(pr, n); }
-  var uRes = U("uRes"), uT = U("uT"), uMouse = U("uMouse"), uRip = U("uRip"), uMet = U("uMet"), uMet2 = U("uMet2");
+  var uRes = U("uRes"), uT = U("uT"), uMouse = U("uMouse"), uWave = U("uWave"), uGrid = U("uGrid"), uTS = U("uTS"), uTO = U("uTO"), uMet = U("uMet"), uMet2 = U("uMet2");
 
   /* ---- state ---- */
-  var NR = 24, NM = 3;
-  var rip = new Float32Array(NR * 4), ri = 0;
+  var NM = 3;
+  /* the wave simulation: a small grid, two height buffers, damped wave equation */
+  var GW = 0, GH = 0, cell = 8, hA = null, hB = null, px8 = null;
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  function makeGrid() {
+    cell = Math.max(3.5, Math.max(innerWidth, innerHeight) / 300);
+    var nw = Math.ceil(innerWidth / cell) + 2, nh = Math.ceil(innerHeight / cell) + 2;
+    if (nw === GW && nh === GH) return;
+    GW = nw; GH = nh; hA = new Float32Array(GW * GH); hB = new Float32Array(GW * GH); px8 = new Uint8Array(GW * GH);
+  }
+  function step() { // hB = next(hA, hB): classic ripple tank
+    for (var y = 1; y < GH - 1; y++) { var r = y * GW;
+      for (var x = 1; x < GW - 1; x++) { var i = r + x;
+        var v = (hA[i - 1] + hA[i + 1] + hA[i - GW] + hA[i + GW]) * 0.5 - hB[i];
+        hB[i] = v * 0.988;
+      } }
+    var t = hA; hA = hB; hB = t;
+  }
+  /* push the water down softly around a point (CSS px) */
+  function poke(px, py, amount, radius) {
+    if (!hA) return;
+    var gx = px / cell + 1, gy = (innerHeight - py) / cell + 1, R = Math.ceil(radius * 2);
+    for (var y = Math.max(1, Math.floor(gy - R)); y <= Math.min(GH - 2, Math.ceil(gy + R)); y++)
+      for (var x = Math.max(1, Math.floor(gx - R)); x <= Math.min(GW - 2, Math.ceil(gx + R)); x++) {
+        var d2 = ((x - gx) * (x - gx) + (y - gy) * (y - gy)) / (radius * radius);
+        if (d2 < 4) hA[y * GW + x] -= amount * Math.exp(-d2);
+      }
+  }
   var met = new Float32Array(NM * 4), met2 = new Float32Array(NM * 4), mi = 0;
   var W = 0, Hpx = 0, scale = 1;
   var t0 = performance.now(), now = 0;
@@ -134,18 +165,10 @@
     W = Math.max(1, Math.round(innerWidth * dpr * base * scale));
     Hpx = Math.max(1, Math.round(innerHeight * dpr * base * scale));
     cv.width = W; cv.height = Hpx; gl.viewport(0, 0, W, Hpx);
+    makeGrid();
   }
 
-  /* screen point (CSS px) → water world position, (the whole screen is water) */
-  function toWorld(px, py) {
-    var cx = (innerWidth / innerHeight) * 0.5;
-    return [px / innerHeight - cx, 1 - py / innerHeight];
-  }
-  function addRipple(px, py, strength) {
-    var w = toWorld(px, py); if (!w) return;
-    var k = ri * 4; rip[k] = w[0]; rip[k + 1] = w[1]; rip[k + 2] = now; rip[k + 3] = strength;
-    ri = (ri + 1) % NR;
-  }
+  function addRipple(px, py, strength) { poke(px, py, strength * 2.2, 1.2 + strength * 0.5); }
   function addMeteor() {
     var asp = innerWidth / innerHeight;
     var x0 = (Math.random() - 0.5) * asp * 0.9, y0 = 0.45 + Math.random() * 0.5;
@@ -160,12 +183,12 @@
   /* ---- input: the cursor (or a finger) touches the water ---- */
   function move(x, y, isTouch) {
     mouse.x = x; mouse.y = y; mouse.target = 1;
-    var dx = x - mouse.lx, dy = y - mouse.ly, dist = Math.hypot(dx, dy), dt = now - mouse.lt;
-    if (dist > (isTouch ? 14 : 22) || (dist > 3 && dt > 0.12)) {
-      var s = Math.min(1.4, 0.35 + dist / 60);
-      addRipple(x, y, s);
-      mouse.lx = x; mouse.ly = y; mouse.lt = now;
-    }
+    var dx = x - mouse.lx, dy = y - mouse.ly, dist = Math.hypot(dx, dy);
+    if (dist > 400 || mouse.lx < -1e3) { mouse.lx = x; mouse.ly = y; return; }
+    // drag a soft fingertip through the water along the whole path, like a real wake
+    var n = Math.max(1, Math.ceil(dist / (cell * 0.7))), amt = Math.min(1.4, 0.3 + dist / 70) / Math.sqrt(n);
+    for (var i = 1; i <= n; i++) poke(mouse.lx + dx * i / n, mouse.ly + dy * i / n, amt, isTouch ? 1.6 : 1.15);
+    mouse.lx = x; mouse.ly = y;
   }
   addEventListener("pointermove", function (e) { move(e.clientX, e.clientY, e.pointerType === "touch"); }, { passive: true });
   addEventListener("pointerdown", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; addRipple(e.clientX, e.clientY, 2.2); mouse.target = 1; }, { passive: true });
@@ -175,7 +198,7 @@
   addEventListener("resize", size);
 
   /* ---- loop ---- */
-  var nextMeteor = 1.5, nextDrop = 2, running = true, slow = 0, frames = 0, acc = 0, last = 0;
+  var simAcc = 0, nextMeteor = 1.5, nextDrop = 2, running = true, slow = 0, frames = 0, acc = 0, last = 0;
   function frame(ts) {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -189,12 +212,23 @@
       nextDrop = now + 2.2 + Math.random() * 3.5;
     }
     mouse.on += (mouse.target - mouse.on) * Math.min(1, dt * 4);
+    // run the water at a steady 60 steps a second
+    simAcc = Math.min(simAcc + dt, 0.1);
+    while (simAcc >= 1 / 60) { step(); simAcc -= 1 / 60; }
+    for (var k = 0; k < px8.length; k++) { var v = 128 + hA[k] * 60; px8[k] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, GW, GH, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px8);
 
     gl.uniform2f(uRes, W, Hpx);
     gl.uniform1f(uT, now);
     var sx = W / innerWidth;
     gl.uniform3f(uMouse, mouse.x * sx, Hpx - mouse.y * sx, mouse.on);
-    gl.uniform4fv(uRip, rip); gl.uniform4fv(uMet, met); gl.uniform4fv(uMet2, met2);
+    gl.uniform1i(uWave, 0);
+    // texture coords: grid has a 1-cell border; map screen 0..1 into it
+    gl.uniform2f(uGrid, 1 / GW, 1 / GH);
+    gl.uniform2f(uTS, innerWidth / cell / GW, innerHeight / cell / GH);
+    gl.uniform2f(uTO, 1.5 / GW, 1.5 / GH);
+    gl.uniform4fv(uMet, met); gl.uniform4fv(uMet2, met2);
     gl.drawArrays(gl.TRIANGLES, 0, 3); info.frames++; info.scale = scale;
 
     // if the device struggles, draw fewer pixels
