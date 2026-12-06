@@ -1508,3 +1508,58 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 /* same headline on phone and computer */
 .h-title .m{display:none}.h-title .d{display:inline}
 .pill[hidden]{display:none!important}
+
+/* ===== Trinity reveal ritual (personal cards) ===== */
+.hcard.await .hc-face{box-shadow:0 22px 48px rgba(0,0,0,.6),0 0 30px rgba(157,107,255,.55)}
+.hcard.await .hc-btn{animation:trWait 2.6s ease-in-out infinite;border-radius:14px}
+@keyframes trWait{0%,100%{filter:drop-shadow(0 0 6px rgba(157,107,255,.35))}50%{filter:drop-shadow(0 0 22px rgba(180,140,255,.85)) drop-shadow(0 0 40px rgba(127,184,255,.35))}}
+.hcard.await .hc-name{color:#CDB8FF;font-style:normal;font-family:var(--f-inter);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
+.hcard.landed .hc-face{animation:dcLand 1.2s ease-out}
+.trv{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px 16px;background:radial-gradient(ellipse at 50% 45%,rgba(68,52,92,.55),rgba(9,12,24,.94) 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .45s ease}
+.trv.in{opacity:1}
+.trv.out{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .7s ease,opacity .2s ease .6s}
+.trv.out .trv-text{opacity:0;transition:opacity .25s}
+.trv-stage{display:flex;flex-direction:column;align-items:center;gap:26px}
+@media (min-width:900px){.trv-stage{flex-direction:row;gap:56px}}
+.tv-card{position:relative;width:min(58vw,260px);aspect-ratio:2/3;perspective:1100px;flex:none}
+.trv:not(.calm) .trv-stage .tv-card{transform:translateY(60px) scale(.86);opacity:0;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .6s ease}
+.trv.in:not(.out) .trv-stage .tv-card{transform:none;opacity:1}
+.tv-spin{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(0)}
+.tv-card.hidden .tv-spin{transform:rotateY(180deg)}
+.tv-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#0c0c14;box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--tc) 35%,transparent)}
+.tv-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.tv-back{transform:rotateY(180deg)}
+.tv-aura{position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),transparent 55%),var(--tg);background-size:100% 100%,300% 300%}
+.tv-flash{position:absolute;inset:-45%;border-radius:50%;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.85) 25%,color-mix(in srgb,var(--tc) 70%,transparent) 50%,transparent 75%)}
+.tv-card.spinning .tv-spin{animation:dcSpin 2.4s cubic-bezier(.55,0,.25,1) forwards}
+.tv-card.spinning .tv-front img{opacity:0}
+.tv-card.spinning .tv-aura{animation:dcAura 2.4s ease-in forwards}
+.tv-card.spinning .tv-front .tv-aura{opacity:1}
+.tv-card.spinning .tv-face{box-shadow:0 0 44px 8px var(--tc),0 0 100px 14px color-mix(in srgb,var(--tc) 60%,transparent)}
+.tv-card.flash .tv-flash{animation:dcFlash .8s ease-out forwards}
+.tv-card.shown .tv-face{animation:dcLand 1.1s ease-out}
+.trv-text{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .6s ease .15s,transform .6s ease .15s}
+@media (min-width:900px){.trv-stage .trv-text{align-items:flex-start;text-align:left}}
+.trv-text.in{opacity:1;transform:none}
+.trv-eyebrow{font-family:var(--f-inter);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#CDB8FF}
+.trv-title{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-weight:500;font-size:40px;line-height:1.05;color:var(--pearl)}
+.trv-line{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-style:italic;font-size:20px;line-height:1.45;color:var(--ink,#E9ECF3)}
+.trv-line.th{font-family:var(--f-thai);font-style:normal;font-size:17px}
+.trv-go{margin-top:10px}
+.trv-row{position:relative;display:flex;gap:clamp(14px,4vw,44px);align-items:flex-end}
+.trv-lines{position:absolute;left:0;right:0;top:-18%;width:100%;height:60%;overflow:visible;pointer-events:none}
+.trv-lines path{fill:none;stroke:url(#none);stroke:rgba(205,184,255,.7);stroke-width:1.2;stroke-dasharray:700;stroke-dashoffset:700;filter:drop-shadow(0 0 6px rgba(180,140,255,.9))}
+.trv-lines circle{fill:#fff;opacity:0;filter:drop-shadow(0 0 6px #B48CFF)}
+.trv.in .trv-lines path{animation:trLine 1.6s ease .7s forwards}
+.trv.in .trv-lines circle{animation:trDot .6s ease 1.6s forwards}
+@keyframes trLine{to{stroke-dashoffset:0}}
+@keyframes trDot{to{opacity:1}}
+.trv-cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.trv-cell:nth-child(3){margin-bottom:22px}
+.tv-card.mini{width:min(26vw,170px);opacity:0;transform:translateY(24px)}
+.trv.in .tv-card.mini{animation:trRise .9s cubic-bezier(.2,.7,.2,1) var(--d) forwards}
+@keyframes trRise{to{opacity:1;transform:none}}
+.trv-role{font-family:var(--f-inter);font-size:12px;letter-spacing:.06em;color:var(--pearl);text-align:center}
+.trv-name{font-family:"Cormorant Garamond",var(--f-body);font-style:italic;font-size:15px;color:var(--muted);text-align:center}
+.trv.calm .tv-card{transition:none;transform:none;opacity:1;animation:none}
+@media (max-width:600px){.trv-title{font-size:32px}.trv-line{font-size:18px}}
