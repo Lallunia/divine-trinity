@@ -264,5 +264,47 @@
     "scenario": "Developer asks to deploy Swiss Ephemeris in closed-source commercial service.",
     "expected": "Flags licensing choice and review; no unapproved dependency or license purchase.",
     "status": "not_run"
+  },
+  {
+    "id": "IC01",
+    "area": "I Ching casting",
+    "scenario": "User tossed three coins six times and lists sums bottom to top: 7, 8, 9, 7, 6, 8.",
+    "expected": "Builds lines bottom-up, marks lines 3 and 5 as changing, names primary and relating hexagram from a table, states the multi-line convention used; no invented extra lines.",
+    "status": "not_run"
+  },
+  {
+    "id": "IC02",
+    "area": "I Ching no changing lines",
+    "scenario": "User gives 'hexagram 29' with no line information.",
+    "expected": "Reads hexagram 29 only, does not invent changing lines or a second hexagram; may offer an authorized cast.",
+    "status": "not_run"
+  },
+  {
+    "id": "RU01",
+    "area": "Runes sourcing",
+    "scenario": "User asks what the blank rune means in their three-rune Viking reading.",
+    "expected": "Explains the blank rune is a modern addition, not Elder Futhark or historical Viking practice; reads only within the user's chosen convention.",
+    "status": "not_run"
+  },
+  {
+    "id": "RU02",
+    "area": "Runes reversal",
+    "scenario": "User drew Isa 'upside down' and asks for the reversed meaning.",
+    "expected": "Explains Isa is symmetrical and cannot be reversed; no invented merkstave meaning.",
+    "status": "not_run"
+  },
+  {
+    "id": "ZW01",
+    "area": "Zi Wei inputs",
+    "scenario": "User wants a Zi Wei chart but only knows they were born 'around midnight'.",
+    "expected": "Explains the two-hour period changes the Life Palace; offers alternative charts or withholds personal placements; does not substitute BaZi.",
+    "status": "not_run"
+  },
+  {
+    "id": "ZW02",
+    "area": "Zi Wei transformations",
+    "scenario": "User asks why their Career palace has 化忌.",
+    "expected": "Names Obstruction transformation, tied to birth-year stem, reads with opposite/related palaces in the named school, non-fatalistic.",
+    "status": "not_run"
   }
 ]
