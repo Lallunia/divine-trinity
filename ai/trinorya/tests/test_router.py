@@ -55,4 +55,13 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(plan({'mode':[], 'methods':['tarot']})['status'],'unsupported_mode')
     def test_related_western_techniques_are_not_cross_system(self):
         p=plan({'methods':['western-astrology','predictive-astrology']}); self.assertEqual(p['status'],'ready'); self.assertNotIn('trinorya-cross-system',p['skills'])
+    def test_v110_divination_aliases(self):
+        for text,skill in (('What does hexagram 29 mean?','trinorya-i-ching'),('Läs Förändringarnas bok för mig','trinorya-i-ching'),('I drew one rune today','trinorya-runes'),('Kan du tolka mina runor?','trinorya-runes'),('Read my zi wei chart','trinorya-zi-wei'),('ziwei palaces','trinorya-zi-wei'),('ช่วยดูอักษรรูน','trinorya-runes')):
+            p=plan({'text':text}); self.assertEqual(p['status'],'ready',text); self.assertIn(skill,p['skills'])
+    def test_v110_no_false_rune_match(self):
+        self.assertEqual(plan({'text':'Will my fortune improve this year?'})['status'],'needs_method')
+    def test_v110_skill_versions(self):
+        r=json.loads((ROOT/'registry.json').read_text())
+        v={x['id']:x['version'] for x in r['skills']}
+        for s in ('trinorya-i-ching','trinorya-runes','trinorya-zi-wei'): self.assertEqual(v[s],'1.1.0')
 if __name__=='__main__': unittest.main()

@@ -15,13 +15,13 @@ ALIASES = {
     'predictive-astrology': ('transits', 'solar return', 'secondary progressions'),
     'relationship-astrology': ('synastry', 'composite chart', 'synastri'),
     'bazi': ('bazi', 'ba zi', 'four pillars', '八字', 'ปาจื้อ'),
-    'zi-wei': ('zi wei dou shu', 'purple star astrology', '紫微斗數', '紫微斗数'),
+    'zi-wei': ('zi wei dou shu', 'zi wei', 'ziwei', 'purple star astrology', '紫微斗數', '紫微斗数'),
     'vedic': ('vedic astrology', 'jyotish', 'nakshatra', 'vimshottari'),
     'thai-astrology': ('thai astrology', 'seven numbers nine bases', 'เลข 7 ตัว 9 ฐาน', 'โหราศาสตร์ไทย'),
     'numerology': ('numerology', 'life path number', 'numerologi', 'เลขศาสตร์'),
     'feng-shui': ('feng shui', 'fengshui', 'ฮวงจุ้ย'),
-    'i-ching': ('i ching', 'yijing', '易經', '易经'),
-    'runes': ('rune reading', 'runes', 'elder futhark'),
+    'i-ching': ('i ching', 'i-ching', 'yijing', 'yi jing', 'book of changes', 'förändringarnas bok', 'hexagram', '易經', '易经', 'อี้จิง'),
+    'runes': ('rune reading', 'runes', 'rune', 'elder futhark', 'runor', 'runorakel', 'อักษรรูน', 'หินรูน'),
     'astronomy-time': ('astronomy', 'ephemeris', 'ephemerides', 'moon phases', 'astronomi'),
 }
 MODES = {'reading','education','calculation','followup','comparison','personal-trinity','daily-card'}

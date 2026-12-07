@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "initial skill draft; runtime reference tests only",
   "skills": [
     {
@@ -88,7 +88,7 @@
     },
     {
       "id": "trinorya-zi-wei",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "group": "astrology",
       "path": "skills/trinorya-zi-wei/SKILL.md",
       "description": "Use when a Zi Wei Dou Shu or Purple Star Astrology chart, palaces, stars or period analysis is requested."
@@ -123,14 +123,14 @@
     },
     {
       "id": "trinorya-i-ching",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "group": "divination",
       "path": "skills/trinorya-i-ching/SKILL.md",
       "description": "Use when an I Ching reading, hexagram, changing line or relating hexagram is requested."
     },
     {
       "id": "trinorya-runes",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "group": "divination",
       "path": "skills/trinorya-runes/SKILL.md",
       "description": "Use when an Elder Futhark, other rune-system reading or rune spread is requested."
