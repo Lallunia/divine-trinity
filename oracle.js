@@ -59,6 +59,6 @@
     info(id, L){ const c = this.byId[id], [name, kw, mean] = words(L)[c.n - 1];
       return {name, kw, mean, rows:[[DTLine.ui(L, "no"), String(c.n)], [DTLine.ui(L, "kw"), kw]]}; },
     howKey:"orHow", readingsNote:"freeNote",
-    draw:{count:1, title:"orDrawT", lead:"orDrawLead", labels:["orP1"]}
+    draw:{count:1, counts:[1, 3], title:"orDrawT", lead:"orDrawLead", lead3:"orDrawLead3", labels:["orP1"], labels3:["orQ1","orQ2","orQ3"]}
   });
 })();

@@ -1641,3 +1641,79 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
   .ex-grid{grid-template-columns:minmax(0,1fr)}
   .ex-thd .ex-star{font-size:12.5px;padding:6px}
 }
+
+/* ================= CARD DRAWS · one flow for every draw: Ask → Choose → Reveal → Read (2026-12-08) ================= */
+.dsteps{list-style:none;margin:2px 0 0;padding:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-family:var(--f-inter);font-size:12.5px;color:var(--muted)}
+.dsteps li{display:flex;align-items:center;gap:6px;padding:4px 11px 4px 5px;border-radius:999px;border:1px solid rgba(200,209,220,.14)}
+.dsteps li+li::before{content:"";width:12px;height:1px;background:rgba(200,209,220,.25);margin-left:-12px;margin-right:6px}
+.dsteps i{font-style:normal;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(200,209,220,.12)}
+.dsteps li.on{color:var(--pearl);border-color:rgba(220,213,255,.6);background:rgba(168,184,255,.12);box-shadow:0 0 18px rgba(168,184,255,.18)}
+.dsteps li.done{color:var(--lav-2)} .dsteps li.done i{background:rgba(168,184,255,.35);color:var(--pearl)}
+@media (max-width:560px){.dsteps li:not(.on){padding:4px}.dsteps li:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+
+/* Tarot while drawing: a compact top so the cards get the room */
+.tr{--rg:220,213,255}
+.tr.common{--rg:226,232,240}
+.tr.drawing .mf-head h1,.tr.drawing .mf-head .h-eyebrow,.tr.drawing .tr-decknote{display:none}
+.tr.drawing{gap:12px}
+.tr.drawing .mf-head{padding-block-start:4px!important}
+.tr.drawing .tr-q{font-size:20px;margin-top:-2px}
+.tr.drawing .tr-q:empty{display:none}
+/* Choose: the slots stay in view while the whole deck sits below */
+.tr-layout.picking .sp-three,.tr-layout.picking .sp-one{height:clamp(150px,15vw,200px);--cw:clamp(58px,6vw,84px)}
+.tr-layout.picking .sp-three .tr-lab,.tr-layout.picking .sp-one .tr-lab{max-width:calc(var(--cw) * 1.9)}
+.tr-pick b{white-space:nowrap}
+.tr-dots{display:inline-flex;gap:5px}
+.tr-dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(220,213,255,.6)}
+.tr-dots i.f{background:var(--opal);box-shadow:0 0 10px var(--ice)}
+.fan{--fw:clamp(34px,3.7vw,52px);padding:4px 0 24px}
+.fan-card{transform:translateY(calc(var(--k) * var(--k) * 10px)) rotate(calc(var(--k) * 11deg))}
+.fan-card:hover,.fan-card:focus-visible,.fan-card.lift{transform:translateY(calc(var(--k) * var(--k) * 10px - 14px)) rotate(calc(var(--k) * 11deg)) scale(1.08)}
+.fan-row{height:calc(var(--fw) * 1.5 * .6)}
+.fan-card.lift{filter:brightness(1.2) drop-shadow(0 0 12px rgba(var(--rg),.8));z-index:5}
+@media (max-width:700px){
+  .tr-layout.picking .sp-three,.tr-layout.picking .sp-one{height:140px;--cw:56px}
+  .tr-layout.picking .tr-lab{font-size:10.5px}
+  .fan{--fw:calc((100vw - 24px) / 11);padding-inline:12px;box-sizing:border-box}
+  .fan-row{height:calc(var(--fw) * 1.5 * .66)}
+  .fan-card{transform:translateY(calc(var(--k) * var(--k) * 4px)) rotate(calc(var(--k) * 6deg))}
+  .fan-card:hover,.fan-card:focus-visible,.fan-card.lift{transform:translateY(calc(var(--k) * var(--k) * 4px - 12px)) rotate(calc(var(--k) * 6deg)) scale(1.18)}
+  .fan.big{--fw:calc((100vw - 24px) / 6.2)}
+}
+/* Reveal: bigger face-down cards that softly glow and float */
+.tr-layout.ready .sp-three,.tr-layout.ready .sp-one{height:clamp(250px,42vw,420px);--cw:clamp(92px,18vw,150px)}
+.tr-layout.ready .tr-card:not(.up) .tr-face{box-shadow:0 0 0 1px rgba(var(--rg),.7),0 0 30px rgba(var(--rg),.45),0 0 70px rgba(227,192,223,.2)}
+.tr-layout.ready .tr-card:not(.up){animation:trFloat 3s ease-in-out infinite}
+.tr-layout.ready .tr-slot:nth-child(2n) .tr-card:not(.up){animation-delay:-1.5s}
+@keyframes trFloat{50%{transform:translateY(-5px)}}
+.tr-card{position:relative}
+.tr-flash{position:absolute;inset:-30%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(var(--rg),.95),rgba(var(--rg),.35) 30%,rgba(var(--rg),0) 62%)}
+.tr-card.flash .tr-flash{animation:trFlash .9s ease-out}
+@keyframes trFlash{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.tr-wait{flex-direction:row}
+.tr-hint{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.tr-hint b{color:var(--pearl);font-weight:500;font-size:16px}
+/* Read: bigger cards next to the meanings */
+.tr-layout.done .sp-three,.tr-layout.done .sp-one{--cw:clamp(84px,10.5vw,150px);height:clamp(250px,34vw,420px)}
+.tr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tr-actions .tag{align-self:center}
+.tr-interp.tr-sign{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border-style:solid;border-color:rgba(227,192,223,.45);background:linear-gradient(135deg,rgba(68,52,92,.45),rgba(25,25,50,.6))}
+.tr-interp.tr-sign b{font-size:16px}
+.tr-interp.tr-sign p{margin:0}
+.tr-interp.tr-sign .pill{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.tr-layout.ready .tr-card:not(.up){animation:none}}
+/* Runes: stones wait face down until you turn them */
+.rn-card.down{appearance:none;cursor:pointer;justify-content:center;min-height:150px;animation:trFloat 3s ease-in-out infinite;box-shadow:0 0 0 1px rgba(220,213,255,.55),0 0 30px rgba(220,213,255,.3)}
+.rn-card.down:nth-child(2n){animation-delay:-1.5s}
+.rn-card.down .rn-stone{display:block;width:64px;height:74px;pointer-events:none}
+.dv-ask{width:100%;max-width:620px;align-items:center;text-align:center}
+.dv-ask p{color:var(--muted);font-family:var(--f-inter);font-size:14px}
+@media (prefers-reduced-motion:reduce){.rn-card.down{animation:none}}
+@media (max-width:700px){.sp-three .tr-lab{max-width:calc(var(--cw) * 1.2);font-size:10.5px}}
+/* Trinorya reads straight away: while she works the button rests and the panel breathes */
+.tr-interp.busy > .btn{display:none}
+.tr-interp.busy{animation:trThink 2.4s ease-in-out infinite}
+@keyframes trThink{0%,100%{border-color:rgba(227,192,223,.35)}50%{border-color:rgba(227,192,223,.85);box-shadow:0 0 18px rgba(196,160,255,.18)}}
+@media (prefers-reduced-motion:reduce){.tr-interp.busy{animation:none}}
+#tr-side > .tr-interp:first-child{margin-bottom:18px;border-style:solid;border-color:rgba(227,192,223,.45);background:linear-gradient(135deg,rgba(68,52,92,.4),rgba(25,25,50,.55))}
+#tr-side > .tr-interp:first-child > p:not(.ask-prev){font-size:15.5px;line-height:1.6;color:var(--ink,#eee)}
