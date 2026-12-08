@@ -707,6 +707,8 @@
 .tr-interp{padding:14px;border-radius:16px;border:1px dashed rgba(227,192,223,.4)}
 .tr-interp b{color:var(--pearl);font-weight:500}
 .tr-interp p{margin:6px 0 0}
+.tr-interp .tr-title{margin:2px 0 8px;font-size:19px;font-weight:500;color:var(--pearl);letter-spacing:.01em}
+.tr-interp .tr-note{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(227,192,223,.07);border-left:2px solid rgba(227,192,223,.45)}
 .tr-side .tag{align-self:flex-start}
 .tr-reset{margin-top:10px}
 .tr.th .tr-q{font-family:var(--f-thai)}

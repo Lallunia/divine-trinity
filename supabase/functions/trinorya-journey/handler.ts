@@ -7,6 +7,7 @@
 import { AGENT_ID, askAgent, recoverAgent, UnsettledTurn } from "./agent-session.ts";
 import { loadKB, retrieve, type DrawCard } from "../trinorya/knowledge.ts";
 import { checkChart, cleanBazi, selectSkills, skillBlock } from "../trinorya/skills.ts";
+import { cardMeaningsBlock, readingVoiceBlock } from "../trinorya/reading-voice.ts";
 import { maxSpecialists, notesBlock, planDelegation, runSpecialists, type Delegation } from "../trinorya/specialists.ts";
 
 type Env = Record<string, string | undefined>;
@@ -16,7 +17,7 @@ const METHODS: Record<string, string> = {
   bazi: "BaZi / Four Pillars of Destiny (八字)",
   thai: "Thai astrology, เลข 7 ตัว 9 ฐาน (seven numbers, nine bases)",
   vedic: "Vedic astrology / Jyotisha (sidereal zodiac, nakshatras)",
-  tarot: "Tarot (Rider–Waite–Smith tradition; use the stated deck edition for artwork)",
+  tarot: "Tarot (78 cards; tarot readings use the Divine Trinity deck's own card meanings)",
   oracle: "Oracle cards (deck-specific guidebooks)",
   lenormand: "Petit Lenormand (36 cards, read in combinations)",
   numerology: "Numerology (life path and personal year numbers)",
@@ -157,14 +158,17 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
   const R = retrieve(kbx, { q, history: [], methods, mode, draw, spread, chart });
   const kb = kbx.kb;
   const title = (id: string) => kb.cards.find((c) => c.id === id)?.name || id;
+  // Tarot readings with a drawn spread use the site's card meanings and the Divine Trinity reading voice.
+  const tarotVoice = mode === "tarot" && draw.length > 0;
 
   const user = [
     `Question: ${q}`,
     `Selected practices: ${methods.map((m) => `${m} = ${METHODS[m]}`).join("; ")}`,
     mode === "tarot" ? "Request: interpret this tarot spread as one connected reading for the question." : "",
-    draw.length ? `DRAW (fixed; deck: ${deck || "edition unknown — do not attribute artwork to a deck"}; spread: ${spread || "custom"}):\n${draw.map((c, i) => `${i + 1}. ${c.pos || "position " + (i + 1)}: ${title(c.id)} (${c.id}) ${c.rev ? "reversed" : "upright"}`).join("\n")}` : "",
+    draw.length ? `DRAW (fixed; deck: ${deck || (mode === "tarot" ? "Divine Trinity deck — do not describe artwork" : "edition unknown — do not attribute artwork to a deck")}; spread: ${spread || "custom"}):\n${draw.map((c, i) => `${i + 1}. ${c.pos || "position " + (i + 1)}: ${title(c.id)} (${c.id}) ${c.rev ? "reversed" : "upright"}`).join("\n")}` : "",
     !draw.length && !deck && R.entries.includes("divination.oracle.which-deck") ? "Deck: NOT stated. The person has not said which deck (tarot, oracle or Lenormand, and which edition) the card comes from, nor its printed title. Ask for both before giving any meaning or reversal rule." : "",
-    draw.length ? "Use card identities for traditional symbolism. Only attribute artwork details or assignment reasons if the supplied sources explicitly support this exact edition or assignment." : "",
+    tarotVoice ? cardMeaningsBlock(draw, lang, title) :
+      draw.length ? "Use card identities for traditional symbolism. Only attribute artwork details or assignment reasons if the supplied sources explicitly support this exact edition or assignment." : "",
     context ? `Context the person gave: ${context}` : "",
     chart ? `CHART FROM VISITOR APPLICATION (browser-calculated placements, not independently verified by the server; do not invent missing values):\n${JSON.stringify(chart).slice(0, 3000)}` : "",
     bazi.calc ? `BAZI PILLARS FROM THE SITE'S BAZI CALCULATOR (${bazi.issues.length ? "FAILED the server check: " + bazi.issues.join("; ") + ". Do not use the failing values" : "passed the server's consistency check; do not change them or add pillars it does not contain"}):\n${JSON.stringify(bazi.calc)}` : "",
@@ -174,6 +178,7 @@ export async function handle(req: Request, env: Env, services = { currentUser, b
     `Today's date: ${new Date().toISOString().slice(0, 10)}`,
     R.text,
     skillBlock(sel, chartCheck),
+    tarotVoice ? readingVoiceBlock({ lang, followup: !!sessionId, depth }) : "",
   ].filter(Boolean).join("\n\n");
   const skillTrace = { pack_version: sel.plan.registry_version, selected: sel.versions, intent: sel.intent,
     planner_status: sel.plan.status, mentioned_only: sel.mentionedOnly, limitations: sel.limitations,
