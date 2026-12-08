@@ -3242,6 +3242,10 @@ function costText(n){
   if(S.lang === "en") return n + (n === 1 ? " credit" : " credits");
   return tf("crN", {n});
 }
+/* Trinorya writes **bold** for key words: show it as bold text, never as stars (built with text nodes only) */
+function richP(txt){ const p = document.createElement("p"); String(txt).replace(/^#{1,4}\s+/, "").replace(/^[-*]\s+/, "• ").split(/(\*\*[^*]+\*\*)/).forEach(part => {
+    if(/^\*\*[^*]+\*\*$/.test(part)){ const b = document.createElement("strong"); b.textContent = part.slice(2, -2); p.appendChild(b); } else if(part) p.appendChild(document.createTextNode(part)); });
+  return p; }
 function walletQuote(info){
   const source = info.cost === 0 ? readingText("Included in your tarot allowance", "รวมอยู่ในสิทธิ์อ่านไพ่ของคุณ", "已包含在塔罗额度内", "已包含在塔羅額度內") :
     readingText("From your credit balance", "หักจากยอดเครดิตของคุณ", "从您的积分余额扣除", "從您的點數餘額扣除");
@@ -3387,7 +3391,7 @@ function renderAskAnswer(q, ms, live, scroll){
   const mt = el("div", "ask-tags"); ms.forEach(k => { const m = ASK_M.find(x => x.k === k); const s = el("span", "ask-tag", m.g + " " + m.n); s.style.setProperty("--acc", m.acc); mt.appendChild(s); }); r.appendChild(mt);
   const tabs = el("div", "ask-rtabs"); const body = el("div", "ask-rbody");
   const show = k => { tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k ? "true" : "false")); body.textContent = "";
-    const paras = (txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => body.appendChild(el("p", null, x.trim())));
+    const paras = (txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => body.appendChild(richP(x.trim())));
     if(k === "ov"){ if(A){ paras(A.overview); } else body.append(el("h4", null, t("askSampleHead")), el("p", null, t("askSampleT")));
       const g = el("div", "ask-two"); const a = el("div"); a.append(el("b", null, t("askShared")), el("p", null, A ? A.shared || "—" : t("askSharedT"))); const b = el("div"); b.append(el("b", null, t("askDiff")), el("p", null, A ? A.different || "—" : t("askDiffT"))); g.append(a, b); if(!A || A.shared || A.different) body.appendChild(g); }
     else { const m = ASK_M.find(x => x.k === k); const h = el("h4", null, m.g + " " + m.n); h.style.color = m.acc; body.appendChild(h); if(A) paras(A.methods && A.methods[k]); else body.appendChild(el("p", null, tf("askMethodT", {m:m.n}))); }
@@ -4227,7 +4231,7 @@ function tarotInterp(side, sp){
   const draw = TS.drawn.map((d, i) => ({id:d.id, rev:!!d.rev, pos:sp.p[i][2]}));
   const turns = (TS.ai && TS.ai.turns) || [];
   const ip = el("div", "tr-interp"); ip.appendChild(el("b", null, t("trInterp")));
-  const paras = (box, txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => box.appendChild(el("p", null, x.trim())));
+  const paras = (box, txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => box.appendChild(richP(x.trim())));
   const run = async (q, auto) => {
     if(trBusy || !ASKT.owner) return;
     const owner = ASKT.owner, original = TS;
