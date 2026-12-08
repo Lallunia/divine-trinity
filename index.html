@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=43">
+<link rel="stylesheet" href="home.css?v=44">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -1829,7 +1829,7 @@ function showView(v){
   if(v === "manifest") renderMF();
   if(v === "universe") renderUniverse();
   if(v === "account" && window.DTAccount) DTAccount.render();
-  if(v === "tarot") renderTarot();
+  if(v === "tarot"){ if(prevView !== "tarot" && !tarotOpening && tarotDone()){ TS = null; persistTS(); } tarotOpening = false; renderTarot(); }
   if(v === "practice") renderPractice();
   if(v === "calendar") renderCalendar();
   if(v === "founder") renderFounder();
@@ -4018,11 +4018,15 @@ const saveTR = (use) => {
 };
 TR.sessions = trLeft();
 let TS = null; // current session {deck:[ids], drawn:[{id, rev, from}], revealed:Set}
+let tarotOpening = false; // true while a saved reading is being opened from history
+/* a reading whose cards are all turned is finished: it lives on in history, and the tarot page opens fresh next time */
+function tarotDone(){ return !!(TS && SPREADS[TR.spread] && TS.drawn.length >= SPREADS[TR.spread].p.length && TS.revealed.size >= SPREADS[TR.spread].p.length); }
 /* the reading in progress survives a reload, so a used session is never lost half-way */
 function persistTS(){ if(!TS){ store.set("tarotLive", null); return; }
   store.set("tarotLive", {q:TS.q, historyId:TS.historyId, ticket:TS.ticket, edition:TS.edition, retry:TS.retry || null, ai:TS.ai || null, spread:TR.spread, deck:TS.deck, drawn:TS.drawn, revealed:[...TS.revealed], taken:TS.taken ? [...TS.taken] : [], saved:!!TS.saved, histSaved:!!TS.histSaved, day:today()}); }
 (function restoreTS(){ const L = store.get("tarotLive", null); if(!L || !Array.isArray(L.deck) || !SPREADS[L.spread]) return;
-  TR.spread = L.spread; TS = {q:L.q || "", historyId:L.historyId, ticket:L.ticket || null, edition:L.edition || "", retry:L.retry || null, ai:L.ai || null, deck:L.deck, drawn:L.drawn || [], revealed:new Set(L.revealed || []), taken:new Set(L.taken || []), saved:L.saved, histSaved:L.histSaved}; })();
+  TR.spread = L.spread; TS = {q:L.q || "", historyId:L.historyId, ticket:L.ticket || null, edition:L.edition || "", retry:L.retry || null, ai:L.ai || null, deck:L.deck, drawn:L.drawn || [], revealed:new Set(L.revealed || []), taken:new Set(L.taken || []), saved:L.saved, histSaved:L.histSaved};
+  if(tarotDone() && TS.histSaved && !TS.fromHist){ TS = null; store.set("tarotLive", null); } })();
 addEventListener("storage", e => { if(e.key === "dt.tarot" && currentView === "tarot" && !TS) renderTarot(); });
 document.addEventListener("dt-credits",() => {
   if(currentView==="manifest" && MF.tab==="today") renderMF();
@@ -4224,7 +4228,7 @@ function tarotInterp(side, sp){
   const turns = (TS.ai && TS.ai.turns) || [];
   const ip = el("div", "tr-interp"); ip.appendChild(el("b", null, t("trInterp")));
   const paras = (box, txt) => String(txt || "").split(/\n{2,}|\n/).filter(x => x.trim()).forEach(x => box.appendChild(el("p", null, x.trim())));
-  const run = async q => {
+  const run = async (q, auto) => {
     if(trBusy || !ASKT.owner) return;
     const owner = ASKT.owner, original = TS;
     const intent = {q, methods:["tarot"], depth:"std", lang:S.lang, mode:"tarot", draw, spread:TR.spread,
@@ -4234,7 +4238,9 @@ function tarotInterp(side, sp){
       const quote = await TRN.quote(intent);
       if(owner !== ASKT.owner || original !== TS) return;
       if(!quote?.ok || quote.affordable === false){ toast(readingText("A credit quote is unavailable or your balance is too low.", "ยังไม่สามารถแจ้งราคาเครดิตได้", "暂时无法报价。", "暫時無法報價。")); return; }
-      if(!window.confirm(walletQuote(quote) + "\n\n" + t("trAgentMemory"))) return;
+      const free = quote.cost === 0 && !(quote.daily_cost > 0);
+      if(auto && !free){ ip.classList.remove("busy"); return; } // a paid reading always waits for the person's own tap
+      if(!free && !window.confirm(walletQuote(quote) + "\n\n" + t("trAgentMemory"))) return;
       const signature = JSON.stringify([q,intent.session_id,quote.cost]);
       if(original.retry?.signature !== signature) original.retry = {signature, id:crypto.randomUUID()};
       persistTS();
@@ -4249,16 +4255,20 @@ function tarotInterp(side, sp){
       if(original.historyId){ const saved = TH(); const row = saved.find(x => x.id === original.historyId);
         if(row){ row.sessionId = r.session_id; store.set("tarotHist", saved); } }
       updReading(); loadReadingHistory(); window.DTCredits?.refresh();
-    } catch { if(owner === ASKT.owner) toast(readError()); } finally { trBusy = false; }
+    } catch { if(owner === ASKT.owner) toast(readError()); } finally { trBusy = false; ip.classList.remove("busy"); }
   };
   turns.forEach((x, j) => { if(j) ip.appendChild(el("p", "tr-q", "“" + x.q + "”"));
     paras(ip, x.A.overview); if(x.A.methods && x.A.methods.tarot){ const d = el("details"); d.appendChild(el("summary", null, t("trMeaningSpread"))); paras(d, x.A.methods.tarot); ip.appendChild(d); } });
   if(turns.length){ ip.appendChild(el("p", "ask-prev", TRN.msg("note", S.lang))); const tb = TRN.traceBox(turns[turns.length - 1].trace); if(tb) ip.appendChild(tb); }
-  else if(live){ ip.appendChild(el("p", null, t("trInterpGo"))); const go = el("button", "btn", t("trInterpBtn")); go.type = "button"; go.onclick = () => run(TS.q || t("trInterpDefQ")); ip.appendChild(go); }
+  else if(live){ ip.appendChild(el("p", null, t("trInterpGo"))); const go = el("button", "btn", t("trInterpBtn")); go.type = "button"; go.onclick = () => run(TS.q || t("trInterpDefQ")); ip.appendChild(go);
+    /* a fresh reading: Trinorya starts the combined reading at once, no extra tap (included readings only) */
+    if(trBusy){ ip.classList.add("busy"); ip.appendChild(el("p", "ask-prev", TRN.msg("thinking", S.lang))); }
+    else if(!TS.fromHist && !TS.autoAsked){ TS.autoAsked = true; ip.classList.add("busy"); setTimeout(() => run(TS.q || t("trInterpDefQ"), true), 0); } }
   else if(TRN && TRN.status.signedIn) ip.appendChild(el("p", null, t("trInterpOff")));
   else { ip.textContent = ""; ip.className = "tr-interp tr-sign"; ip.append(el("b", null, t("trSignT")), el("p", null, t("trSignP")));
     const a = el("a", "pill", t("trSignBtn")); a.href = "login.html"; ip.appendChild(a); }
-  side.appendChild(ip);
+  /* the combined reading comes first, the card-by-card meanings follow below it */
+  if(live && ip.className.indexOf("tr-sign") < 0) side.insertBefore(ip, side.firstChild); else side.appendChild(ip);
   side.appendChild(tarotActions());
   if(!(turns.length && live)) return;
   const fu = el("div", "ask-fu"); fu.appendChild(el("div", "h-eyebrow", t("trFollow")));
@@ -5478,8 +5488,8 @@ function saveTarotReading(){
 function openTarotReading(r){
   if(r.sessionId && ASKT.owner){ openSavedReading(r.sessionId); return; }
   TR.spread = r.spread; saveTR();
-  TS = {q:r.q, historyId:r.id, ticket:r.ticket || null, edition:r.edition || "", deck:DECK.cards.map(c => c.id), drawn:r.drawn.map(d => Object.assign({}, d)), revealed:new Set(r.drawn.map((_, i) => i)), saved:true, histSaved:true, taken:new Set(r.drawn.map(d => d.pos))};
-  showView("tarot");
+  TS = {q:r.q, historyId:r.id, ticket:r.ticket || null, edition:r.edition || "", deck:DECK.cards.map(c => c.id), drawn:r.drawn.map(d => Object.assign({}, d)), revealed:new Set(r.drawn.map((_, i) => i)), saved:true, histSaved:true, taken:new Set(r.drawn.map(d => d.pos)), fromHist:true};
+  tarotOpening = true; showView("tarot");
 }
 function openCast(c){ DV.m = c.m; saveDV(); DS = {q:c.q, picks:(c.picks || []).map(p => Object.assign({}, p)), lines:(c.lines || []).slice(), bag:[], saved:true}; showView("divination"); }
 function readingsList(box){
