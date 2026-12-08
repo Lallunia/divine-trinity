@@ -112,7 +112,7 @@
     top.appendChild(tt);
     if(!free){ const st = el("div", "dk-stats"); [[nOwn, "have"], [total - nOwn, "miss"], [pct + "%", "done"]].forEach(([n, l]) => { const s = el("div", "dk-stat"); s.append(el("b", null, String(n)), el("small", null, u(l))); st.appendChild(s); }); top.appendChild(st); }
     box.appendChild(top);
-    if(free){ box.appendChild(el("p", "ln-free", u(d.readingsNote || "freeNote"))); if(d.draw) box.appendChild(drawPanel(ctx, d, L, u, el, redraw)); }
+    if(free){ box.appendChild(el("p", "ln-free", u(d.readingsNote || "freeNote"))); if(d.draw) box.appendChild(drawFlow(ctx, d)); }
     else box.appendChild(daily(ctx, d, L, u, el, redraw));
     const fbar = el("div", "deck-bar");
     if(!free){ const f1 = el("div", "seg"); [["all","all"],["own","own"],["miss","missing"]].forEach(([v, l]) => { const b = el("button", null, u(l)); b.type = "button"; b.setAttribute("aria-pressed", V.filter === v ? "true" : "false"); b.onclick = () => { V.filter = v; redraw(); }; f1.appendChild(b); }); fbar.appendChild(f1); }
@@ -149,19 +149,88 @@
     } else { const x = el("div", "deck-detail empty"); x.appendChild(el("p", null, u("pick"))); if(d.howKey){ x.append(el("b", "ln-mh", u(d.howKey)), el("p", "note", u(d.howKey + "T"))); } lay.appendChild(x); }
     box.appendChild(lay);
   }
-  /* A small free reading with a FREE deck: draw 1 or 3 cards (Oracle message, Lenormand line). */
-  function drawPanel(ctx, d, L, u, el, redraw){
-    const w = el("div", "ln-draw"); const head = el("div", "ln-dinfo"); head.append(el("div", "h-eyebrow", u(d.draw.title)), el("p", null, u(d.draw.lead)));
-    const b = el("button", "btn", V.draw && V.draw.deck === d.id ? u("drawAgain") : u("drawBtn")); b.type = "button";
-    b.onclick = () => { const pool = d.cards.map(c => c.id), ids = []; while(ids.length < d.draw.count){ const id = pool.splice(rand(pool.length), 1)[0]; ids.push(id); } V.draw = {deck:d.id, ids}; redraw(); };
-    head.appendChild(b); w.appendChild(head);
-    if(V.draw && V.draw.deck === d.id){
-      const row = el("div", "ln-drawn");
-      V.draw.ids.forEach((id, i) => { const info = d.info(id, L); const c = el("div", "ln-dc"); const im = el("div", "ln-dimg"); im.appendChild(img(el, faceOf(d, id, L), info.name));
-        c.append(im, el("small", null, d.draw.labels ? u(d.draw.labels[i]) : ""), el("b", null, info.name), el("p", null, info.mean || "")); row.appendChild(c); });
-      w.appendChild(row);
-      if(d.draw.tip) w.appendChild(el("p", "note", u(d.draw.tip)));
+  /* A free reading with a FREE deck, in the same four steps as tarot: Ask → Choose → Reveal → Read.
+     Used in My Deck Collection and on the Astro tools page (Oracle). State lives in V.draw for this visit only. */
+  function drawFlow(ctx, d){
+    const L = ctx.lang(), u = k => ui(L, k), el = ctx.el, redraw = () => ctx.rerender();
+    const fast = () => ctx.reduced ? ctx.reduced() : matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const counts = d.draw.counts || [d.draw.count];
+    let D = V.draw && V.draw.deck === d.id ? V.draw : null;
+    if(!D){ D = V.draw = {deck:d.id, n:counts[0], stage:1, q:"", order:[], picked:[], up:[]}; }
+    const n = D.n, labels = n === 3 && d.draw.labels3 ? d.draw.labels3 : d.draw.labels;
+    const w = el("div", "ln-draw ln-flow ln-st" + D.stage);
+    const head = el("div", "ln-dinfo"); head.append(el("div", "h-eyebrow", u(d.draw.title)));
+    if(window.DTDrawSteps) head.appendChild(window.DTDrawSteps(D.stage, [u("stAsk"), u("stChoose"), u("stReveal"), u("stRead")]));
+    w.appendChild(head);
+    if(D.stage === 1){
+      head.appendChild(el("p", null, u(n === 3 && d.draw.lead3 ? d.draw.lead3 : d.draw.lead)));
+      const row = el("div", "ln-ask");
+      if(counts.length > 1){ const sg = el("div", "seg"); counts.forEach(k => { const b = el("button", null, k === 1 ? u("oneCard") : fill(u("nCards"), {n:k})); b.type = "button"; b.setAttribute("aria-pressed", k === n ? "true" : "false"); b.onclick = () => { D.n = k; redraw(); }; sg.appendChild(b); }); row.appendChild(sg); }
+      const qi = el("input", "ln-q"); qi.type = "text"; qi.placeholder = u("qPh"); qi.value = D.q; qi.setAttribute("aria-label", u("qPh")); qi.oninput = () => { D.q = qi.value; };
+      const go = el("button", "pill", u("start")); go.type = "button";
+      go.onclick = () => { const pool = d.cards.map(c => c.id), order = []; while(pool.length) order.push(pool.splice(rand(pool.length), 1)[0]); Object.assign(D, {q:qi.value.trim(), order, picked:[], up:[], stage:2}); redraw(); };
+      qi.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); go.click(); } };
+      row.append(qi, go); w.appendChild(row);
+      return w;
     }
+    if(D.q) w.appendChild(el("p", "ln-qshow", "“" + D.q + "”"));
+    /* the places for the cards */
+    const table = el("div", "ln-table n" + n);
+    for(let i = 0; i < n; i++){
+      const id = D.picked[i], slot = el("div", "ln-slot");
+      if(id){
+        const isUp = D.up.includes(i), info = d.info(id, L);
+        const c = el("button", "ln-card" + (isUp ? " up" : "")); c.type = "button";
+        c.innerHTML = `<span class="ln-spin"><span class="ln-side ln-front"><img alt="" draggable="false"></span><span class="ln-side ln-back"><img alt="" draggable="false"></span></span><i class="tr-flash" aria-hidden="true"></i>`;
+        c.querySelector(".ln-front img").src = faceOf(d, id, L); c.querySelector(".ln-back img").src = backOf(d);
+        c.setAttribute("aria-label", (labels ? u(labels[i]) + ": " : "") + (isUp ? info.name : u("faceDown")));
+        if(D.stage === 3 && !isUp) c.onclick = () => turn(c, i);
+        slot.appendChild(c);
+      } else slot.appendChild(el("div", "ln-empty", String(i + 1)));
+      if(labels) slot.appendChild(el("small", "ln-lab", u(labels[i])));
+      if(D.stage === 4 && id){ const info = d.info(id, L); slot.append(el("b", "ln-name", info.name)); if(info.mean) slot.appendChild(el("p", "ln-mean", info.mean)); }
+      table.appendChild(slot);
+    }
+    w.appendChild(table);
+    function turn(c, i){
+      if(D.up.includes(i)) return; D.up.push(i); c.classList.add("up"); c.onclick = null;
+      if(!fast()){ c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 900); }
+      if(D.up.length === n){ D.stage = 4; setTimeout(redraw, fast() ? 30 : 1000); }
+    }
+    if(D.stage === 2){
+      const left = n - D.picked.length;
+      const bar = el("div", "tr-bar tr-pick"); const dots = el("span", "tr-dots"); dots.setAttribute("aria-hidden", "true");
+      for(let i = 0; i < n; i++) dots.appendChild(el("i", i < D.picked.length ? "f" : ""));
+      const lv = el("span", null, fill(u("left"), {n:left})); lv.setAttribute("aria-live", "polite");
+      bar.append(el("b", null, n === 1 ? u("chooseOne") : fill(u("chooseN"), {n})), dots, lv);
+      const auto = el("button", "chip", u("drawRest")); auto.type = "button";
+      auto.onclick = () => { const free = D.order.filter(id => !D.picked.includes(id)); while(D.picked.length < n) D.picked.push(free.splice(rand(free.length), 1)[0]); D.stage = 3; redraw(); };
+      bar.appendChild(auto); w.appendChild(bar);
+      /* the whole deck at once, face down, in fanned rows */
+      const per = 12, fan = el("div", "fan ln-fan"); let row;
+      D.order.forEach((id, k) => {
+        const c = k % per; if(!c){ row = el("div", "fan-row"); fan.appendChild(row); }
+        const b = el("button", "fan-card" + (D.picked.includes(id) ? " gone" : "")); b.type = "button";
+        const kk = (c - (per - 1) / 2) / ((per - 1) / 2);
+        b.style.setProperty("--k", kk.toFixed(3)); b.style.setProperty("--c", c); b.style.setProperty("--n", per);
+        b.setAttribute("aria-label", fill(u("faceDownN"), {n:k + 1}));
+        const im = el("img"); im.src = backOf(d); im.alt = ""; im.draggable = false; b.appendChild(im);
+        b.onpointerdown = () => { fan.querySelectorAll(".lift").forEach(x => x.classList.remove("lift")); b.classList.add("lift"); };
+        b.onclick = () => { if(D.picked.length >= n || D.picked.includes(id)) return; D.picked.push(id); if(D.picked.length === n) D.stage = 3; redraw(); };
+        row.appendChild(b);
+      });
+      w.appendChild(fan);
+    } else if(D.stage === 3){
+      const bar = el("div", "tr-bar tr-wait"); const h = el("div", "tr-hint"); h.append(el("b", null, u("waiting")), el("span", null, u("breath")));
+      const all = el("button", "btn ghost", u("turnAll")); all.type = "button";
+      all.onclick = () => { all.disabled = true; w.querySelectorAll(".ln-card:not(.up)").forEach((c, j) => { const i = [...table.querySelectorAll(".ln-card")].indexOf(c); setTimeout(() => turn(c, i), fast() ? 0 : j * 320); }); };
+      bar.append(h, all); w.appendChild(bar);
+    } else if(D.stage === 4){
+      if(d.draw.tip) w.appendChild(el("p", "note", u(d.draw.tip)));
+      const again = el("button", "chip", "↺ " + u("newDraw")); again.type = "button"; again.onclick = () => { Object.assign(D, {stage:1, picked:[], up:[], order:[]}); redraw(); };
+      const act = el("div", "tr-actions"); act.appendChild(again); w.appendChild(act);
+    }
+    if(D.stage === 2 || D.stage === 3){ const rs = el("button", "linkbtn", "↺ " + u("newDraw")); rs.type = "button"; rs.onclick = () => { Object.assign(D, {stage:1, picked:[], up:[], order:[]}); redraw(); }; w.appendChild(rs); }
     return w;
   }
   /* Today's card for a COLLECT deck: back first, fast turns showing only a glow, a flash, then the face. */
@@ -193,5 +262,6 @@
   }
 
   window.DTLine = {star, dot, esc, face, back, ring, register, decks:DECKS, faceOf:(id, deckId, L) => faceOf(DECKS[deckId], id, L), backOf:deckId => backOf(DECKS[deckId]),
-    owned:(deckId, ctx) => owned(DECKS[deckId], ctx), tile, renderType, renderDeck, reset, state:V, text:txt, ui, fill};
+    owned:(deckId, ctx) => owned(DECKS[deckId], ctx), tile, renderType, renderDeck, reset, state:V, text:txt, ui, fill,
+    drawFlow:(ctx, deckId) => drawFlow(ctx, DECKS[deckId])};
 })();

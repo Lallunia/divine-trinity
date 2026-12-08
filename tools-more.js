@@ -354,42 +354,12 @@ function renderMaya(body){
 }
 
 /* ================================== ORACLE CARDS ================================== */
-let DRAW = null; // [{i, flipped}] for this visit only; nothing is stored
-function oracleFace(i, N){
-  const o = N.cards[i]; const f = el("div", "or-face");
-  f.style.setProperty("--h", String((i * 37) % 360));
-  const s = svg("svg", {viewBox:"0 0 100 100", class:"or-sigil", "aria-hidden":"true"});
-  svg("circle", {cx:50, cy:50, r:40, class:"o1"}, s); svg("circle", {cx:50, cy:50, r:30, class:"o2"}, s);
-  for(let k = 0; k < (i % 5) + 3; k++){ const a = k / ((i % 5) + 3) * Math.PI * 2; svg("circle", {cx:50 + 40 * Math.cos(a), cy:50 + 40 * Math.sin(a), r:2.2, class:"o3"}, s); }
-  const t = svg("text", {x:50, y:52, "text-anchor":"middle", "dominant-baseline":"central", class:"o4"}, s); t.textContent = o[0] + "︎";
-  f.append(el("small", null, String(i + 1).padStart(2, "0")), s, el("b", null, o[1]));
-  return f;
-}
 function renderOracle(body){
   intro(body, "orIntro");
-  const N = Y("or");
-  const ctl = el("div", "or-ctl");
-  ctl.appendChild(seg([[1, Y("orOne")], [3, Y("orThree")]], ST.orSpread || 1, k => { ST.orSpread = k; DRAW = null; rerender(); }));
-  const qi = el("input"); qi.type = "text"; qi.placeholder = Y("orAsk"); qi.className = "or-q"; qi.value = ST.orQ || ""; qi.oninput = () => { ST.orQ = qi.value; };
-  ctl.appendChild(qi);
-  const go = btn(DRAW ? Y("orAgain") : Y("orDraw"), "pill", () => {
-    const n = ST.orSpread || 1, pool = [...Array(N.cards.length).keys()], pick = [];
-    const rnd = k => { const a = new Uint32Array(1); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : (a[0] = Math.random() * 4294967296); return a[0] % k; };
-    for(let i = 0; i < n; i++) pick.push(pool.splice(rnd(pool.length), 1)[0]);
-    DRAW = pick.map(i => ({i, flipped:false})); T0.render();
-    setTimeout(() => document.querySelectorAll(".or-card").forEach((c, j) => setTimeout(() => { c.classList.add("flip"); DRAW[j] && (DRAW[j].flipped = true); }, 450 + j * 520)), 60); });
-  ctl.appendChild(go); body.appendChild(ctl);
-  const table = el("div", "or-table n" + (ST.orSpread || 1)); body.appendChild(table);
-  const n = ST.orSpread || 1;
-  for(let j = 0; j < n; j++){ const d = DRAW && DRAW[j];
-    const slot = el("div", "or-slot"); slot.appendChild(el("small", "or-pos", n === 3 ? N.pos3[j] : N.pos1));
-    const cd = el("div", "or-card" + (d && d.flipped ? " flip" : "") + (d ? "" : " idle")); const inner = el("div", "or-inner");
-    const back = el("div", "or-back"); back.innerHTML = `<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="6" y="6" width="88" height="138" rx="8"/><circle cx="50" cy="75" r="26"/><circle cx="50" cy="75" r="16"/><path d="M50 40v70M15 75h70"/></svg>`;
-    inner.appendChild(back); if(d) inner.appendChild(oracleFace(d.i, N)); cd.appendChild(inner); slot.appendChild(cd);
-    if(d){ const msg = el("div", "or-msg"); msg.append(el("b", null, N.cards[d.i][1]), el("p", null, N.cards[d.i][2])); slot.appendChild(msg); }
-    table.appendChild(slot); }
-  if(DRAW && n === 3) body.appendChild(el("p", "prc-p or-sum", fill(Y("orSum"), {a:N.cards[DRAW[0].i][1], b:N.cards[DRAW[1].i][1], c:N.cards[DRAW[2].i][1]})));
-  if(!DRAW) body.appendChild(el("p", "note", Y("orHint")));
+  /* The same Celestial Oracle deck and the same four steps as in My Deck Collection (linecards.js). */
+  if(window.DTLine && DTLine.decks.oracle){
+    body.appendChild(DTLine.drawFlow({el, lang:() => S.lang, rerender, reduced:() => S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches}, "oracle"));
+  }
   const lk = el("div", "atl-links"); lk.appendChild(libLink("tr-oracle")); body.appendChild(lk);
   disclaimer(body, "orDisc");
 }

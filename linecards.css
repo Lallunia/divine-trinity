@@ -51,3 +51,33 @@
 .ln-dimg .ln-face{position:absolute;inset:0;border-radius:9px}
 @keyframes lnIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 .tr-decknote{margin:6px 0 0;font-size:12.5px}
+
+/* ---- free draws in four steps (Ask → Choose → Reveal → Read), same look as the tarot reading ---- */
+.ln-flow{--rg:226,232,240;align-items:center;text-align:center}
+.ln-flow .ln-dinfo{align-items:center;text-align:center;width:100%}
+.ln-flow .dsteps{margin:2px 0 4px}
+.ln-ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;width:100%}
+.ln-q{flex:1 1 260px;max-width:520px;height:46px;border-radius:999px;border:1px solid rgba(200,209,220,.22);background:rgba(12,12,20,.6);color:var(--pearl);padding:0 18px;font-family:var(--f-inter);font-size:15px;outline:none}
+.ln-q:focus{border-color:rgba(220,213,255,.6)}
+.ln-qshow{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-style:italic;font-size:20px;color:var(--pearl)}
+.ln-table{display:flex;justify-content:center;gap:clamp(14px,4vw,40px);width:100%;flex-wrap:wrap}
+.ln-slot{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(96px,26vw,150px)}
+.ln-st2 .ln-slot{width:clamp(64px,14vw,92px)}
+.ln-st4 .ln-table.n1 .ln-slot,.ln-st4 .ln-table.n3 .ln-slot{width:clamp(150px,28vw,210px)}
+.ln-st4 .ln-card{width:clamp(110px,20vw,150px)}
+.ln-card{appearance:none;border:0;background:none;padding:0;position:relative;width:100%;aspect-ratio:2/3;perspective:900px;cursor:pointer}
+.ln-card:not(.up) .ln-spin{transform:rotateY(180deg)}
+.ln-st3 .ln-card:not(.up) .ln-side{box-shadow:0 0 0 1px rgba(var(--rg),.7),0 0 30px rgba(var(--rg),.45),0 0 70px rgba(227,192,223,.2)}
+.ln-st3 .ln-card:not(.up){animation:trFloat 3s ease-in-out infinite}
+.ln-st3 .ln-slot:nth-child(2n) .ln-card:not(.up){animation-delay:-1.5s}
+.ln-card.up{cursor:default}
+.ln-card.flash .tr-flash{animation:trFlash .9s ease-out}
+.ln-empty{width:100%;aspect-ratio:2/3;border-radius:9px;border:1.2px dashed rgba(200,209,220,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f-inter);font-size:13px;color:var(--muted)}
+.ln-lab{font-family:var(--f-inter);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#A8B8FF}
+.ln-name{font-family:"Cormorant Garamond",var(--f-body);font-weight:500;font-size:22px;color:var(--pearl)}
+.ln-slot .ln-mean{margin:0;font-size:14.5px;line-height:1.5;color:var(--pearl);text-align:center}
+.ln-fan{max-width:760px;--fw:clamp(30px,5.2vw,52px)}
+@media (max-width:700px){.ln-fan{--fw:calc((100vw - 64px) / 10);padding-inline:6px}}
+@media (prefers-reduced-motion:reduce){.ln-st3 .ln-card:not(.up){animation:none}}
+.ln-st2 .ln-table.n3,.ln-st3 .ln-table.n3{flex-wrap:nowrap}
+.ln-st3 .ln-table.n3 .ln-slot{width:calc((100% - 2 * clamp(14px,4vw,40px)) / 3);max-width:150px}

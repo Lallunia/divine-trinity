@@ -300,8 +300,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=42">
-<link rel="stylesheet" href="linecards.css?v=1">
+<link rel="stylesheet" href="home.css?v=43">
+<link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
 <style>.beta-badge{flex:none;font:600 9.5px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#E8EEF8;padding:4px 7px;border-radius:999px;border:1px solid rgba(168,184,255,.55);background:linear-gradient(135deg,rgba(232,180,238,.18),rgba(142,223,232,.18))}</style>
@@ -745,7 +745,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
 <script src="personal-trinity.js"></script>
 <script src="horoscope.js?v=1"></script>
 <script src="identity.js"></script>
-<script src="zht-runtime.js?v=1"></script>
+<script src="zht-runtime.js?v=2"></script>
 <script src="reading-history.js"></script>
 <script>
 (() => {
@@ -2883,7 +2883,7 @@ function placeExCrumb(tr){
 function openMethod(tr, name){
   EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved();
   if(name === "Personal Transits"){ showView("home"); const b = $('#h-views [data-v="transits"]'); if(b) b.click(); $("#v-home") && ($("#v-home").scrollTop = 0); return; }
-  if(name === "Lenormand"){ openUniversePage("pDeck"); UNI.dkType = "lenormand"; renderUniverse(); return; }
+  if(name === "Lenormand"){ openUniversePage("pDeck"); UNI.dkType = "lenormand"; if(window.DTLine && DTLine.decks.lenormand){ DTLine.reset(); DTLine.state.deck = "lenormand"; } renderUniverse(); return; }
   const route = window.DTLibrary && DTLibrary.METHOD_ROUTE[name];
   if(route) DTLibrary.route(route);
   else if(/^Runes/.test(name) || /^I Ching/.test(name)) openDivination(/^Runes/.test(name) ? "runes" : "iching");
@@ -3526,7 +3526,7 @@ function renderToday(pane){
     info.append(el("h3", "dc-name", card ? card.title : claim.id));
     info.append(el("div", "dc-status " + (claim.dup ? "dup" : "new"), claim.dup ? t("dcDup") : t("dcNew")));
     info.append(el("div", "dc-claim", "✦ " + (window.DTCredits && DTCredits.live ? tf("dcClaimLive", {n:claim.credits}) : t("journeyGuestReveal"))));
-    if(m){ const box = el("div", "dc-msg"); box.append(el("b", null, t("dcMsg")), el("p", null, m.upright), el("b", null, t("dcQ")), el("p", "q", m.question), el("span", "tag soft", t("dcDraft"))); info.appendChild(box); }
+    if(m){ const box = el("div", "dc-msg"); box.append(el("b", null, t("dcMsg")), el("p", null, m.upright), el("b", null, t("dcQ")), el("p", "q", m.question)); info.appendChild(box); }
   }
   const CR = window.DTCredits; const crLive = !!(CR && CR.live);
   const wal = el("div", "dc-wallet");
@@ -3968,7 +3968,12 @@ Object.assign(T.en, {trEyebrow:"The Tarot experience", trTitle:"The cards await.
   trSessions:"Free Tarot sessions today", trDeck:"Celestial Genesis · 78 cards", trFollow:"Continue exploring", trF1:"What is the main lesson in this spread?", trF2:"How do the cards connect to each other?", trF3:"What can I do this week?",
   trFollowNote:"Follow-ups explain the original spread. Extra cards are only drawn after you approve them.", trSaved:"Reading saved to My Readings.",
   sp1:"One card", sp3:"Ask a Question", spLove:"Love · Relationship Cross", spCareer:"Career · Pathway", spChoice:"Choices & Crossroads", spSelf:"Self-discovery · Mirror",
-  spCeltic:"Celtic Cross", spMonth:"Month Ahead", spYear:"Year Ahead", trCardsN:"{n} cards"});
+  spCeltic:"Celtic Cross", spMonth:"Month Ahead", spYear:"Year Ahead", trCardsN:"{n} cards", trCard1:"1 card",
+  stAsk:"Ask", stChoose:"Choose", stReveal:"Reveal", stRead:"Read", stToss:"Toss", stSteps:"Steps", trLeft:"{n} left", trDrawRest:"Draw the rest for me",
+  trWaiting:"Your cards are waiting", trBreath:"Take a breath, then tap each card to turn it over.", trTurnAll:"Turn all cards",
+  trSignT:"Let Trinorya read these cards together", trSignP:"She looks at how the cards speak to each other and to your question.", trSignBtn:"Sign in for Trinorya's reading",
+  trSavedTag:"Saved to My Readings", trShare:"Share", trCopied:"Copied. Ready to paste.", trShareTxt:"My tarot reading on Divine Trinity",
+  dvAskBtn:"Ask Trinorya about this cast", dvAskT:"Trinorya can read this cast together with your question.", dvAskQ:"My {m} cast: {c}. What does it say to me?", dvAskQq:"My question was: \"{q}\"."});
 Object.assign(T.th, {trEyebrow:"ประสบการณ์ไพ่ทาโรต์", trTitle:"ไพ่กำลังรอคุณอยู่", trQ:"คำถามของคุณ (ไม่บังคับ)", trQPh:"อยากได้คำแนะนำเรื่องอะไร",
   trSpread:"รูปแบบการวางไพ่", trRev:"รวมไพ่กลับหัว", trMode:"การจั่ว", mManual:"เลือกไพ่เอง", mAuto:"จั่วอัตโนมัติ", mHybrid:"เลือกบางใบ ที่เหลืออัตโนมัติ",
   trStart:"สับไพ่และเริ่ม", trChoose:"เลือกไพ่ {n} ใบ", trRemain:"เหลือ {n} ใบ", trAutoFill:"จั่วใบที่เหลืออัตโนมัติ", trReady:"ไพ่ของคุณพร้อมแล้ว",
@@ -3978,7 +3983,12 @@ Object.assign(T.th, {trEyebrow:"ประสบการณ์ไพ่ทาโ
   trSessions:"สิทธิ์อ่านไพ่ฟรีวันนี้", trDeck:"Celestial Genesis · 78 ใบ", trFollow:"สำรวจต่อ", trF1:"บทเรียนหลักของไพ่ชุดนี้คืออะไร", trF2:"ไพ่แต่ละใบเชื่อมโยงกันอย่างไร", trF3:"สัปดาห์นี้ฉันทำอะไรได้บ้าง",
   trFollowNote:"คำถามต่อเนื่องอธิบายไพ่ชุดเดิม จะจั่วไพ่เพิ่มก็ต่อเมื่อคุณอนุมัติ", trSaved:"บันทึกการอ่านไว้ใน การอ่านของฉัน แล้ว",
   sp1:"ไพ่ใบเดียว", sp3:"ถามคำถาม", spLove:"ความรัก · กากบาทความสัมพันธ์", spCareer:"การงาน · เส้นทาง", spChoice:"ทางเลือกและทางแยก", spSelf:"ค้นพบตัวเอง · กระจก",
-  spCeltic:"เซลติกครอส", spMonth:"เดือนข้างหน้า", spYear:"ปีข้างหน้า", trCardsN:"{n} ใบ"});
+  spCeltic:"เซลติกครอส", spMonth:"เดือนข้างหน้า", spYear:"ปีข้างหน้า", trCardsN:"{n} ใบ", trCard1:"1 ใบ",
+  stAsk:"ถาม", stChoose:"เลือก", stReveal:"เปิดไพ่", stRead:"อ่าน", stToss:"โยน", stSteps:"ขั้นตอน", trLeft:"เหลืออีก {n} ใบ", trDrawRest:"จั่วที่เหลือให้ฉัน",
+  trWaiting:"ไพ่ของคุณรออยู่", trBreath:"หายใจลึก ๆ แล้วแตะไพ่ทีละใบเพื่อเปิด", trTurnAll:"เปิดไพ่ทั้งหมด",
+  trSignT:"ให้ Trinorya อ่านไพ่ชุดนี้ไปด้วยกัน", trSignP:"เธอจะดูว่าไพ่แต่ละใบสื่อถึงกันและกับคำถามของคุณอย่างไร", trSignBtn:"เข้าสู่ระบบเพื่อรับคำอ่านจาก Trinorya",
+  trSavedTag:"บันทึกไว้ในการอ่านของฉันแล้ว", trShare:"แชร์", trCopied:"คัดลอกแล้ว พร้อมวาง", trShareTxt:"การอ่านไพ่ทาโรต์ของฉันบน Divine Trinity",
+  dvAskBtn:"ถาม Trinorya เกี่ยวกับผลนี้", dvAskT:"Trinorya อ่านผลนี้ร่วมกับคำถามของคุณได้", dvAskQ:"ผล{m}ของฉัน: {c} สิ่งนี้บอกอะไรกับฉัน", dvAskQq:"คำถามของฉันคือ \"{q}\""});
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const SPREADS = {
   one:{l:"sp1", p:[[50,50,"Today's guidance"]]},
@@ -4026,49 +4036,69 @@ const genesisDone = () => DECK.cards.length > 0 && ownedIds().filter(id => DECK.
 function activeDeckName(){ return genesisDone() ? "Celestial Genesis" : "Celestial Origin"; }
 const readCommon = () => !!window.DTLine?.decks.origin && (TS?.edition || activeDeckName()) === "Celestial Origin";
 const readBack = () => readCommon() ? DTLine.backOf("origin") : DECK.back.thumb;
+/* Every card draw shows the same steps: Ask → Choose → Reveal → Read (labels can differ, e.g. I Ching "Toss"). */
+function drawSteps(on, labels){
+  const w = el("ol", "dsteps"); w.setAttribute("aria-label", t("stSteps"));
+  labels.forEach((txt, i) => { const li = el("li", i + 1 === on ? "on" : i + 1 < on ? "done" : ""); if(i + 1 === on) li.setAttribute("aria-current", "step");
+    li.append(el("i", null, i + 1 < on ? "✓" : String(i + 1)), el("span", null, txt)); w.appendChild(li); });
+  return w;
+}
+window.DTDrawSteps = drawSteps;
+const TAROT_STEPS = () => [t("stAsk"), t("stChoose"), t("stReveal"), t("stRead")];
 function renderTarot(){
   const root = $("#tr"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   TR.sessions = trLeft(); persistTS();
+  const sp = TS ? SPREADS[TR.spread] : null, n = sp ? sp.p.length : 0;
+  const stage = !TS ? 1 : TS.drawn.length < n ? 2 : TS.revealed.size < n ? 3 : 4;
+  root.classList.toggle("drawing", !!TS); root.dataset.stage = stage;
+  root.classList.toggle("common", readCommon());
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("trEyebrow")), el("h1", null, t("trTitle")));
   const meta = el("p", null, (TS && !TS.edition ? readingText("Original edition unrecorded", "ไม่ได้บันทึกฉบับไพ่เดิม", "原始牌组版本未记录", "原始牌組版本未記錄") : String(t("trDeck")).replace("Celestial Genesis", TS?.edition || activeDeckName())) + " · " + t("trSessions") + " " + TR.sessions + " / 2 "); if(!accountWallet()?.signedIn) meta.appendChild(el("span", "tag soft", t("hSample")));
   const gx = el("button", "chip", t("gfxBtn")); gx.type = "button"; gx.onclick = openSheet; meta.appendChild(gx); head.appendChild(meta);
   if(window.DTLine && (!TS || TS.edition)) head.appendChild(el("p", "note tr-decknote", readCommon() ? DTLine.ui(S.lang, "trReadNote") : DTLine.fill(DTLine.ui(S.lang, "trReadOwn"), {d:"Celestial Genesis"})));
   root.appendChild(head);
+  root.appendChild(drawSteps(stage, TAROT_STEPS()));
   if(!TS){ root.appendChild(tarotSetup()); return; }
-  const sp = SPREADS[TR.spread]; const n = sp.p.length;
   const q = el("p", "tr-q", TS.q ? "“" + TS.q + "”" : ""); root.appendChild(q);
-  const layout = el("div", "tr-layout" + (TS.revealed.size === n ? " done" : ""));
+  const layout = el("div", "tr-layout" + (stage === 4 ? " done" : stage === 3 ? " ready" : " picking") + (n > 6 ? " many" : ""));
   const spread = el("div", "tr-spread sp-" + TR.spread); spread.id = "tr-spread";
   sp.p.forEach(([x, y, label, rot], i) => {
     const slot = el("div", "tr-slot"); slot.style.left = x + "%"; slot.style.top = y + "%"; if(rot) slot.style.setProperty("--rot", rot + "deg"); slot.dataset.i = i;
     const d = TS.drawn[i];
     if(d){ const c = el("button", "tr-card" + (TS.revealed.has(i) ? " up" : "") + (d.rev ? " rev" : "")); c.type = "button"; c.dataset.i = i;
-      c.innerHTML = `<div class="tr-spin"><div class="tr-face tr-front"><img alt="" draggable="false"><i class="hc-holo"></i></div><div class="tr-face tr-back"><img alt="" draggable="false"></div></div>`;
+      c.innerHTML = `<div class="tr-spin"><div class="tr-face tr-front"><img alt="" draggable="false"><i class="hc-holo"></i></div><div class="tr-face tr-back"><img alt="" draggable="false"></div></div><i class="tr-flash" aria-hidden="true"></i>`;
       if(readCommon()) c.querySelector(".tr-front img").src = DTLine.faceOf(d.id, "origin", S.lang); else showPrintedFace(c.querySelector(".tr-front img"), DECK.byId[d.id], DECK.byId[d.id].preview);
       c.querySelector(".tr-back img").src = readBack();
       c.setAttribute("aria-label", TS.revealed.has(i) ? `${i+1}. ${label}: ${DECK.byId[d.id].title}${d.rev ? " (" + t("trRevd") + ")" : ""}` : `${i+1}. ${label}`);
-      c.onclick = () => { if(TS.drawn.length < n) return; if(!TS.revealed.has(i)){ TS.revealed.add(i); c.classList.add("up"); c.setAttribute("aria-label", `${i+1}. ${label}: ${DECK.byId[d.id].title}`); if(TS.revealed.size === n) setTimeout(renderTarot, 900); else updReading(); } else focusPara(i); };
+      c.onclick = () => { if(TS.drawn.length < n) return; if(!TS.revealed.has(i)){ turnCard(c, i); c.setAttribute("aria-label", `${i+1}. ${label}: ${DECK.byId[d.id].title}`); if(TS.revealed.size === n) setTimeout(renderTarot, 1000); else updReading(); } else focusPara(i); };
       slot.appendChild(c); }
     else slot.appendChild(el("div", "tr-empty", String(i + 1)));
     slot.appendChild(el("span", "tr-lab", label));
     spread.appendChild(slot);
   });
   layout.appendChild(spread);
-  const side = el("div", "tr-side"); side.id = "tr-side"; layout.appendChild(side); root.appendChild(layout);
-  if(TS.drawn.length < n){
-    const bar = el("div", "tr-bar"); bar.append(el("b", null, tf("trChoose", {n})), el("span", null, tf("trRemain", {n:78 - (TS.taken ? TS.taken.size : 0)})));
+  if(stage === 2){
+    const bar = el("div", "tr-bar tr-pick"); const left = n - TS.drawn.length;
+    const dots = el("span", "tr-dots"); dots.setAttribute("aria-hidden", "true"); for(let i = 0; i < n; i++) dots.appendChild(el("i", i < TS.drawn.length ? "f" : ""));
+    const live = el("span", null, tf("trLeft", {n:left})); live.setAttribute("aria-live", "polite");
+    bar.append(el("b", null, n === 1 ? t("stChoose") + " " + t("trCard1") : tf("trChoose", {n})), dots, live);
+    const a = el("button", "chip", t("trDrawRest")); a.type = "button"; a.onclick = autoFill; bar.appendChild(a);
     const zb = el("button", "chip", TS.big ? t("fanSmall") : t("fanBig")); zb.type = "button"; zb.onclick = () => { TS.big = !TS.big; renderTarot(); }; bar.appendChild(zb);
-    if(TR.mode !== "manual"){ const a = el("button", "chip", t("trAutoFill")); a.type = "button"; a.onclick = autoFill; bar.appendChild(a); }
-    root.appendChild(bar); root.appendChild(fanTable());
-    if(TR.mode === "auto") setTimeout(autoFill, 200);
-  } else if(TS.revealed.size < n){
-    const bar = el("div", "tr-bar"); bar.append(el("b", null, t("trReady")), el("span", null, t("trTapEach")));
-    const ra = el("button", "btn", t("trRevealAll")); ra.type = "button"; ra.onclick = revealAll;
-    const sk = el("button", "btn ghost", t("trSkip")); sk.type = "button"; sk.onclick = () => { for(let i = 0; i < n; i++) TS.revealed.add(i); renderTarot(); };
-    bar.append(ra, sk); root.appendChild(bar);
+    layout.appendChild(bar);
+  } else if(stage === 3){
+    const bar = el("div", "tr-bar tr-wait"); const h = el("div", "tr-hint"); h.append(el("b", null, t("trWaiting")), el("span", null, t("trBreath")));
+    const ra = el("button", "btn ghost", t("trTurnAll")); ra.type = "button"; ra.onclick = revealAll;
+    bar.append(h, ra); layout.appendChild(bar);
   }
+  const side = el("div", "tr-side"); side.id = "tr-side"; layout.appendChild(side); root.appendChild(layout);
+  if(stage === 2){ root.appendChild(fanTable()); if(TR.mode === "auto") setTimeout(autoFill, 200); }
   updReading();
-  const rs = el("button", "linkbtn tr-reset", "↺ " + t("trReset")); rs.type = "button"; rs.onclick = () => { TS = null; renderTarot(); }; root.appendChild(rs);
+  if(stage < 4){ const rs = el("button", "linkbtn tr-reset", "↺ " + t("trReset")); rs.type = "button"; rs.onclick = () => { TS = null; renderTarot(); }; root.appendChild(rs); }
+}
+/* Turning one card: a short glow in the deck's colour, then the face. */
+function turnCard(c, i){
+  TS.revealed.add(i); c.classList.add("up");
+  if(!(S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches)){ c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 900); }
 }
 let openingTarot = false;
 function pendingTarotTicket(owner){
@@ -4081,7 +4111,7 @@ function tarotSetup(){
   box.appendChild(el("div", "h-eyebrow", t("trSpread")));
   const sps = el("div", "tr-spreads");
   Object.entries(SPREADS).forEach(([k, s]) => { const b = el("button", "tr-sp"); b.type = "button"; b.setAttribute("aria-pressed", TR.spread === k ? "true" : "false");
-    b.append(spreadIcon(s), el("b", null, t(s.l)), el("small", null, tf("trCardsN", {n:s.p.length}))); b.onclick = () => { TR.spread = k; saveTR(); renderTarot(); }; sps.appendChild(b); });
+    b.append(spreadIcon(s), el("b", null, t(s.l)), el("small", null, s.p.length === 1 ? t("trCard1") : tf("trCardsN", {n:s.p.length}))); b.onclick = () => { TR.spread = k; saveTR(); renderTarot(); }; sps.appendChild(b); });
   box.appendChild(sps);
   const row = el("div", "tr-opts");
   const md = el("div", "seg"); [["manual","mManual"],["hybrid","mHybrid"],["auto","mAuto"]].forEach(([k, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-pressed", TR.mode === k ? "true" : "false"); b.onclick = () => { TR.mode = k; saveTR(); renderTarot(); }; md.appendChild(b); });
@@ -4116,7 +4146,7 @@ function tarotSetup(){
     } else if(trLeft()<=0){ toast(t("noSessions")); renderTarot(); return; }
     TRQ = ""; store.set("tarotQ","");
     TS = {q:qi.value.trim(), ticket:member ? ticketId : null, edition:activeDeckName(), deck:cryptoShuffle(DECK.cards.map(c => c.id)), drawn:[], revealed:new Set()};
-    saveTR(true); renderTarot();
+    saveTR(true); renderTarot(); const vt = $("#v-tarot"); if(vt) vt.scrollTop = 0;
   };
   box.appendChild(go);
   return box;
@@ -4125,7 +4155,7 @@ function spreadIcon(s){ const svgEl = document.createElementNS(SVGNS, "svg"); sv
   s.p.forEach(([x, y, , r]) => sv("rect", {x:(x*0.9+5-4).toFixed(1), y:(y*0.6+5-6).toFixed(1), width:8, height:12, rx:1.5, fill:"rgba(200,209,220,.18)", stroke:"#C8D1DC", "stroke-width":.8, transform:r ? `rotate(${r} ${x*0.9+5} ${y*0.6+5})` : ""}, svgEl)); return svgEl; }
 function fanTable(){
   const tb = el("div", "fan"); tb.id = "tr-fan";
-  const mobile = matchMedia("(max-width:700px)").matches; const per = TS.big ? (mobile ? 4 : 8) : (mobile ? 7 : 13); if(TS.big) tb.classList.add("big");
+  const mobile = matchMedia("(max-width:700px)").matches; const per = TS.big ? (mobile ? 7 : 10) : 13; if(TS.big) tb.classList.add("big");
   const ids = TS.deck; const rows = Math.ceil(78 / per);
   let idx = 0;
   for(let r = 0; r < rows; r++){
@@ -4137,6 +4167,7 @@ function fanTable(){
       b.setAttribute("aria-label", "Face-down card " + (pos + 1));
       const im = el("img"); im.src = readBack(); im.alt = ""; im.draggable = false; b.appendChild(im);
       if(TS.taken && TS.taken.has(pos)) b.classList.add("gone");
+      b.onpointerdown = () => { tb.querySelectorAll(".fan-card.lift").forEach(x => x.classList.remove("lift")); b.classList.add("lift"); };
       b.onclick = () => pickCard(pos, b);
       row.appendChild(b);
     }
@@ -4167,8 +4198,8 @@ function autoFill(){
 }
 function revealAll(){
   const n = SPREADS[TR.spread].p.length; const fast = S.reduced;
-  $$("#tr-spread .tr-card").forEach((c, j) => setTimeout(() => { c.classList.add("up"); TS.revealed.add(+c.dataset.i); }, fast ? 0 : j * 220));
-  setTimeout(renderTarot, fast ? 50 : n * 220 + 900);
+  $$("#tr-spread .tr-card:not(.up)").forEach((c, j) => setTimeout(() => turnCard(c, +c.dataset.i), fast ? 0 : j * 320));
+  setTimeout(renderTarot, fast ? 50 : n * 320 + 1000);
 }
 function updReading(){
   const side = $("#tr-side"); if(!side) return; side.textContent = ""; const sp = SPREADS[TR.spread]; persistTS();
@@ -4179,7 +4210,6 @@ function updReading(){
     const h = el("b", null, `${i+1}. ${c.title}${d.rev ? " · " + t("trRevd") : ""}`); para.append(h, el("small", null, label));
     if(m) para.appendChild(el("p", null, d.rev ? m.reversed : m.upright));
     side.appendChild(para); });
-  side.appendChild(el("span", "tag soft", t("trDraft")));
   if(TS.revealed.size === sp.p.length){
     tarotInterp(side, sp);
     if(!TS.saved){ TS.saved = true; } saveTarotReading();
@@ -4225,16 +4255,36 @@ function tarotInterp(side, sp){
     paras(ip, x.A.overview); if(x.A.methods && x.A.methods.tarot){ const d = el("details"); d.appendChild(el("summary", null, t("trMeaningSpread"))); paras(d, x.A.methods.tarot); ip.appendChild(d); } });
   if(turns.length){ ip.appendChild(el("p", "ask-prev", TRN.msg("note", S.lang))); const tb = TRN.traceBox(turns[turns.length - 1].trace); if(tb) ip.appendChild(tb); }
   else if(live){ ip.appendChild(el("p", null, t("trInterpGo"))); const go = el("button", "btn", t("trInterpBtn")); go.type = "button"; go.onclick = () => run(TS.q || t("trInterpDefQ")); ip.appendChild(go); }
-  else ip.appendChild(el("p", null, t(TRN && TRN.status.signedIn ? "trInterpOff" : "trInterpLogin")));
+  else if(TRN && TRN.status.signedIn) ip.appendChild(el("p", null, t("trInterpOff")));
+  else { ip.textContent = ""; ip.className = "tr-interp tr-sign"; ip.append(el("b", null, t("trSignT")), el("p", null, t("trSignP")));
+    const a = el("a", "pill", t("trSignBtn")); a.href = "login.html"; ip.appendChild(a); }
   side.appendChild(ip);
+  side.appendChild(tarotActions());
+  if(!(turns.length && live)) return;
   const fu = el("div", "ask-fu"); fu.appendChild(el("div", "h-eyebrow", t("trFollow")));
   const last = turns.length ? turns[turns.length - 1].A : null;
   const fus = last && last.followups && last.followups.length ? last.followups : ["trF1","trF2","trF3"].map(k => t(k));
-  fus.forEach(txt => { const b = el("button", "ask-fub", txt); b.type = "button"; b.onclick = () => turns.length && live ? run(txt) : toast(t("trFollowNote")); fu.appendChild(b); });
-  if(turns.length && live){ const lb = el("label", "tr-field"); lb.appendChild(el("span", null, t("trOwnQ"))); const qi = el("input"); qi.placeholder = t("trOwnQPh");
+  fus.forEach(txt => { const b = el("button", "ask-fub", txt); b.type = "button"; b.onclick = () => run(txt); fu.appendChild(b); });
+  { const lb = el("label", "tr-field"); lb.appendChild(el("span", null, t("trOwnQ"))); const qi = el("input"); qi.placeholder = t("trOwnQPh");
     qi.onkeydown = e => { if(e.key === "Enter" && qi.value.trim()){ e.preventDefault(); run(qi.value.trim()); } }; lb.appendChild(qi); fu.appendChild(lb); }
   fu.appendChild(el("p", "note", t("trFollowNote")));
   side.appendChild(fu);
+}
+function tarotActions(){
+  const row = el("div", "tr-actions");
+  row.appendChild(el("span", "tag soft", "✓ " + t("trSavedTag")));
+  const nw = el("button", "chip", "↺ " + t("trReset")); nw.type = "button"; nw.onclick = () => { TS = null; renderTarot(); $("#v-tarot") && ($("#v-tarot").scrollTop = 0); };
+  const sh = el("button", "chip", t("trShare")); sh.type = "button";
+  sh.onclick = async () => {
+    const sp = SPREADS[TR.spread];
+    const lines = TS.drawn.map((d, i) => `${i + 1}. ${sp.p[i][2]}: ${DECK.byId[d.id].title}${d.rev ? " (" + t("trRevd") + ")" : ""}`);
+    const text = t("trShareTxt") + (TS.q ? "\n“" + TS.q + "”" : "") + "\n" + lines.join("\n");
+    const url = location.origin + location.pathname;
+    try { if(navigator.share){ await navigator.share({title:"Divine Trinity", text, url}); return; } } catch(e){ if(e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(text + "\n" + url); toast(t("trCopied")); } catch { toast(text); }
+  };
+  row.append(nw, sh);
+  return row;
 }
 function focusPara(i){ const p = $("#tr-p" + i); if(!p) return; $$(".tr-para").forEach(x => x.classList.toggle("hl", x === p)); p.scrollIntoView({block:"nearest", behavior:S.reduced ? "auto" : "smooth"}); }
 document.addEventListener("pointermove", e => { if(currentView !== "tarot") return; const c = e.target.closest && e.target.closest(".tr-card.up"); if(!c) return;
@@ -5027,8 +5077,12 @@ function renderDivination(){
   const root = $("#dv"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("dvEyebrow")), el("h1", null, t(DV.m === "runes" ? "dvRunes" : "dvIching"))); root.appendChild(head);
   const tabs = el("div", "ex-tabs"); [["runes","dvRunes"],["iching","dvIching"]].forEach(([k, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-selected", DV.m === k ? "true" : "false"); b.onclick = () => { DV.m = k; saveDV(); DS = null; renderDivination(); }; tabs.appendChild(b); }); root.appendChild(tabs);
+  const runes = DV.m === "runes", n = DV.spread;
+  const stage = !DS ? 1 : runes ? (DS.picks.length < n ? 2 : (DS.up || []).length < n ? 3 : 4) : (DS.lines.length < 6 ? 2 : 3);
+  root.appendChild(drawSteps(stage, runes ? TAROT_STEPS() : [t("stAsk"), t("stToss"), t("stRead")]));
   if(!DS){ root.appendChild(dvSetup()); return; }
-  root.appendChild(DV.m === "runes" ? runesTable() : ichingTable());
+  if(DS.q) root.appendChild(el("p", "tr-q", "“" + DS.q + "”"));
+  root.appendChild(runes ? runesTable() : ichingTable());
   const again = el("button", "linkbtn", "↺ " + t("dvAgain")); again.type = "button"; again.onclick = () => { DS = null; renderDivination(); }; root.appendChild(again);
 }
 function dvSetup(){
@@ -5059,6 +5113,15 @@ function dvSetup(){
     b2.onclick = () => openCast(c); hl.appendChild(b2); }); box.appendChild(hl); }
   return box;
 }
+/* After a cast: take it to Trinorya with the cast already written into the question. */
+function dvAskBox(castText){
+  const box = el("div", "tr-interp tr-sign dv-ask");
+  box.appendChild(el("p", null, t("dvAskT")));
+  const b = el("button", "pill", t("dvAskBtn")); b.type = "button";
+  b.onclick = () => { const q = tf("dvAskQ", {m:t(DV.m === "runes" ? "dvRunes" : "dvIching"), c:castText}) + (DS.q ? " " + tf("dvAskQq", {q:DS.q}) : "");
+    showView("ask"); const qi = $("#ask-q"); if(qi){ qi.value = q; qi.focus(); } };
+  box.appendChild(b); return box;
+}
 function tossLine(){ let s2 = 0; for(let c = 0; c < 3; c++) s2 += rnd01() < .5 ? 3 : 2; return s2; } // 6 old yin · 7 young yang · 8 young yin · 9 old yang
 function dvDone(){ if(DS.saved) return; DS.saved = true; DV.history.push({m:DV.m, at:Date.now(), q:DS.q, picks:DS.picks, lines:DS.lines}); saveDV(); toast(t("dvSaved")); }
 function runesTable(){
@@ -5079,11 +5142,18 @@ function runesTable(){
     }
   }
   if(DS.picks.length){
-    const res = el("div", "rn-res");
-    DS.picks.forEach((p, j) => { const r = RUNES[p.i]; const c = el("div", "rn-card" + (p.merk ? " merk" : ""));
-      c.append(el("small", null, n === 3 ? t("pos3")[j] : ""), el("b", "rn-glyph", r[0]), el("strong", null, r[1] + (p.merk ? " · merkstave" : "")), el("span", null, r[2])); res.appendChild(c); });
+    if(!DS.up) DS.up = DV.mode === "physical" || DS.saved === true && DS.picks.length === n && DS.bag.length === 0 ? DS.picks.map((_, j) => j) : [];
+    const all = DS.picks.length === n, res = el("div", "rn-res" + (all && DS.up.length < n ? " waiting" : ""));
+    DS.picks.forEach((p, j) => { const r = RUNES[p.i], up = !all || DS.up.includes(j);
+      const c = el(up ? "div" : "button", "rn-card" + (p.merk ? " merk" : "") + (up ? "" : " down"));
+      if(up) c.append(el("small", null, n === 3 ? t("pos3")[j] : ""), el("b", "rn-glyph", r[0]), el("strong", null, r[1] + (p.merk ? " · merkstave" : "")), el("span", null, r[2]));
+      else { c.type = "button"; c.setAttribute("aria-label", (n === 3 ? t("pos3")[j] + ": " : "") + t("stReveal"));
+        c.append(el("small", null, n === 3 ? t("pos3")[j] : ""), el("i", "rn-stone face-down")); c.onclick = () => { DS.up.push(j); renderDivination(); }; }
+      res.appendChild(c); });
     wrap.appendChild(res);
-    if(DS.picks.length === n) wrap.append(el("p", "note", t("dvDraft")), el("div", "tr-interp", t("dvInterp")));
+    if(all && DS.up.length < n){ const bar = el("div", "tr-bar tr-wait"); const h = el("div", "tr-hint"); h.append(el("b", null, t("trWaiting")), el("span", null, t("trBreath")));
+      const ta = el("button", "btn ghost", t("trTurnAll")); ta.type = "button"; ta.onclick = () => { DS.up = DS.picks.map((_, j) => j); renderDivination(); }; bar.append(h, ta); wrap.appendChild(bar); }
+    if(all && DS.up.length === n) wrap.appendChild(dvAskBox(DS.picks.map((p, j) => (n === 3 ? t("pos3")[j] + " " : "") + RUNES[p.i][1] + (p.merk ? " (merkstave)" : "")).join(", ")));
   }
   return wrap;
 }
@@ -5122,7 +5192,8 @@ function ichingTable(){
         const rc = el("div", "ic-col"); rc.append(el("div", "h-eyebrow", t("icRelating"))); rc.insertAdjacentHTML("beforeend", hexSVG(rel, false)); rc.append(el("b", "ic-name", `${String.fromCodePoint(0x4DC0 + n2 - 1)} ${n2} · ${HEXN[n2-1]}`)); res.appendChild(rc); }
     }
     wrap.appendChild(res);
-    if(DS.lines.length === 6) wrap.appendChild(el("div", "tr-interp", t("dvInterp")));
+    if(DS.lines.length === 6){ const n1 = hexNum(DS.lines), ch = DS.lines.map((v, i) => (v === 6 || v === 9) ? i + 1 : 0).filter(Boolean);
+      wrap.appendChild(dvAskBox(n1 + " " + HEXN[n1 - 1] + (ch.length ? " · " + tf("icChanging", {l:ch.join(", ")}) : ""))); }
   }
   return wrap;
 }
@@ -5160,6 +5231,11 @@ T.zh = Object.assign({}, T.en, {
   mfEyebrow:"创造你的道路", mfTitle:"显化", mfSub:"有意识地生活，按自己的节奏成长。", mfToday:"今天", mfIntent:"意图", mfJournal:"日记", mfVision:"愿景板", mfReflect:"与 Trinorya 一起反思",
   dcEyebrow:"你的每日一卡", dcTap:"点击卡牌，揭晓今天的牌", dcClaim:"+10 Trinity 积分已领取", ritual:"我的每日仪式",
   uEyebrow:"你的个人空间", uTitle:"我的宇宙", uSub:"让你的宇宙独一无二的一切。", g1:"认识自己", g2:"创造与反思", g3:"管理你的宇宙",
+  trCardsN:"{n} 张", trCard1:"1 张", stAsk:"提问", stChoose:"选牌", stReveal:"翻牌", stRead:"解读", stToss:"掷币", stSteps:"步骤", trLeft:"还剩 {n} 张", trDrawRest:"帮我抽剩下的", trChoose:"选择 {n} 张牌",
+  trWaiting:"你的牌正在等待", trBreath:"深呼吸，然后逐张点击翻开。", trTurnAll:"翻开所有牌",
+  trSignT:"让 Trinorya 一起解读这些牌", trSignP:"她会看这些牌彼此之间、以及与你的问题之间如何呼应。", trSignBtn:"登录以获取 Trinorya 的解读",
+  trSavedTag:"已保存到我的解读", trShare:"分享", trCopied:"已复制，可以粘贴。", trShareTxt:"我在 Divine Trinity 的塔罗解读",
+  dvAskBtn:"就这次占卜问 Trinorya", dvAskT:"Trinorya 可以结合你的问题解读这次占卜。", dvAskQ:"我的{m}结果：{c}。它想告诉我什么？", dvAskQq:"我的问题是：“{q}”。",
   trEyebrow:"塔罗体验", trTitle:"卡牌正在等待。", trStart:"洗牌并开始", trReady:"你的牌阵已就绪。", trRevealAll:"揭晓所有牌", trSkip:"直接看结果", trReset:"新的解读",
   calEyebrow:"宇宙日历", calTitle:"你的星辰时间线", academyEyebrow:"Divine Trinity 学院", academyTitle:"学习星空的语言",
   settings:"设置", language:"语言", rtHead:"阅读主题", gPreset:"图形预设", pLight:"轻量", pBal:"均衡", pImm:"沉浸", pCustom:"自定义", gfxBtn:"图形",
@@ -5397,7 +5473,7 @@ function saveTarotReading(){
   if(!TS || TS.histSaved) return; TS.histSaved = true;
   TS.historyId = crypto.randomUUID(); const list = TH();
   list.push({id:TS.historyId, q:TS.q, spread:TR.spread, edition:TS.edition || "", ticket:TS.ticket || null, sessionId:TS.ai?.sessionId || null, drawn:TS.drawn.map(d => ({id:d.id, rev:!!d.rev, pos:d.pos})), at:Date.now()}); store.set("tarotHist", list.slice(-30));
-  persistTS(); toast(t("trSaved"));
+  persistTS();
 }
 function openTarotReading(r){
   if(r.sessionId && ASKT.owner){ openSavedReading(r.sessionId); return; }
@@ -5830,12 +5906,12 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="tools-more-text.js?v=1" defer></script>
 <script src="tools-more-text-asia.js?v=1" defer></script>
 <script src="tools-more-text-zht.js?v=1" defer></script>
-<script src="tools-more.js?v=1" defer></script>
-<script src="cards-text.js?v=1" defer></script>
-<script src="cards-text-zht.js?v=1" defer></script>
-<script src="linecards.js?v=1" defer></script>
+<script src="tools-more.js?v=2" defer></script>
+<script src="cards-text.js?v=2" defer></script>
+<script src="cards-text-zht.js?v=2" defer></script>
+<script src="linecards.js?v=2" defer></script>
 <script src="lenormand.js?v=2" defer></script>
-<script src="oracle.js?v=1" defer></script>
+<script src="oracle.js?v=2" defer></script>
 <script src="common-tarot.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
