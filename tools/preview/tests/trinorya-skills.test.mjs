@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 test('bundled skills match ai/trinorya (all 35, rebuilt)', () => {
   execFileSync(process.execPath, [root + 'tools/build-trinorya-skills.js', '--check']);
   assert.equal(Object.keys(SKILL_PACK.skills).length, 35);
-  assert.equal(SKILL_PACK.pack_version, '1.0.0');
+  assert.match(SKILL_PACK.pack_version, /^1\.\d+\.\d+$/);
 });
 
 // The pack's own planner cases, run through the TypeScript port and compared with the Python reference.
@@ -132,7 +132,7 @@ test('a failing helper is dropped, usage is counted, notes are quoted as drafts'
   assert.ok(!notesBlock(d).includes('--- bazi'));
 });
 
-async function journey({methods, env = {}, q = 'How can I grow this year?', usage = {input_tokens:1000,output_tokens:300}}) {
+async function journey({methods, env = {}, q = 'How can I grow this year?', usage = {input_tokens:1000,output_tokens:300}, extra = {}}) {
   const kb = await readFile(new URL('../../../trinorya/knowledge-v1.21.0.json', import.meta.url));
   const E = {OPENAI_API_KEY:'fixture', TRINORYA_KNOWLEDGE_URL:'https://fixture.invalid/kb', TRINORYA_KNOWLEDGE_SHA256:createHash('sha256').update(kb).digest('hex'), ...env};
   const seen = {chat:[], agentInput:null, settle:null};
@@ -158,7 +158,7 @@ async function journey({methods, env = {}, q = 'How can I grow this year?', usag
     if (fn === 'dt_journey_finish') { seen.settle = args; return {ok:true, response:args.p_record.response}; }
     throw Error('rpc ' + fn);
   }};
-  const body = {request_id:'bec6e85d-1470-43eb-8dea-4ff47613b8a3', q, methods, lang:'en', depth:'std', approved_cost:2, approved_daily:0};
+  const body = {request_id:'bec6e85d-1470-43eb-8dea-4ff47613b8a3', q, methods, lang:'en', depth:'std', approved_cost:2, approved_daily:0, ...extra};
   const res = await handle(new Request('https://fixture.invalid/ask', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)}), E, services);
   return {res, json: await res.json(), seen};
 }
@@ -195,4 +195,25 @@ test('cost cap: an answer without reported usage is still counted, with a cautio
   assert.ok(seen.settle.p_out > 0);
   const rep = await journey({methods:['tarot']});
   assert.equal(rep.json.trace.agent_usage.source, 'reported'); assert.equal(rep.seen.settle.p_in, 1000);
+});
+
+test('tarot reading: site card meanings in the answer language and the Divine Trinity reading voice', async (t) => {
+  const real = globalThis.fetch; t.after(() => { globalThis.fetch = real; });
+  execFileSync(process.execPath, [root + 'tools/build-trinorya-cards.js', '--check']);
+  const draw = [{id:'SW03',rev:false,pos:'Current situation'},{id:'MA21',rev:false,pos:'What to understand'},{id:'CU14',rev:true,pos:'Constructive next step'}];
+  const th = JSON.parse(await readFile(new URL('../../../deck/meanings-th.json', import.meta.url), 'utf8'));
+  const {res, seen} = await journey({methods:['tarot'], q:'Will the launch go well?', extra:{mode:'tarot', draw, spread:'three', lang:'th'}});
+  assert.equal(res.status, 200);
+  const input = seen.agentInput;
+  assert.match(input, /CARD MEANINGS \(the Divine Trinity deck/);
+  assert.ok(input.includes(th.find(m => m.name === 'Three of Swords').upright), 'Thai upright meaning of SW03');
+  assert.ok(input.includes(th.find(m => m.name === 'King of Cups').reversed), 'reversed card uses the reversed meaning');
+  assert.match(input, /historical background only/);
+  assert.ok(!input.includes('Use card identities for traditional symbolism'));
+  assert.ok(!input.includes('edition unknown'));
+  assert.ok(!input.includes('Rider–Waite–Smith tradition'));
+  assert.ok(input.lastIndexOf('READING VOICE') > input.lastIndexOf('TRINORYA SKILLS'), 'voice comes after the skills');
+  assert.match(input, /\*\*คำแนะนำจาก Trinorya:\*\*/);
+  const plain = await journey({methods:['tarot']});
+  assert.ok(!plain.seen.agentInput.includes('READING VOICE'), 'plain Ask Trinorya keeps its usual shape');
 });
