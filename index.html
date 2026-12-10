@@ -5901,7 +5901,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
 /* Small bridge for account.js (the account page behind the profile picture). */
-window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonalGoals, showView, openSheet, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
+window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonalGoals, showView, openSheet, closeSheet, closeObs, closeGuestForm, closeHist, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
 })();
 </script>
 
@@ -5930,6 +5930,7 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="lenormand.js?v=2" defer></script>
 <script src="oracle.js?v=2" defer></script>
 <script src="common-tarot.js?v=1" defer></script>
+<script src="backclose.js?v=1" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {
