@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=47">
+<link rel="stylesheet" href="home.css?v=48">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -1851,6 +1851,17 @@ function showView(v){
 $$(".tab").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 
 let toastT = 0;
+/* Step 4: open Home at the right spot (affirmation or "why this card") instead of the top. */
+function showHomeAt(sel, openWhy){
+  showView("home");
+  const go = () => { const box = $(sel); if(!box) return;
+    if(openWhy){ const w = $("#h-why"); if(w) w.open = true; }
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollIntoView({block:"center", behavior: reduce ? "auto" : "smooth"});
+    box.classList.remove("land-glow"); void box.offsetWidth; box.classList.add("land-glow");
+    setTimeout(() => box.classList.remove("land-glow"), 1800); };
+  requestAnimationFrame(() => requestAnimationFrame(go));
+}
 function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3600); }
 
 /* ================= HOME · CELESTIAL OBSERVATORY (development build) =================
@@ -3572,7 +3583,7 @@ function renderToday(pane){
     const ck = el("button", "rt-check"); ck.type = "button"; ck.setAttribute("aria-pressed", done.includes(k) ? "true" : "false"); ck.setAttribute("aria-label", t(h));
     ck.onclick = () => { MF.ritual[key] = done.includes(k) ? done.filter(x => x !== k) : [...done, k]; saveMF(); renderMF(); };
     const tx = el("button", "rt-text"); tx.type = "button"; tx.append(el("b", null, t(h)), el("small", null, t(d)));
-    tx.onclick = () => { if(go === "home") showView("home"); else { MF.tab = go; saveMF(); renderMF(); } };
+    tx.onclick = () => { if(go === "home") showHomeAt("#h-affbox"); else { MF.tab = go; saveMF(); renderMF(); } };
     row.append(ck, tx); rt.appendChild(row);
   });
   rt.appendChild(el("p", "rt-count", tf("rCount", {n:done.length})));
@@ -3778,11 +3789,11 @@ function uniHub(){
   if(!rows.length) hb.appendChild(el("p", null, t("uNoHist"))); else rows.slice(-6).reverse().forEach(h => hb.appendChild(el("p", null, new Date(h.at).toLocaleString(S.lang==="th" ? "th-TH" : "en-GB") + " · " + tf("uHistRow", {from:cardInfo(h.from).title, to:cardInfo(h.to).title}))));
   hs.appendChild(hb); info.appendChild(hs);
   const act = el("div", "uni-act");
-  const rc = el("button", "chip", t("uReconsider")); rc.type = "button"; rc.onclick = () => { H.sel = UNI.role; saveH(); renderAff(); showView("home"); requestAnimationFrame(() => { const w = $("#h-why"); w.open = true; w.scrollIntoView({block:"center"}); }); };
+  const rc = el("button", "chip", t("uReconsider")); rc.type = "button"; rc.onclick = () => { H.sel = UNI.role; saveH(); renderAff(); showHomeAt("#h-why", true); };
   const ws = el("button", "chip", t("hStudio")); ws.type = "button"; ws.onclick = () => openStudioFor(H.trio[UNI.role]);
   act.append(rc, ws); info.appendChild(act);
   stage.appendChild(info); wrap.appendChild(stage);
-  const mo = el("button", "uni-moment"); mo.type = "button"; mo.append(el("b", null, t("uMoment")), el("span", null, t("uMomentT") + " ↗")); mo.onclick = () => showView("home"); wrap.appendChild(mo);
+  const mo = el("button", "uni-moment"); mo.type = "button"; mo.append(el("b", null, t("uMoment")), el("span", null, t("uMomentT") + " ↗")); mo.onclick = () => showHomeAt("#h-affbox"); wrap.appendChild(mo);
   // grouped menu (mobile) — the desktop sidebar holds the same links
   const groups = el("div", "uni-groups");
   UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => openUniversePage(k); gb.appendChild(b); }); groups.appendChild(gb); });
