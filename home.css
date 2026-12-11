@@ -1732,3 +1732,7 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 .trio-access .trio-access-btn{padding:4px 2px;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
 body:is(.rt-pearl,.rt-comfort) .ap-box{background:var(--rt-surf,#F7F4EE);color:#2A2433;border-color:var(--rt-div,#D9D2C3)}
 body:is(.rt-pearl,.rt-comfort) .ap-box p{color:#4A4256}
+/* Way back on full-screen pages (Wallpaper Studio, 3D cards, Today's Reflection) */
+.ex-crumb.pinned{position:absolute;top:10px;left:14px;z-index:20;margin:0}
+.ex-crumb.pinned .ex-crumb-back{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.view:has(> .ex-crumb.pinned){padding-top:52px;box-sizing:border-box}
