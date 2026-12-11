@@ -11,6 +11,7 @@
   const WINDOWS = [
     [() => [...document.querySelectorAll("body > .trv")].pop(), w => { const go = w.querySelector(".trv-go"); if(go && !go.disabled) go.click(); }],
     [() => $("body > .dm-veil"), w => click(w.querySelector(".dm-x"))],
+    [() => $("body > .ap-veil"), w => click(w.querySelector(".ap-later"))],
     [() => { const g = $("#gform"); return g && !g.hidden && g.classList.contains("show") ? g : null; }, () => app("closeGuestForm")],
     [() => { const o = $("#obs"); return o && o.classList.contains("show") ? o : null; }, () => app("closeObs")],
     [() => { const s = $("#sheet"); return s && s.classList.contains("show") ? s : null; }, () => app("closeSheet")],
