@@ -1719,3 +1719,16 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 @media (prefers-reduced-motion:reduce){.tr-interp.busy{animation:none}}
 #tr-side > .tr-interp:first-child{margin-bottom:18px;border-style:solid;border-color:rgba(227,192,223,.45);background:linear-gradient(135deg,rgba(68,52,92,.4),rgba(25,25,50,.55))}
 #tr-side > .tr-interp:first-child > p:not(.ask-prev){font-size:15.5px;line-height:1.6;color:var(--ink,#eee)}
+/* Account prompt for visitors (askAccount) */
+.ap-veil{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,6,11,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .2s ease}
+.ap-veil.in{opacity:1}
+.ap-box{width:min(420px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 24px 18px;border-radius:24px;border:1px solid rgba(183,167,218,.3);background:linear-gradient(180deg,rgba(32,27,54,.97),rgba(16,14,28,.97));box-shadow:0 24px 60px rgba(0,0,0,.5);transform:translateY(10px);transition:transform .25s ease}
+.ap-veil.in .ap-box{transform:none}
+.ap-mark{font-size:22px;color:var(--lav-2,#CFC3F2)}
+.ap-box h2{margin:0;font-family:var(--f-serif,serif);font-weight:400;font-size:26px}
+.ap-box p{margin:0 0 6px;color:var(--mist,#B9B4CC);font-size:15px;line-height:1.5}
+.ap-box .btn,.ap-box .pill{width:100%;justify-content:center;text-align:center;text-decoration:none}
+.ap-box .ap-later{margin-top:2px}
+.trio-access .trio-access-btn{padding:4px 2px;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+body:is(.rt-pearl,.rt-comfort) .ap-box{background:var(--rt-surf,#F7F4EE);color:#2A2433;border-color:var(--rt-div,#D9D2C3)}
+body:is(.rt-pearl,.rt-comfort) .ap-box p{color:#4A4256}

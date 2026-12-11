@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=45">
+<link rel="stylesheet" href="home.css?v=46">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -1829,6 +1829,7 @@ function showView(v){
   if(v === "manifest") renderMF();
   if(v === "universe") renderUniverse();
   if(v === "account" && window.DTAccount) DTAccount.render();
+  if(v === "ask"){ try{ const d = localStorage.getItem("dt.askDraft"); const q = $("#ask-q"); if(d && q && !q.value){ q.value = d; localStorage.removeItem("dt.askDraft"); } }catch(e){} }
   if(v === "tarot"){ if(prevView !== "tarot" && !tarotOpening && tarotDone()){ TS = null; persistTS(); } tarotOpening = false; renderTarot(); }
   if(v === "practice") renderPractice();
   if(v === "calendar") renderCalendar();
@@ -2375,7 +2376,7 @@ function renderSkyCap(){
   const tag = document.createElement("span"); tag.className = "tag soft"; tag.textContent = (st.view !== "birth" && LIVE.ok) ? t("liveTag") : MYC.chart ? t("myTag") : t("hSample"); cap.appendChild(tag);
 }
 function setHomeView(v){
-  if(isVisitor() && v !== "now"){ toast(t("lockedView")); return; }
+  if(isVisitor() && v !== "now"){ lockedChartView(); return; }
   H.view[H.persona] = v; saveH(); renderViewTabs(); homeSky.set({view:v}); renderSkyCap();
 }
 function renderViewTabs(){
@@ -2384,7 +2385,7 @@ function renderViewTabs(){
     const locked = isVisitor() && b.dataset.v !== "now";
     b.setAttribute("aria-selected", b.dataset.v === v ? "true" : "false");
     b.setAttribute("aria-disabled", locked ? "true" : "false");
-    b.title = locked ? t("lockedView") : "";
+    b.title = locked ? t(H.guest && H.guest.date ? "apChart" : "lockedView") : "";
   });
 }
 $$("#h-views button").forEach(b => b.addEventListener("click", () => setHomeView(b.dataset.v)));
@@ -2409,7 +2410,8 @@ function buildCards(){
   const box = $("#h-cards"); box.textContent = ""; hEls = [];
   const accessNote = $("#trio-access");
   accessNote.hidden = !isVisitor();
-  accessNote.textContent = t("lockedCard");
+  accessNote.textContent = "";
+  { const ab = el("button", "linkbtn trio-access-btn", t("trioAccessBtn") + " ›"); ab.type = "button"; ab.onclick = () => askAccount("card"); accessNote.append(el("span", null, t("lockedCard") + " · "), ab); }
   const back = DECK.back ? DECK.back.preview : "";
   [0,1,2].forEach(i => {
     const vis = isVisitor();
@@ -2445,7 +2447,7 @@ function buildCards(){
 }
 function onCard(i){
   if(isVisitor()){
-    if(i > 0){ toast(t("lockedCard")); return; }
+    if(i > 0){ askAccount("card"); return; }
     if(!H.guestRevealed){ if(DTIdentity.valid(H.originals?.[0], 0)){ H.guestRevealed = true; H.sel = 0; saveH(); buildCards(); renderAff(); trinityReveal(0); } else openGuestForm(); return; }
   }
   if(!trioSeen(i)){ trinityReveal(i); return; }
@@ -2700,7 +2702,7 @@ $("#h-obsBtn").addEventListener("click", openObs);
 $("#o-close").addEventListener("click", closeObs);
 document.addEventListener("keydown", e => { if(e.key === "Escape" && OBS.open) closeObs(); });
 $$("#o-view button").forEach(b => b.addEventListener("click", () => {
-  if(isVisitor() && b.dataset.v !== "now"){ toast(t("lockedView")); return; }
+  if(isVisitor() && b.dataset.v !== "now"){ closeObs(); lockedChartView(); return; }
   obsSky.set({view:b.dataset.v, mode:vizFor(b.dataset.v)}); renderObsCtl(); renderInspector();
 }));
 $$("#o-viz button").forEach(b => b.addEventListener("click", () => {
@@ -3258,7 +3260,7 @@ function scopeCard(q){
   const ms = [...curMethods()]; q = q.trim();
   if(!q){ toast(t("askEmpty")); return; } if(!ms.length){ toast(t("askPickOne")); return; }
   const owner = ASKT.owner;
-  if(!owner){ toast(readingText("Sign in to ask Trinorya.", "เข้าสู่ระบบเพื่อถาม Trinorya", "请登录后向 Trinorya 提问。", "請登入後向 Trinorya 提問。")); return; }
+  if(!owner){ try{ localStorage.setItem("dt.askDraft", q); }catch(e){} askAccount("ask"); return; }
   const th = $("#ask-thread");
   th.querySelectorAll("[data-ask-draft]").forEach(node => node.remove());
   $(".ask").classList.add("started");
@@ -3719,13 +3721,13 @@ function uniHub(){
   if(!roleOpen(UNI.role)) UNI.role = 0;
   const wrap = el("div", "uni-hub");
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("uEyebrow")), el("h1", null, t("uTitle")), el("p", null, t("uSub"))); wrap.appendChild(head);
-  const tabs = el("div", "ex-tabs"); [0,1,2].forEach(i => { const b = el("button", null, roleName(i)); b.type = "button"; b.setAttribute("aria-selected", UNI.role === i ? "true" : "false"); b.disabled = !roleOpen(i) && !(i === 0); b.onclick = () => { if(!roleOpen(i)){ toast(t("roleLocked")); return; } UNI.role = i; UNI.flipped = false; renderUniverse(); }; tabs.appendChild(b); });
+  const tabs = el("div", "ex-tabs"); [0,1,2].forEach(i => { const b = el("button", null, roleName(i)); b.type = "button"; b.setAttribute("aria-selected", UNI.role === i ? "true" : "false"); b.disabled = !roleOpen(i) && !(i === 0); b.onclick = () => { if(!roleOpen(i)){ askAccount("card"); return; } UNI.role = i; UNI.flipped = false; renderUniverse(); }; tabs.appendChild(b); });
   wrap.appendChild(tabs);
   const stage = el("div", "uni-stage");
   // the three floating cards, selected one large in the centre
   const trio = el("div", "uni-trio");
   [0,1,2].forEach(i => { const id = H.trio[i];
-    if(!roleOpen(i)){ const lk = el("button", "uni-card locked"); lk.type = "button"; lk.setAttribute("aria-label", roleName(i) + ". " + t(isVisitor() && !H.guestRevealed && i === 0 ? "guestNone" : "roleLocked")); lk.appendChild(el("span", "uc-lock", t(isVisitor() && !H.guestRevealed && i === 0 ? "guestNone" : "roleLocked"))); lk.onclick = () => toast(lk.getAttribute("aria-label")); trio.appendChild(lk); return; }
+    if(!roleOpen(i)){ const lk = el("button", "uni-card locked"); lk.type = "button"; lk.setAttribute("aria-label", roleName(i) + ". " + t(isVisitor() && !H.guestRevealed && i === 0 ? "guestNone" : "roleLocked")); lk.appendChild(el("span", "uc-lock", t(isVisitor() && !H.guestRevealed && i === 0 ? "guestNone" : "roleLocked"))); lk.onclick = () => { if(isVisitor() && !H.guestRevealed && i === 0){ showView("home"); openGuestForm(); } else askAccount("card"); }; trio.appendChild(lk); return; }
     const c = el("button", "uni-card" + (i === UNI.role ? " sel" : "") + (i === UNI.role && UNI.flipped ? " flipped" : "")); c.type = "button";
     c.style.setProperty("--fd", (-i*2.1)+"s"); c.setAttribute("aria-label", roleName(i) + ": " + cardInfo(id).title + (i === UNI.role ? ". " + t("uFlip") : ""));
     c.innerHTML = `<div class="uc-float"><div class="uc-tilt"><div class="uc-spin"><div class="uc-face"><img alt="" draggable="false"><i class="hc-holo"></i></div><div class="uc-face uc-back"><div class="uc-msg"></div></div></div></div></div>`;
@@ -5451,7 +5453,7 @@ function ownedIds(){
 }
 const roleOpen = i => !isVisitor() || (i === 0 && H.guestRevealed);
 function openStudioFor(id, aff){
-  if(!ownedIds().includes(id)){ toast(isVisitor() ? (H.guestRevealed ? t("guestStudio") : t("guestNone")) : t("dkLocked")); return; }
+  if(!ownedIds().includes(id)){ if(isVisitor()) askAccount("studio"); else toast(t("dkLocked")); return; }
   W.src = "gen"; W.cardId = id; if(W.layout.length !== 1) W.layout = "m";
   const f = aff || affFor(id);
   if(f){ W.aff = true; W.affCard = f.li; wallAff[f.li] = f.a; } else W.aff = false;
@@ -5900,6 +5902,48 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   fontsReady.then(() => { if(currentView==="studio") changed(); });
   const ro = new ResizeObserver(() => { layoutStage(); placeSlots(); }); ro.observe(stage);
 })();
+/* ---------- Account prompt for visitors ----------
+   Every locked door (cards 2 and 3, birth chart views, Trinorya questions, My Universe) opens this small window
+   with a real "Create a free account" button instead of a note that disappears. The page the visitor came from
+   is remembered (dt.returnTo), so login.html can send them back to the same place after signing up. */
+Object.assign(T.en, {apTitle:"Create a free account", apCard:"Your What I create and What I attract cards open with a free account. Your Who I am card and birth details come with you.",
+  apChart:"Your birth chart and personal transits open with a free account. Your birth details come with you.",
+  apAsk:"Trinorya answers with a free account. Your question is kept, so you can send it right after.",
+  apUni:"My Universe keeps all three of your cards, readings and saved items. It opens with a free account.",
+  apStudio:"Wallpapers for your cards open with a free account.",
+  apCreate:"Create a free account", apHave:"I already have an account", apLater:"Not now", trioAccessBtn:"Create a free account"});
+Object.assign(T.th, {apTitle:"สร้างบัญชีฟรี", apCard:"ไพ่สิ่งที่สร้างและสิ่งที่ดึงดูดจะเปิดได้เมื่อสร้างบัญชีฟรี ไพ่ตัวตนและข้อมูลวันเกิดของคุณจะติดตัวไปด้วย",
+  apChart:"ผังดวงกำเนิดและการโคจรส่วนตัวจะเปิดได้เมื่อสร้างบัญชีฟรี ข้อมูลวันเกิดของคุณจะติดตัวไปด้วย",
+  apAsk:"Trinorya จะตอบเมื่อคุณมีบัญชีฟรี คำถามของคุณจะถูกเก็บไว้ ส่งต่อได้ทันที",
+  apUni:"จักรวาลของฉันเก็บไพ่ทั้งสามใบ การอ่านไพ่ และสิ่งที่บันทึกไว้ เปิดได้เมื่อสร้างบัญชีฟรี",
+  apStudio:"วอลเปเปอร์จากไพ่ของคุณเปิดได้เมื่อสร้างบัญชีฟรี",
+  apCreate:"สร้างบัญชีฟรี", apHave:"ฉันมีบัญชีแล้ว", apLater:"ไว้ทีหลัง", trioAccessBtn:"สร้างบัญชีฟรี"});
+zhBoth({apTitle:"免费注册", apCard:"「我创造什么」和「我吸引什么」牌在免费注册后解锁。你的「我是谁」牌和出生资料会一起带过去。",
+  apChart:"本命盘和个人行运在免费注册后解锁。你的出生资料会一起带过去。",
+  apAsk:"免费注册后即可得到 Trinorya 的回答。你的问题会被保留，注册后马上可以发送。",
+  apUni:"「我的宇宙」保存你的三张牌、解读和收藏，免费注册后解锁。",
+  apStudio:"用你的牌制作壁纸，免费注册后解锁。",
+  apCreate:"免费注册", apHave:"我已有账户", apLater:"以后再说", trioAccessBtn:"免费注册"});
+function rememberReturn(){ try{ localStorage.setItem("dt.returnTo", location.hash || "#view/" + currentView); }catch(e){} }
+function askAccount(kind){
+  document.querySelector("body > .ap-veil")?.remove();
+  const veil = el("div", "ap-veil"), box = el("div", "ap-box" + (S.lang === "th" ? " th" : ""));
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "ap-title");
+  const h = el("h2", null, t("apTitle")); h.id = "ap-title";
+  const text = {card:"apCard", chart:"apChart", ask:"apAsk", uni:"apUni", studio:"apStudio"}[kind] || "apCard";
+  const create = el("a", "btn ap-create", t("apCreate")); create.href = "login.html#signup";
+  const have = el("a", "pill ap-have", t("apHave")); have.href = "login.html";
+  [create, have].forEach(a => a.addEventListener("click", rememberReturn));
+  const later = el("button", "linkbtn ap-later", t("apLater")); later.type = "button";
+  const close = () => { veil.classList.remove("in"); setTimeout(() => veil.remove(), 200); };
+  later.onclick = close; veil.addEventListener("click", e => { if(e.target === veil) close(); });
+  veil.addEventListener("keydown", e => { if(e.key === "Escape") close(); });
+  box.append(el("div", "ap-mark", "✦"), h, el("p", null, t(text)), create, have, later);
+  veil.appendChild(box); document.body.appendChild(veil);
+  requestAnimationFrame(() => veil.classList.add("in")); create.focus({preventScroll:true});
+}
+/* A guest without a birth date gets the birth form; with one, the account prompt. */
+function lockedChartView(){ if(H.guest && H.guest.date) askAccount("chart"); else openGuestForm(); }
 /* Small bridge for account.js (the account page behind the profile picture). */
 window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonalGoals, showView, openSheet, closeSheet, closeObs, closeGuestForm, closeHist, setLang, planTable, today, toast, saveH, applyPersona, renderUniverse, renderMF, ownedIds, toTrad, get view(){ return currentView; }};
 })();
@@ -5930,7 +5974,7 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="lenormand.js?v=2" defer></script>
 <script src="oracle.js?v=2" defer></script>
 <script src="common-tarot.js?v=1" defer></script>
-<script src="backclose.js?v=1" defer></script>
+<script src="backclose.js?v=2" defer></script>
 <script defer>
 /* Visitors without birth data see the animated astrolabe (same as the login page) instead of a sample chart. */
 addEventListener("DOMContentLoaded", () => {

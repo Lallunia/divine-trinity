@@ -372,6 +372,9 @@ function showSignedIn(user, note){
   const nm = meta.display_name || (user.email || "").split("@")[0];
   $("#whoName").textContent = nm; $("#whoMail").textContent = user.email || "";
   $("#av").textContent = (nm || "✦").trim().charAt(0).toUpperCase() || "✦";
+  { let back = ""; try{ back = localStorage.getItem("dt.returnTo") || ""; }catch(e){}
+    if(/^#(view\/[a-z]+(\/[A-Za-z0-9_-]+)?|lib[\/A-Za-z0-9_-]*|tools[\/A-Za-z0-9_-]*)$/.test(back)) $("#vIn a.btn").href = "index.html" + back;
+    $("#vIn a.btn").addEventListener("click", () => { try{ localStorage.removeItem("dt.returnTo"); }catch(e){} }, {once:true}); }
   say($("#inMsg"), "ok", note || ""); show("vIn");
 }
 
