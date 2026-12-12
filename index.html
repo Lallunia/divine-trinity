@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=48">
+<link rel="stylesheet" href="home.css?v=49">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -745,7 +745,7 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
 <script src="personal-trinity.js"></script>
 <script src="horoscope.js?v=1"></script>
 <script src="identity.js"></script>
-<script src="zht-runtime.js?v=2"></script>
+<script src="zht-runtime.js?v=3"></script>
 <script src="reading-history.js"></script>
 <script>
 (() => {
@@ -2917,7 +2917,7 @@ function placeExCrumb(tr){
 function openMethod(tr, name){
   EX.recent = [name, ...EX.recent.filter(x => x !== name)]; saveEX(); renderSaved();
   if(name === "Personal Transits"){ showView("home"); const b = $('#h-views [data-v="transits"]'); if(b) b.click(); $("#v-home") && ($("#v-home").scrollTop = 0); return; }
-  if(name === "Lenormand"){ openUniversePage("pDeck"); UNI.dkType = "lenormand"; if(window.DTLine && DTLine.decks.lenormand){ DTLine.reset(); DTLine.state.deck = "lenormand"; } renderUniverse(); return; }
+  if(name === "Lenormand"){ openDivination("lenormand"); addExCrumb(tr); return; }
   const route = window.DTLibrary && DTLibrary.METHOD_ROUTE[name];
   if(route) DTLibrary.route(route);
   else if(/^Runes/.test(name) || /^I Ching/.test(name)) openDivination(/^Runes/.test(name) ? "runes" : "iching");
@@ -4098,6 +4098,7 @@ function renderTarot(){
   const gx = el("button", "chip", t("gfxBtn")); gx.type = "button"; gx.onclick = openSheet; meta.appendChild(gx); head.appendChild(meta);
   if(window.DTLine && (!TS || TS.edition)) head.appendChild(el("p", "note tr-decknote", readCommon() ? DTLine.ui(S.lang, "trReadNote") : DTLine.fill(DTLine.ui(S.lang, "trReadOwn"), {d:"Celestial Genesis"})));
   root.appendChild(head);
+  if(!TS) root.appendChild(drawTabs("tarot"));
   root.appendChild(drawSteps(stage, TAROT_STEPS()));
   if(!TS){ root.appendChild(tarotSetup()); return; }
   const q = el("p", "tr-q", TS.q ? "“" + TS.q + "”" : ""); root.appendChild(q);
@@ -5092,13 +5093,13 @@ $("#exportPair").addEventListener("click", async () => {
 /* ================= C2 · DIVINATION: RUNES & I CHING (main-branch 189–190, UX-19) =================
    Guided ritual, quick result, or entering a physical cast. Results are stored on this device.
    Keywords are short traditional associations; Trinorya's interpretation is not connected yet. */
-Object.assign(T.en, {dvEyebrow:"World traditions · Divination", dvRunes:"Runes · Elder Futhark", dvIching:"I Ching · 易經", dvMode:"How do you want to cast?", dvRitual:"Guided ritual", dvQuick:"Quick result", dvPhysical:"I cast my own",
+Object.assign(T.en, {dvTarot:"Tarot", dvOracle:"Oracle cards", dvLenormand:"Lenormand", dvEyebrow:"Explore · Draw cards", dvRunes:"Runes · Elder Futhark", dvIching:"I Ching · 易經", dvMode:"How do you want to cast?", dvRitual:"Guided ritual", dvQuick:"Quick result", dvPhysical:"I cast my own",
   dvQ:"Your question (optional)", rnSpread:"Spread", rnOne:"One rune", rnThree:"Three Norns (past · present · future)", rnMerk:"Allow merkstave (reversed)", rnBag:"Tap stones from the bag", rnPick:"Select the runes you drew, in order",
   rnLeft:"{n} to draw", icToss:"Toss the three coins", icThrow:"Throw {n} of 6", icEnter:"Enter each line from the bottom up", icLine:"Line {n}",
   icOld:"changing", icPrimary:"Primary hexagram", icRelating:"Relating hexagram", icChanging:"Changing lines: {l}", icNone:"No changing lines",
   dvAgain:"New cast", dvSaved:"Cast saved on this device.", dvInterp:"Trinorya's interpretation for this exact cast is not connected in the preview.", dvDraft:"Short traditional keywords · editorial review pending",
   pos3:["Past","Present","Future"]});
-Object.assign(T.th, {dvEyebrow:"ศาสตร์ทั่วโลก · การพยากรณ์", dvRunes:"รูน · Elder Futhark", dvIching:"อี้จิง · 易經", dvMode:"อยากเสี่ยงทายแบบไหน", dvRitual:"พิธีแบบนำทาง", dvQuick:"ผลลัพธ์ด่วน", dvPhysical:"ฉันเสี่ยงทายเอง",
+Object.assign(T.th, {dvTarot:"ไพ่ทาโรต์", dvOracle:"ไพ่ออราเคิล", dvLenormand:"ไพ่เลอนอร์มองด์", dvEyebrow:"สำรวจ · เปิดไพ่", dvRunes:"รูน · Elder Futhark", dvIching:"อี้จิง · 易經", dvMode:"อยากเสี่ยงทายแบบไหน", dvRitual:"พิธีแบบนำทาง", dvQuick:"ผลลัพธ์ด่วน", dvPhysical:"ฉันเสี่ยงทายเอง",
   dvQ:"คำถามของคุณ (ไม่บังคับ)", rnSpread:"รูปแบบ", rnOne:"รูนเดียว", rnThree:"สามนอร์น (อดีต · ปัจจุบัน · อนาคต)", rnMerk:"อนุญาตรูนกลับหัว", rnBag:"แตะหินจากถุง", rnPick:"เลือกรูนที่คุณจับได้ตามลำดับ",
   rnLeft:"เหลือ {n}", icToss:"โยนเหรียญสามเหรียญ", icThrow:"ครั้งที่ {n} จาก 6", icEnter:"ใส่แต่ละเส้นจากล่างขึ้นบน", icLine:"เส้นที่ {n}",
   icOld:"เปลี่ยน", icPrimary:"ฉักหลัก", icRelating:"ฉักที่สัมพันธ์", icChanging:"เส้นที่เปลี่ยน: {l}", icNone:"ไม่มีเส้นที่เปลี่ยน",
@@ -5120,13 +5121,30 @@ function rnd01(){ const a = new Uint32Array(1); crypto.getRandomValues(a); retur
 const DV = Object.assign({m:"runes", mode:"ritual", spread:3, merk:false, history:[]}, store.get("divination", {}));
 const saveDV = () => store.set("divination", {m:DV.m, mode:DV.mode, spread:DV.spread, merk:DV.merk, history:DV.history.slice(-20)});
 let DS = null; // current session
-function openDivination(m){ DV.m = m; saveDV(); DS = null; showView("divination"); }
+function openDivination(m){ if(m === "tarot"){ showView("tarot"); return; } DV.m = m; saveDV(); DS = null; if(window.DTLine && DTLine.state.draw && DTLine.state.draw.deck !== m) DTLine.state.draw = null; showView("divination"); }
+/* Step 6 (Bow 2026-12-12): every card draw lives in Explore › Draw cards. One tab row on the tarot and draw pages. */
+const DRAW_KINDS = [["tarot","dvTarot"],["oracle","dvOracle"],["lenormand","dvLenormand"],["runes","dvRunes"],["iching","dvIching"]];
+function drawTabs(active){
+  const tabs = el("div", "ex-tabs draw-tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", t("exDoor_draw"));
+  DRAW_KINDS.forEach(([k, l]) => { if((k === "oracle" || k === "lenormand") && !(window.DTLine && DTLine.decks[k] && DTLine.decks[k].draw)) return;
+    const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", active === k ? "true" : "false");
+    b.onclick = () => { if(k === active) return; if(k === "tarot"){ showView("tarot"); return; } openDivination(k); renderDivination(); }; tabs.appendChild(b); });
+  return tabs;
+}
+function lineDraw(kind){
+  const box = el("div", "dv-line");
+  const reduced = () => S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.appendChild(DTLine.drawFlow({el, lang:() => S.lang, rerender:renderDivination, reduced, scrollTop:() => {}}, kind));
+  return box;
+}
 /* Used by library.js to jump from a library page to a practice or divination tool. */
 window.DTNav = {openPractice, openDivination, view:v => showView(v)};
 function renderDivination(){
   const root = $("#dv"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
-  const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("dvEyebrow")), el("h1", null, t(DV.m === "runes" ? "dvRunes" : "dvIching"))); root.appendChild(head);
-  const tabs = el("div", "ex-tabs"); [["runes","dvRunes"],["iching","dvIching"]].forEach(([k, l]) => { const b = el("button", null, t(l)); b.type = "button"; b.setAttribute("aria-selected", DV.m === k ? "true" : "false"); b.onclick = () => { DV.m = k; saveDV(); DS = null; renderDivination(); }; tabs.appendChild(b); }); root.appendChild(tabs);
+  if(!DRAW_KINDS.some(([k]) => k === DV.m) || DV.m === "tarot") DV.m = "runes";
+  const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("dvEyebrow")), el("h1", null, t(DRAW_KINDS.find(([k]) => k === DV.m)[1]))); root.appendChild(head);
+  root.appendChild(drawTabs(DV.m));
+  if(DV.m === "oracle" || DV.m === "lenormand"){ root.appendChild(lineDraw(DV.m)); return; }
   const runes = DV.m === "runes", n = DV.spread;
   const stage = !DS ? 1 : runes ? (DS.picks.length < n ? 2 : (DS.up || []).length < n ? 3 : 4) : (DS.lines.length < 6 ? 2 : 3);
   root.appendChild(drawSteps(stage, runes ? TAROT_STEPS() : [t("stAsk"), t("stToss"), t("stRead")]));
@@ -5290,7 +5308,7 @@ T.zh = Object.assign({}, T.en, {
   calEyebrow:"宇宙日历", calTitle:"你的星辰时间线", academyEyebrow:"Divine Trinity 学院", academyTitle:"学习星空的语言",
   settings:"设置", language:"语言", rtHead:"阅读主题", gPreset:"图形预设", pLight:"轻量", pBal:"均衡", pImm:"沉浸", pCustom:"自定义", gfxBtn:"图形",
   enableMotion:"启用动感", motionOn:"动感已开", openStudio:"壁纸工作室", tabStudio:"工作室",
-  dvEyebrow:"世界传统 · 占卜", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
+  dvTarot:"塔罗", dvOracle:"神谕卡", dvLenormand:"雷诺曼", dvEyebrow:"探索 · 抽牌", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
   zhReview:"中文界面为草稿翻译，发布前需母语审核。"
 });
 Object.assign(T.en, {lgPrivacy:"Privacy policy", lgTerms:"Terms of use", lgCookies:"Cookies"});
@@ -5991,17 +6009,17 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="demo.js?v=2" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
-<script src="library.js?v=3" defer></script>
+<script src="library.js?v=4" defer></script>
 <script src="tools-text.js?v=1" defer></script>
 <script src="tools-text-zht.js?v=2" defer></script>
 <script src="tools.js?v=2" defer></script>
 <script src="tools-more-text.js?v=1" defer></script>
 <script src="tools-more-text-asia.js?v=1" defer></script>
 <script src="tools-more-text-zht.js?v=1" defer></script>
-<script src="tools-more.js?v=2" defer></script>
-<script src="cards-text.js?v=2" defer></script>
-<script src="cards-text-zht.js?v=2" defer></script>
-<script src="linecards.js?v=2" defer></script>
+<script src="tools-more.js?v=3" defer></script>
+<script src="cards-text.js?v=3" defer></script>
+<script src="cards-text-zht.js?v=3" defer></script>
+<script src="linecards.js?v=3" defer></script>
 <script src="lenormand.js?v=2" defer></script>
 <script src="oracle.js?v=2" defer></script>
 <script src="common-tarot.js?v=1" defer></script>

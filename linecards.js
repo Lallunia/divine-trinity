@@ -112,7 +112,7 @@
     top.appendChild(tt);
     if(!free){ const st = el("div", "dk-stats"); [[nOwn, "have"], [total - nOwn, "miss"], [pct + "%", "done"]].forEach(([n, l]) => { const s = el("div", "dk-stat"); s.append(el("b", null, String(n)), el("small", null, u(l))); st.appendChild(s); }); top.appendChild(st); }
     box.appendChild(top);
-    if(free){ box.appendChild(el("p", "ln-free", u(d.readingsNote || "freeNote"))); if(d.draw) box.appendChild(drawFlow(ctx, d)); }
+    if(free){ box.appendChild(el("p", "ln-free", u(d.readingsNote || "freeNote"))); if(d.draw) box.appendChild(drawLink(ctx, d)); }
     else box.appendChild(daily(ctx, d, L, u, el, redraw));
     const fbar = el("div", "deck-bar");
     if(!free){ const f1 = el("div", "seg"); [["all","all"],["own","own"],["miss","missing"]].forEach(([v, l]) => { const b = el("button", null, u(l)); b.type = "button"; b.setAttribute("aria-pressed", V.filter === v ? "true" : "false"); b.onclick = () => { V.filter = v; redraw(); }; f1.appendChild(b); }); fbar.appendChild(f1); }
@@ -148,6 +148,13 @@
       lay.appendChild(x);
     } else { const x = el("div", "deck-detail empty"); x.appendChild(el("p", null, u("pick"))); if(d.howKey){ x.append(el("b", "ln-mh", u(d.howKey)), el("p", "note", u(d.howKey + "T"))); } lay.appendChild(x); }
     box.appendChild(lay);
+  }
+  /* Step 6 (Bow 2026-12-12): draws happen in Explore › Draw cards. Here a button opens that same draw with this deck. */
+  function drawLink(ctx, d){
+    const u = k => ui(ctx.lang(), k), box = ctx.el("div", "ln-golink");
+    const b = ctx.el("button", "pill", u("drawGo")); b.type = "button";
+    b.onclick = () => { if(window.DTNav) window.DTNav.openDivination(d.id); };
+    box.append(b, ctx.el("p", "note", u("drawGoNote"))); return box;
   }
   /* A free reading with a FREE deck, in the same four steps as tarot: Ask → Choose → Reveal → Read.
      Used in My Deck Collection and on the Astro tools page (Oracle). State lives in V.draw for this visit only. */
@@ -263,5 +270,5 @@
 
   window.DTLine = {star, dot, esc, face, back, ring, register, decks:DECKS, faceOf:(id, deckId, L) => faceOf(DECKS[deckId], id, L), backOf:deckId => backOf(DECKS[deckId]),
     owned:(deckId, ctx) => owned(DECKS[deckId], ctx), tile, renderType, renderDeck, reset, state:V, text:txt, ui, fill,
-    drawFlow:(ctx, deckId) => drawFlow(ctx, DECKS[deckId])};
+    drawFlow:(ctx, deckId) => drawFlow(ctx, DECKS[deckId]), drawLink:(ctx, deckId) => drawLink(ctx, DECKS[deckId])};
 })();

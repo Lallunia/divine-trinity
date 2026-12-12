@@ -133,7 +133,7 @@ const LEN_IDS = LEN_PC.map((pc, i) => add("l-" + (i+1), {g:LEN_G[i] + VS, f:[["n
 const RUNE = [["fehu","ᚠ"],["uruz","ᚢ"],["thurisaz","ᚦ"],["ansuz","ᚨ"],["raidho","ᚱ"],["kenaz","ᚲ"],["gebo","ᚷ"],["wunjo","ᚹ"],["hagalaz","ᚺ"],["nauthiz","ᚾ"],["isa","ᛁ"],["jera","ᛃ"],
   ["eihwaz","ᛇ"],["perthro","ᛈ"],["algiz","ᛉ"],["sowilo","ᛊ"],["tiwaz","ᛏ"],["berkano","ᛒ"],["ehwaz","ᛖ"],["mannaz","ᛗ"],["laguz","ᛚ"],["ingwaz","ᛜ"],["dagaz","ᛞ"],["othala","ᛟ"]];
 const RUNE_IDS = RUNE.map(([k, g], i) => add("rn-" + k, {g, rune:true, f:[["aett", "#aett" + Math.floor(i/8)], ["position", "=" + (i+1) + " / 24"]]}));
-["tr-intro","tr-spreads","tr-oracle","tr-lenormand","tr-runes"].forEach((id, i) => add(id, {g:["✧","⧉","❂","♞","ᚱ"][i] + VS, art:true, go:{"tr-intro":"tarot","tr-spreads":"tarot","tr-oracle":"tool:oracle","tr-runes":"div:runes"}[id]}));
+["tr-intro","tr-spreads","tr-oracle","tr-lenormand","tr-runes"].forEach((id, i) => add(id, {g:["✧","⧉","❂","♞","ᚱ"][i] + VS, art:true, go:{"tr-intro":"tarot","tr-spreads":"tarot","tr-oracle":"div:oracle","tr-lenormand":"div:lenormand","tr-runes":"div:runes"}[id]}));
 
 /* Numerology */
 const NUMPL = {1:"sun",2:"moon",3:"jupiter",4:"uranus",5:"mercury",6:"venus",7:"neptune",8:"saturn",9:"mars"};
@@ -570,7 +570,7 @@ const METHOD_ROUTE = {
   "BaZi · 八字":"practice:chinese", "Zi Wei Dou Shu · 紫微斗數":"tool:ziwei", "Qi Men Dun Jia · 奇門遁甲":"tool:qimen", "I Ching · 易經":"div:iching", "Chinese Zodiac · 生肖":"tool:zodiac",
   "โหราศาสตร์ไทย":"lib:t-chart", "เลข 7 ตัว 9 ฐาน":"practice:thai", "กราฟชีวิต":"practice:thai", "สีประจำวัน":"lib:t-colours",
   "Janma Kundali":"practice:vedic", "Nakshatras":"shelf:vedic/nakshatras", "Divisional Charts":"lib:v-vargas", "Dashas":"lib:v-dashas",
-  "Tarot":"tarot", "Oracle Cards":"tool:oracle", "Lenormand":"shelf:tarot/lenormand", "Runes":"div:runes",
+  "Tarot":"tarot", "Oracle Cards":"div:oracle", "Lenormand":"div:lenormand", "Runes":"div:runes",
   "Pythagorean Numerology":"lib:nm-pyth", "Chaldean Numerology":"lib:nm-chald", "Destiny Matrix":"practice:numerology",
   "Form School · 巒頭":"lib:fs-form", "Eight Mansions · 八宅":"lib:fs-mansions", "Flying Stars · 玄空飛星":"lib:fs-flying",
   "Korean Saju · 사주":"tool:saju", "Nine Star Ki · 九星気学":"shelf:world/ninestar", "Tibetan Astrology":"tool:tibetan", "Maya Tzolk'in":"tool:maya"

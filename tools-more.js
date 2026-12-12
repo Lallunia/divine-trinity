@@ -356,9 +356,9 @@ function renderMaya(body){
 /* ================================== ORACLE CARDS ================================== */
 function renderOracle(body){
   intro(body, "orIntro");
-  /* The same Celestial Oracle deck and the same four steps as in My Deck Collection (linecards.js). */
+  /* Step 6: the oracle draw itself lives in Explore › Draw cards; this button opens it. */
   if(window.DTLine && DTLine.decks.oracle){
-    body.appendChild(DTLine.drawFlow({el, lang:() => S.lang, rerender, reduced:() => S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches}, "oracle"));
+    body.appendChild(DTLine.drawLink({el, lang:() => S.lang}, "oracle"));
   }
   const lk = el("div", "atl-links"); lk.appendChild(libLink("tr-oracle")); body.appendChild(lk);
   disclaimer(body, "orDisc");
