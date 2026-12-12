@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=49">
+<link rel="stylesheet" href="home.css?v=50">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -2961,6 +2961,10 @@ function renderDoors(){
     };
     box.appendChild(b);
   });
+  /* Step 7 (Bow 2026-12-12): the Academy lessons sit under Learn & read, next to the Cosmic Library. */
+  const ls = el("button", "ex-lessons"); ls.type = "button";
+  ls.append(el("span", "ex-lessons-g", "✎"), el("b", null, t("exLessons")), el("small", null, t("exLessonsT")), el("span", "ex-lessons-go", "›"));
+  ls.onclick = () => showView("academy"); box.appendChild(ls);
 }
 function renderSaved(){
   const box = $("#ex-saved"); box.textContent = "";
@@ -4566,13 +4570,13 @@ Object.assign(T.en, {calEyebrow:"Cosmic Calendar", calTitle:"Your celestial time
   calPersonal:"Personal", calDays:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
   academyEyebrow:"Divine Trinity Academy", academyTitle:"Learn the language of the sky", acTabs:["Discover","My learning","Practice","Encyclopedia"], acLevels:["Beginner","Intermediate","Advanced"],
   acLesson:"lesson", acMin:"min", acProgress:"{n}% complete", acQuizQ:"Which planet is traditionally linked with relationships, values and attraction?", acRight:"Correct. Venus rules relationships, values and attraction.", acWrong:"Not quite. Try again.",
-  acGloss:"Search the encyclopedia…", acPrepared:"Prepared lessons are free. Personal tutoring with Trinorya follows your allowance."});
+  acGloss:"Search the encyclopedia…", acPrepared:"Facts to learn: short lessons and an encyclopedia of terms. All free.", acFactTabs:["Lessons","Encyclopedia"]});
 Object.assign(T.th, {calEyebrow:"ปฏิทินจักรวาล", calTitle:"เส้นเวลาแห่งดวงดาวของคุณ", calFilters:"ศาสตร์", calAgenda:"วาระ", calMonth:"เดือน",
   calNone:"ไม่มีเหตุการณ์ในวันนี้สำหรับศาสตร์ที่เลือก", calRemind:"เตือนฉัน", calReminded:"บันทึกการเตือนไว้ในอุปกรณ์นี้แล้ว", calNote:"เหตุการณ์ตัวอย่างเพื่อการจัดหน้าเท่านั้น วันที่จริงมาจากปฏิทินที่ตรวจสอบแล้วของแต่ละศาสตร์ และแต่ละศาสตร์มีคำอธิบายของตัวเอง",
   calPersonal:"ส่วนตัว", calDays:["จ","อ","พ","พฤ","ศ","ส","อา"],
   academyEyebrow:"Divine Trinity Academy", academyTitle:"เรียนรู้ภาษาแห่งท้องฟ้า", acTabs:["ค้นพบ","การเรียนของฉัน","ฝึกฝน","สารานุกรม"], acLevels:["เริ่มต้น","ระดับกลาง","ขั้นสูง"],
   acLesson:"บทเรียน", acMin:"นาที", acProgress:"เรียนแล้ว {n}%", acQuizQ:"ดาวใดเชื่อมโยงกับความสัมพันธ์ คุณค่า และแรงดึงดูดตามธรรมเนียม", acRight:"ถูกต้อง ดาวศุกร์ดูแลความสัมพันธ์ คุณค่า และแรงดึงดูด", acWrong:"ยังไม่ใช่ ลองอีกครั้ง",
-  acGloss:"ค้นหาในสารานุกรม…", acPrepared:"บทเรียนสำเร็จรูปใช้ได้ฟรี การสอนส่วนตัวกับ Trinorya ใช้สิทธิ์ของคุณ"});
+  acGloss:"ค้นหาในสารานุกรม…", acPrepared:"ความรู้สำหรับเรียน: บทเรียนสั้นและสารานุกรมคำศัพท์ ใช้ฟรีทั้งหมด", acFactTabs:["บทเรียน","สารานุกรม"]});
 const CAL_T = [["western","☉","#B7A7DA","Western"],["chinese","八","#9DBFAC","Chinese"],["thai","๑","#D8C6A7","Thai"],["vedic","ॐ","#D8B5AA","Vedic"],["personal","✦","#DCD5FF","Personal"]];
 const CAL_EV = [ // sample only: [day, tradition, title, detail]
   [1,"thai","วันพระ · Buddhist holy day","Observance day in the Thai lunar calendar."],[3,"western","Moon enters Leo","A warm, expressive lunar mood."],
@@ -4713,35 +4717,18 @@ function startVenusLesson(){
   academyLessonOpen = true; renderAcademy();
 }
 function renderVenusLesson(box){
-  const progress = lessonStatus();
-  box.append(academyButton("‹ " + t("acTabs")[AC.tab], () => { academyLessonOpen = false; renderAcademy(); }), el("h2", "ex-h", lessonName()));
-  if(progress.stage === "exercise"){
-    const exercise = el("div", "ac-quiz");
-    exercise.appendChild(el("h3", null, t("acQuizQ")));
-    const options = el("div", "ac-opts");
-    const feedback = el("p", "note"); feedback.setAttribute("role","status");
-    ["sun","venus","mars"].forEach(k => options.appendChild(academyButton(t("planets")[k][0], () => {
-      if(k !== "venus"){ feedback.textContent = t("acWrong"); return; }
-      updateLesson({stage:"complete", completed:true}); renderAcademy();
-    }, "ask-fub")));
-    exercise.append(options, feedback); box.appendChild(exercise);
-  } else if(progress.stage === "complete"){
-    const confirmed = el("p", "prc-p", t("acRight")); confirmed.setAttribute("role","status");
-    box.append(confirmed, el("p", null, readingText("Lesson complete · 1 of 1", "จบบทเรียนแล้ว · 1 จาก 1", "课程已完成 · 1/1", "課程已完成 · 1/1")),
-      academyButton(readingText("Review lesson","ทบทวนบทเรียน","复习课程","複習課程"), () => { updateLesson({stage:"read"}); renderAcademy(); }));
-  } else {
-    const source = el("div", "prc-p", "…"); box.appendChild(source);
-    const lang = S.lang;
-    const show = () => {
-      if(!source.isConnected) return;
-      const content = window.DTLibText?.[lang]?.e?.venus;
-      if(!content){ source.textContent = readError(); return; }
-      source.textContent = ""; source.appendChild(el("h3", null, content[0]));
-      content[2].split("\n").filter(Boolean).forEach(line => source.appendChild(el("p", null, line)));
-      source.appendChild(academyButton(readingText("Try the exercise", "ลองทำแบบฝึกหัด", "开始练习", "開始練習"), () => { updateLesson({stage:"exercise"}); renderAcademy(); }, "btn"));
-    };
-    window.DTLibrary?.ready().then(show).catch(() => { source.textContent = readError(); });
-  }
+  box.append(academyButton("‹ " + t("acFactTabs")[0], () => { academyLessonOpen = false; renderAcademy(); }), el("h2", "ex-h", lessonName()));
+  const source = el("div", "prc-p", "…"); box.appendChild(source);
+  const lang = S.lang;
+  const show = () => {
+    if(!source.isConnected) return;
+    const content = window.DTLibText?.[lang]?.e?.venus;
+    if(!content){ source.textContent = readError(); return; }
+    source.textContent = ""; source.appendChild(el("h3", null, content[0]));
+    content[2].split("\n").filter(Boolean).forEach(line => source.appendChild(el("p", null, line)));
+    if(!lessonStatus().completed) updateLesson({stage:"read", completed:true});
+  };
+  window.DTLibrary?.ready().then(show).catch(() => { source.textContent = readError(); });
 }
 const GLOSS = [["Ascendant","The zodiac sign rising on the eastern horizon at birth."],["Aspect","An angle between two planets, such as a trine or square."],["Day Master · 日主","The heavenly stem of the BaZi day pillar, representing the self."],
   ["Nakshatra · नक्षत्र","One of 27 lunar mansions in Vedic astrology."],["Dasha · दशा","A planetary period in Vedic timing."],["ฐาน · Base","A row in the Thai Seven Numbers, Nine Bases table."],["Lo Shu · 洛書","The 3 × 3 magic square used in Feng Shui."],
@@ -4750,24 +4737,20 @@ const GLOSS_LIB = ["lib:h1","shelf:western/aspects","lib:c-bazi","shelf:vedic/na
 function renderAcademy(){
   const root = $("#acad"); if(!root) return; root.textContent = ""; root.classList.toggle("th", S.lang==="th");
   const head = el("header", "mf-head"); head.append(el("div", "h-eyebrow", t("academyEyebrow")), el("h1", null, t("academyTitle")), el("p", null, t("acPrepared"))); root.appendChild(head);
-  const tabs = el("div", "ex-tabs"); t("acTabs").forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-selected", AC.tab === i ? "true" : "false"); b.onclick = () => { AC.tab = i; academyLessonOpen = false; saveAC(); renderAcademy(); }; tabs.appendChild(b); }); root.appendChild(tabs);
+  /* Step 7 (Bow 2026-12-12): the Academy is for learning facts only. Two tabs: Lessons and Encyclopedia; no quizzes or exercises. */
+  if(AC.tab !== 0 && AC.tab !== 1){ AC.tab = AC.tab === 3 ? 1 : 0; saveAC(); }
+  const tabs = el("div", "ex-tabs"); t("acFactTabs").forEach((l, i) => { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-selected", AC.tab === i ? "true" : "false"); b.onclick = () => { AC.tab = i; academyLessonOpen = false; saveAC(); renderAcademy(); }; tabs.appendChild(b); }); root.appendChild(tabs);
   const body = el("div", "ac-body");
-  if((AC.tab === 0 || AC.tab === 1) && academyLessonOpen){
+  if(AC.tab === 0 && academyLessonOpen){
     renderVenusLesson(body);
-  } else if(AC.tab === 0 || AC.tab === 1){
+  } else if(AC.tab === 0){
     const progress = lessonStatus();
-    if(AC.tab === 0 || progress.stage !== "new"){
-      const card = el("button", "ex-card"); card.type = "button"; card.onclick = startVenusLesson;
-      const action = progress.completed ? readingText("Review completed lesson", "ทบทวนบทเรียนที่เรียนจบ", "复习已完成课程", "複習已完成課程") :
-        progress.stage === "new" ? readingText("Start lesson", "เริ่มบทเรียน", "开始课程", "開始課程") : readingText("Resume lesson", "เรียนต่อ", "继续学习", "繼續學習");
-      card.append(el("small", null, t("acLevels")[0]), el("b", null, lessonName()), el("small", null, action));
-      body.appendChild(card);
-    } else {
-      body.append(el("p", null, readingText("You haven't started a lesson on this device.", "คุณยังไม่ได้เริ่มเรียนบนอุปกรณ์นี้", "您尚未在此设备开始课程。", "您尚未在此裝置開始課程。")),
-        academyButton(lessonName(), startVenusLesson));
-    }
+    const card = el("button", "ex-card"); card.type = "button"; card.onclick = startVenusLesson;
+    const action = progress.stage === "new" ? readingText("Start lesson", "เริ่มบทเรียน", "开始课程", "開始課程") : readingText("Read again", "อ่านอีกครั้ง", "再读一次", "再讀一次");
+    card.append(el("small", null, t("acLevels")[0]), el("b", null, lessonName()), el("small", null, action));
+    body.appendChild(card);
     body.appendChild(el("p", "note", readingText("Learning progress is saved on this device.", "ความคืบหน้าการเรียนจะบันทึกในอุปกรณ์นี้", "课程进度保存在此设备上。", "課程進度儲存在此裝置上。")));
-    if(AC.tab === 0){
+    {
       body.appendChild(el("h2", "ex-h", readingText("Library guides", "คู่มือในห้องสมุด", "图书馆指南", "圖書館指南")));
       const guides = el("div","ex-chips");
       for(const id of academyShelves){
@@ -4777,13 +4760,6 @@ function renderAcademy(){
       }
       body.appendChild(guides);
     }
-  } else if(AC.tab === 2){
-    const q = el("div", "ac-quiz"); q.appendChild(el("b", null, t("acQuizQ")));
-    const opts = el("div", "ac-opts"); PLANETS.forEach(p => { const b = el("button", "ask-fub", p.g + VS + " " + t("planets")[p.k][0]); b.type = "button";
-      if(AC.quiz === p.k) b.classList.add(p.k === "venus" ? "right" : "wrong");
-      b.onclick = () => { AC.quiz = p.k; saveAC(); renderAcademy(); }; opts.appendChild(b); }); q.appendChild(opts);
-    if(AC.quiz) q.appendChild(el("p", "prc-p", AC.quiz === "venus" ? t("acRight") : t("acWrong")));
-    body.appendChild(q);
   } else {
     const s = el("label", "ex-search"); s.innerHTML = `<span aria-hidden="true">⌕</span>`; const inp = el("input"); inp.type = "search"; inp.placeholder = t("acGloss"); s.appendChild(inp); body.appendChild(s);
     const list = el("dl", "ac-gloss"); const draw = () => { list.textContent = ""; const q2 = inp.value.toLowerCase(); GLOSS.filter(g => (g[0] + g[1]).toLowerCase().includes(q2)).forEach(([a, b], i) => { const dt = el("dt"); const lk = el("button", "linkbtn", a + " ↗"); lk.type = "button"; lk.onclick = () => DTLibrary.route(GLOSS_LIB[GLOSS.findIndex(x => x[0] === a)]); dt.appendChild(lk); list.append(dt, el("dd", null, b)); }); };
@@ -5308,7 +5284,7 @@ T.zh = Object.assign({}, T.en, {
   calEyebrow:"宇宙日历", calTitle:"你的星辰时间线", academyEyebrow:"Divine Trinity 学院", academyTitle:"学习星空的语言",
   settings:"设置", language:"语言", rtHead:"阅读主题", gPreset:"图形预设", pLight:"轻量", pBal:"均衡", pImm:"沉浸", pCustom:"自定义", gfxBtn:"图形",
   enableMotion:"启用动感", motionOn:"动感已开", openStudio:"壁纸工作室", tabStudio:"工作室",
-  dvTarot:"塔罗", dvOracle:"神谕卡", dvLenormand:"雷诺曼", dvEyebrow:"探索 · 抽牌", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
+  acPrepared:"可学习的知识：简短课程和术语百科，全部免费。", acFactTabs:["课程","百科"], dvTarot:"塔罗", dvOracle:"神谕卡", dvLenormand:"雷诺曼", dvEyebrow:"探索 · 抽牌", dvRunes:"卢恩符文 · Elder Futhark", dvIching:"易经", dvRitual:"引导式仪式", dvQuick:"快速结果", dvPhysical:"我自己起卦",
   zhReview:"中文界面为草稿翻译，发布前需母语审核。"
 });
 Object.assign(T.en, {lgPrivacy:"Privacy policy", lgTerms:"Terms of use", lgCookies:"Cookies"});
@@ -5351,7 +5327,7 @@ zhBoth({libWord:"知识库", libHead:"宇宙知识库", libOpen:"打开知识库
 Object.assign(T.en, {exText:"Calculate, draw cards or learn, across every tradition.", exSearch:"Search a method, planet, sign or card…",
   exDoorsHead:"What do you want to do?", exDoor_calc:"Calculate my chart", exDoor_calcT:"Real charts from your birth details: birth chart, BaZi, Zi Wei, compatibility, astro map and more.",
   exDoor_draw:"Draw cards", exDoor_drawT:"Ask a question and draw: Tarot, Oracle, Lenormand, Runes or I Ching.",
-  exDoor_read:"Learn & read", exDoor_readT:"The Cosmic Library: signs, planets, houses, animals, numbers and more.",
+  exDoor_read:"Learn & read", exDoor_readT:"The Cosmic Library: signs, planets, houses, animals, numbers and more.",exLessons:"Lessons", exLessonsT:"Learn the facts of the sky: short lessons and an encyclopedia of terms.", 
   exDoorCalcN:"{n} tools", exDoorDrawN:"{n} ways to draw", exDoorReadN:"{n} articles", exContinue:"Continue where you left off",
   exByTrad:"By tradition", exByTopic:"By life topic", exAll:"All", exKind_calc:"Calculate", exKind_draw:"Draw", exKind_read:"Read",
   exShowing:"{n} methods", exShowAll:"Show everything", exNone:"No methods of this kind here yet.",
@@ -5359,7 +5335,7 @@ Object.assign(T.en, {exText:"Calculate, draw cards or learn, across every tradit
 Object.assign(T.th, {exText:"คำนวณดวง เปิดไพ่ หรือเรียนรู้ ในทุกศาสตร์", exSearch:"ค้นหาศาสตร์ ดาว ราศี หรือไพ่…",
   exDoorsHead:"คุณอยากทำอะไร", exDoor_calc:"คำนวณดวงของฉัน", exDoor_calcT:"ผังดวงจริงจากข้อมูลวันเกิดของคุณ: ผังดวงกำเนิด ปาจื้อ จื่อเวย ดวงคู่ แผนที่ดวงดาว และอื่น ๆ",
   exDoor_draw:"เปิดไพ่", exDoor_drawT:"ตั้งคำถามแล้วเปิดไพ่: ทาโรต์ ออราเคิล เลอนอร์มองด์ รูน หรืออี้จิง",
-  exDoor_read:"เรียนรู้และอ่าน", exDoor_readT:"คลังความรู้จักรวาล: ราศี ดาว เรือน ปีนักษัตร ตัวเลข และอีกมากมาย",
+  exDoor_read:"เรียนรู้และอ่าน", exDoor_readT:"คลังความรู้จักรวาล: ราศี ดาว เรือน ปีนักษัตร ตัวเลข และอีกมากมาย",exLessons:"บทเรียน", exLessonsT:"เรียนรู้ข้อเท็จจริงของท้องฟ้า: บทเรียนสั้นและสารานุกรมคำศัพท์", 
   exDoorCalcN:"{n} เครื่องมือ", exDoorDrawN:"{n} วิธีเปิดไพ่", exDoorReadN:"{n} บทความ", exContinue:"ทำต่อจากที่ค้างไว้",
   exByTrad:"ตามศาสตร์", exByTopic:"ตามหัวข้อชีวิต", exAll:"ทั้งหมด", exKind_calc:"คำนวณ", exKind_draw:"เปิดไพ่", exKind_read:"อ่าน",
   exShowing:"{n} ศาสตร์", exShowAll:"แสดงทั้งหมด", exNone:"ยังไม่มีศาสตร์ประเภทนี้ในหมวดนี้",
@@ -5367,7 +5343,7 @@ Object.assign(T.th, {exText:"คำนวณดวง เปิดไพ่ ห�
 zhBoth({exText:"在每一种传统中计算、抽牌或学习。", exSearch:"搜索方法、行星、星座或塔罗牌……",
   exDoorsHead:"你想做什么？", exDoor_calc:"计算我的命盘", exDoor_calcT:"根据你的出生信息计算真实命盘：本命盘、八字、紫微斗数、合盘、星图等。",
   exDoor_draw:"抽牌", exDoor_drawT:"提出一个问题再抽取：塔罗、神谕卡、雷诺曼、卢恩符文或易经。",
-  exDoor_read:"学习与阅读", exDoor_readT:"宇宙知识库：星座、行星、宫位、生肖、数字等。",
+  exDoor_read:"学习与阅读", exDoor_readT:"宇宙知识库：星座、行星、宫位、生肖、数字等。",exLessons:"课程", exLessonsT:"学习星空的知识：简短课程和术语百科。", 
   exDoorCalcN:"{n} 个工具", exDoorDrawN:"{n} 种抽取方式", exDoorReadN:"{n} 篇文章", exContinue:"从上次离开的地方继续",
   exByTrad:"按传统", exByTopic:"按人生主题", exAll:"全部", exKind_calc:"计算", exKind_draw:"抽取", exKind_read:"阅读",
   exShowing:"{n} 种方法", exShowAll:"显示全部", exNone:"这里还没有这类方法。",
