@@ -1819,6 +1819,8 @@ function setLang(l){
   loadMeanLang(l);
 }
 function showView(v){
+  /* Step 5 (Bow 2026-12-12): one daily card only, the one in Manifest. Old "Today's reflection" links land there. */
+  if(v === "daily"){ v = "manifest"; try{ MF.tab = "today"; saveMF(); renderMF(); }catch(e){} if(location.hash.startsWith("#view/daily")) history.replaceState(null, "", "#view/manifest/today"); }
   if(v === "founder" && H.persona !== "founder"){ toast(t("founderOnly")); v = "home"; if(location.hash === "#founder") history.replaceState(null, "", location.pathname + location.search); }
   const prevView = currentView; currentView = v;
   if(exCrumbView && v !== exCrumbView) clearExCrumb();
@@ -2722,7 +2724,7 @@ $$("#o-viz button").forEach(b => b.addEventListener("click", () => {
 }));
 $$("[data-go]").forEach(b => b.addEventListener("click", () => {
   const g = b.dataset.go; if(OBS.open) closeObs();
-  if(g === "daily") showView("manifest"); else if(g === "calendar") showView("calendar"); else if(g === "continue"){ const h2 = TH(); if(h2.length) openTarotReading(h2[h2.length-1]); else showView("tarot"); } else if(g === "explore" || g === "ask") showView(g); else showView("explore");
+  if(g === "daily"){ MF.tab = "today"; saveMF(); renderMF(); showView("manifest"); } else if(g === "calendar") showView("calendar"); else if(g === "continue"){ const h2 = TH(); if(h2.length) openTarotReading(h2[h2.length-1]); else showView("tarot"); } else if(g === "explore" || g === "ask") showView(g); else showView("explore");
 }));
 $("#h-dailyFab").addEventListener("click", () => { MF.tab = "today"; saveMF(); renderMF(); showView("manifest"); });
 
@@ -2886,7 +2888,7 @@ function clearExCrumb(){ document.querySelectorAll(".ex-crumb").forEach(c => c.r
 function addExCrumb(tr){ placeExCrumb(tr); setTimeout(() => placeExCrumb(tr), 250); }
 /* Every inner page keeps a way back, also when it was opened from Home, Trinorya, a saved link or a reload:
    pages under Explore get "‹ Explore › Tradition" (or just "‹ Explore"), the rest a button to the page they belong to. */
-const WAY_BACK = {tools:"explore", practice:"explore", tarot:"explore", divination:"explore", academy:"explore", calendar:"home", studio:"universe", collection:"universe", daily:"manifest"};
+const WAY_BACK = {tools:"explore", practice:"explore", tarot:"explore", divination:"explore", academy:"explore", calendar:"home", studio:"universe", collection:"universe"};
 const WAY_BACK_LABEL = {explore:"navExplore", home:"navHome", universe:"navUniverse", manifest:"navManifest"};
 function ensureWayBack(v){
   const to = WAY_BACK[v]; if(!to) return;
@@ -2897,7 +2899,7 @@ function ensureWayBack(v){
   if(cur && (!tr || cur.dataset.tr === tr.id)) return;
   if(tr){ placeExCrumb(tr); return; }
   clearExCrumb();
-  const nav = el("nav", "ex-crumb" + (["studio","collection","daily"].includes(v) ? " pinned" : "")); nav.setAttribute("aria-label", t("exCrumbAria")); nav.dataset.tr = "";
+  const nav = el("nav", "ex-crumb" + (["studio","collection"].includes(v) ? " pinned" : "")); nav.setAttribute("aria-label", t("exCrumbAria")); nav.dataset.tr = "";
   const back = el("button", "ex-crumb-back", "‹ " + t(WAY_BACK_LABEL[to])); back.type = "button"; back.onclick = () => showView(to);
   nav.appendChild(back); sec.prepend(nav); exCrumbView = v;
 }
@@ -3588,7 +3590,6 @@ function renderToday(pane){
   });
   rt.appendChild(el("p", "rt-count", tf("rCount", {n:done.length})));
   const ref = el("div", "rt-ref"); ref.append(el("div", "h-eyebrow", t("rRefHead")), el("p", null, t("rRefQ"))); rt.appendChild(ref);
-  const cl = el("button", "linkbtn", t("classic") + " ↗"); cl.type = "button"; cl.onclick = () => showView("daily"); rt.appendChild(cl);
   grid.append(dc, rt); pane.appendChild(grid);
 }
 async function revealDaily(day, id, wrap, btn){
