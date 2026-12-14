@@ -63,5 +63,14 @@ class RoutingTests(unittest.TestCase):
     def test_v110_skill_versions(self):
         r=json.loads((ROOT/'registry.json').read_text())
         v={x['id']:x['version'] for x in r['skills']}
-        for s in ('trinorya-i-ching','trinorya-runes','trinorya-zi-wei'): self.assertEqual(v[s],'1.1.0')
+        for s in ('trinorya-i-ching','trinorya-runes','trinorya-zi-wei'): self.assertGreaterEqual(tuple(map(int,v[s].split('.'))),(1,1,0))
+    def test_v120_site_cast_handoff(self):
+        for text,skill in (('My Runes · Elder Futhark cast: Past fehu, Present isaz, Future berkanan (merkstave). What does it say to me?','trinorya-runes'),
+                           ('My I Ching · 易經 cast: 29 The Abysmal · Changing lines: 3, 5. What does it say to me? My question was: "Will the move work out?"','trinorya-i-ching'),
+                           ('ไพ่ของฉัน รูน · Elder Futhark: fehu','trinorya-runes'),('我的卢恩符文: fehu','trinorya-runes')):
+            p=plan({'text':text}); self.assertEqual(p['status'],'ready',text); self.assertIn(skill,p['skills']); self.assertNotIn('trinorya-cross-system',p['skills'])
+    def test_v120_skill_versions(self):
+        r=json.loads((ROOT/'registry.json').read_text()); v={x['id']:x['version'] for x in r['skills']}
+        self.assertEqual(r['version'],'1.2.0')
+        for s,ver in (('trinorya-tarot','1.1.0'),('trinorya-i-ching','1.2.0'),('trinorya-runes','1.2.0'),('trinorya-daily-card','1.1.0')): self.assertEqual(v[s],ver)
 if __name__=='__main__': unittest.main()

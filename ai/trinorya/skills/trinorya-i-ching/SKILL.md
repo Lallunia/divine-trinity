@@ -2,7 +2,7 @@
 name: trinorya-i-ching
 description: Use when an I Ching reading, hexagram, changing line or relating hexagram is requested.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   owner: "Divine Trinity"
 ---
 
@@ -19,3 +19,6 @@ Identify casting method (user-supplied coins/yarrow or authorized digital draw),
 
 ## Interpret
 Use reviewed translations and interpretation tradition; distinguish original text (judgment, image, line statements), translation and contextual commentary. When several lines change, schools weigh them differently (all lines, a selected line, or rules by count); name the convention used and keep it consistent in follow-ups. Discuss primary situation, changing dynamics and relating hexagram as reflective possibilities, not a predetermined outcome. Give a clear answer tied to the question and a practical prompt. Respect translation copyrights (paraphrase, short quotes) and consent scope. Names to recognise: Yijing/易經, Book of Changes, Swedish "Förändringarnas bok", Thai "อี้จิง".
+
+## Casts from the site (Explore › Draw cards › I Ching)
+The site tosses three virtual coins per line (heads 3, tails 2), builds lines bottom-up and, via "Ask Trinorya about this cast", writes the result into the question, e.g. "My I Ching · 易經 cast: 29 The Abysmal · Changing lines: 3, 5. What does it say to me? My question was: "...". This cast is the fixed, user-supplied result: never recast, change lines or add lines. Read the primary hexagram by number and name; derive the relating hexagram by flipping exactly the listed lines of the primary hexagram using the King Wen table, and if you cannot verify it, describe the movement of the changing lines without naming a second number. "I cast my own" casts follow the same rule. Answer the person's own question if one is given.
