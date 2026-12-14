@@ -21,7 +21,7 @@ ALIASES = {
     'numerology': ('numerology', 'life path number', 'numerologi', 'เลขศาสตร์'),
     'feng-shui': ('feng shui', 'fengshui', 'ฮวงจุ้ย'),
     'i-ching': ('i ching', 'i-ching', 'yijing', 'yi jing', 'book of changes', 'förändringarnas bok', 'hexagram', '易經', '易经', 'อี้จิง'),
-    'runes': ('rune reading', 'runes', 'rune', 'elder futhark', 'runor', 'runorakel', 'อักษรรูน', 'หินรูน'),
+    'runes': ('rune reading', 'runes', 'rune', 'elder futhark', '卢恩符文', '盧恩符文', 'runor', 'runorakel', 'อักษรรูน', 'หินรูน'),
     'astronomy-time': ('astronomy', 'ephemeris', 'ephemerides', 'moon phases', 'astronomi'),
 }
 MODES = {'reading','education','calculation','followup','comparison','personal-trinity','daily-card'}

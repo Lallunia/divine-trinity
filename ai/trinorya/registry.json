@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "initial skill draft; runtime reference tests only",
   "skills": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "id": "trinorya-tarot",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "group": "divination",
       "path": "skills/trinorya-tarot/SKILL.md",
       "description": "Use when a user requests a tarot card meaning, spread reading, relationship/career reflection or a tarot follow-up."
@@ -123,14 +123,14 @@
     },
     {
       "id": "trinorya-i-ching",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "group": "divination",
       "path": "skills/trinorya-i-ching/SKILL.md",
       "description": "Use when an I Ching reading, hexagram, changing line or relating hexagram is requested."
     },
     {
       "id": "trinorya-runes",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "group": "divination",
       "path": "skills/trinorya-runes/SKILL.md",
       "description": "Use when an Elder Futhark, other rune-system reading or rune spread is requested."
@@ -186,7 +186,7 @@
     },
     {
       "id": "trinorya-daily-card",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "group": "website",
       "path": "skills/trinorya-daily-card/SKILL.md",
       "description": "Use when the website offers a Daily Card, affirmation or ordinary tarot draw and must preserve the correct product behavior."

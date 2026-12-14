@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — 2026-12-14 (weekly update)
+- trinorya-tarot 1.1.0: aligned with the site's Divine Trinity deck and reading voice (PR #33): site card meanings are primary, Waite/RWS background only, the voice block decides the form (one committed story, no card-by-card list, no technical words); safety still wins; other decks keep their own convention.
+- trinorya-i-ching 1.2.0 / trinorya-runes 1.2.0: read casts handed over from Explore › Draw cards ("Ask Trinorya about this cast", PR #31) as fixed results; I Ching derives the relating hexagram from the listed changing lines; runes read Past/Present/Future positions and "(merkstave)".
+- trinorya-daily-card 1.1.0: one daily card in Manifest › Today (PR #38); never invent a second one in chat.
+- Router: 卢恩符文/盧恩符文 recognised as runes (Chinese site labels).
+- Tests: 2 new router tests (25 total). Evals: TV01-02, CA01-02, DC01 (not yet run live).
+- Not changed: card photo reading (next), calculators, prices, knowledge edition.
+
 ## 1.1.0 — 2026-12-07 (weekly update)
 - trinorya-i-ching 1.1.0: deterministic cast checks (bottom-up lines, coin values 6/7/8/9, coin vs yarrow probabilities, relating hexagram only from 6/9 lines, no invented lines), named multi-line convention, Swedish/Thai names.
 - trinorya-runes 1.1.0: full Elder Futhark order in three ættir, system separation (Younger Futhark/Futhorc), honest sourcing layers; reversals and blank rune marked as modern conventions; symmetrical runes cannot reverse.

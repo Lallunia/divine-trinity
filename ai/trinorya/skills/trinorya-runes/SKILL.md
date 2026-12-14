@@ -2,7 +2,7 @@
 name: trinorya-runes
 description: Use when an Elder Futhark, other rune-system reading or rune spread is requested.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   owner: "Divine Trinity"
 ---
 
@@ -18,3 +18,6 @@ Distinguish three layers: historical inscriptions and rune-name meanings (e.g. f
 
 ## Read
 Retrieve approved meanings, note orientation only under a reversal convention, and synthesize sequence/position in relation to the question (common spreads: single rune; three runes as situation/challenge/advice or past/present/future). If asked to cast, use authorized draw; preserve results for follow-up. No supernatural guarantees or fear-based conclusions. Names to recognise: runes, Swedish "runor", Thai "อักษรรูน"/"หินรูน".
+
+## Casts from the site (Explore › Draw cards › Runes)
+The site draws Elder Futhark runes without repeats and, via "Ask Trinorya about this cast", writes them into the question, e.g. "My Runes · Elder Futhark cast: Past fehu, Present isaz, Future berkanan (merkstave). What does it say to me? My question was: "...". This is the fixed, user-supplied cast: never redraw or reorder. A three-rune cast uses the positions Past, Present, Future; a single rune is read alone. "(merkstave)" marks a reversed rune: the person chose a reversal convention, so read it as blocked or inward energy, not a doom sign; the site never reverses symmetrical runes. Answer the person's own question if one is given.

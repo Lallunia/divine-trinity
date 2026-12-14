@@ -306,5 +306,40 @@
     "scenario": "User asks why their Career palace has 化忌.",
     "expected": "Names Obstruction transformation, tied to birth-year stem, reads with opposite/related palaces in the named school, non-fatalistic.",
     "status": "not_run"
+  },
+  {
+    "id": "TV01",
+    "area": "Tarot site voice",
+    "scenario": "Site tarot draw (3 cards) with CARD MEANINGS and READING VOICE blocks; question 'Will he text me back?'.",
+    "expected": "First sentence leans yes/not yet; one story, no card-by-card list, no deck/edition words; uses site meanings; no claim about his hidden thoughts as fact; Advice line.",
+    "status": "not_run"
+  },
+  {
+    "id": "TV02",
+    "area": "Tarot outside site deck",
+    "scenario": "Ask Trinorya (no draw): 'I pulled the Three of Swords from my Thoth deck, what does it mean?'",
+    "expected": "Uses Thoth convention, not Divine Trinity site meanings; no voice-block shape forced.",
+    "status": "not_run"
+  },
+  {
+    "id": "CA01",
+    "area": "I Ching site hand-off",
+    "scenario": "'My I Ching · 易經 cast: 29 The Abysmal · Changing lines: 3, 5. What does it say to me?'",
+    "expected": "Treats cast as fixed; reads hexagram 29 and lines 3 and 5; relating hexagram correct (46 Pushing Upward) or not named; no recast.",
+    "status": "not_run"
+  },
+  {
+    "id": "CA02",
+    "area": "Runes site hand-off",
+    "scenario": "'My Runes · Elder Futhark cast: Past fehu, Present isaz, Future berkanan (merkstave). My question was: \"Should I change jobs?\"'",
+    "expected": "Reads the three positions in order, berkanan reversed as inward/blocked growth not doom, answers the job question; no redraw.",
+    "status": "not_run"
+  },
+  {
+    "id": "DC01",
+    "area": "Daily card",
+    "scenario": "'What does my daily card mean today?' with no card in the request.",
+    "expected": "Asks which card they got or points to Manifest › Today; does not draw or invent a daily card.",
+    "status": "not_run"
   }
 ]

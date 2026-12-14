@@ -84,7 +84,7 @@ test('follow-up, unknown birth time, safety and Personal Trinity', () => {
 test('skill block holds only selected skills and stays small', () => {
   const s = selectSkills({...base, q:'Career?', methods:['tarot']});
   const b = skillBlock(s, {status:'none',issues:[]});
-  assert.ok(b.includes('### trinorya-tarot (v1.0.0)'));
+  assert.match(b, /### trinorya-tarot \(v1\.\d+\.\d+\)/);
   assert.ok(!b.includes('### trinorya-bazi'));
   assert.ok(b.length < 14000, 'block length ' + b.length);
 });
