@@ -71,6 +71,13 @@ class RoutingTests(unittest.TestCase):
             p=plan({'text':text}); self.assertEqual(p['status'],'ready',text); self.assertIn(skill,p['skills']); self.assertNotIn('trinorya-cross-system',p['skills'])
     def test_v120_skill_versions(self):
         r=json.loads((ROOT/'registry.json').read_text()); v={x['id']:x['version'] for x in r['skills']}
-        self.assertEqual(r['version'],'1.2.0')
-        for s,ver in (('trinorya-tarot','1.1.0'),('trinorya-i-ching','1.2.0'),('trinorya-runes','1.2.0'),('trinorya-daily-card','1.1.0')): self.assertEqual(v[s],ver)
+        self.assertGreaterEqual(tuple(map(int,r['version'].split('.'))),(1,2,0))
+        for s,ver in (('trinorya-tarot','1.1.0'),('trinorya-i-ching','1.2.0'),('trinorya-runes','1.2.0'),('trinorya-daily-card','1.1.0')): self.assertGreaterEqual(tuple(map(int,v[s].split('.'))),tuple(map(int,ver.split('.'))))
+    def test_v130_site_decks(self):
+        for text,skill in (('I drew Comet from the Celestial Oracle','trinorya-oracle'),('What do my oracle cards say?','trinorya-oracle'),('我抽到的神谕卡','trinorya-oracle'),
+                           ('ช่วยอ่านไพ่เลอนอร์มองด์ให้หน่อย','trinorya-lenormand'),('雷诺曼: Rider + Ring','trinorya-lenormand')):
+            p=plan({'text':text}); self.assertEqual(p['status'],'ready',text); self.assertIn(skill,p['skills'])
+    def test_v130_site_deck_lists(self):
+        o=(ROOT/'skills/trinorya-oracle/SKILL.md').read_text(encoding='utf-8'); l=(ROOT/'skills/trinorya-lenormand/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('36. ',o); self.assertIn('1 Rider',l); self.assertIn('36 Cross',l)
 if __name__=='__main__': unittest.main()
