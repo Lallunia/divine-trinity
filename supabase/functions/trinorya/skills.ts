@@ -15,8 +15,8 @@ const REG = SKILL_PACK.registry as unknown as { always: string[]; methods: Recor
 
 const ALIASES: Record<string, string[]> = {
   "tarot": ["tarot", "ไพ่ทาโรต์", "ไพ่ยิปซี"],
-  "oracle": ["oracle card", "oracle deck", "orakelkort", "ไพ่ออราเคิล"],
-  "lenormand": ["lenormand"],
+  "oracle": ["oracle card", "oracle cards", "oracle deck", "celestial oracle", "orakelkort", "ไพ่ออราเคิล", "神谕卡", "神諭卡"],
+  "lenormand": ["lenormand", "ไพ่เลอนอร์มองด์", "雷诺曼", "雷諾曼"],
   "western-astrology": ["western astrology", "natal chart", "birth chart", "birthchart", "födelsehoroskop", "födelsekarta"],
   "predictive-astrology": ["transits", "solar return", "secondary progressions"],
   "relationship-astrology": ["synastry", "composite chart", "synastri"],
