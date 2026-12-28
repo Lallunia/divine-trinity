@@ -178,7 +178,7 @@ const loading = {};
 function loadLang(l){
   if(TX[l]) return Promise.resolve();
   if(loading[l]) return loading[l];
-  return loading[l] = new Promise(res => { const s = document.createElement("script"); s.src = "library/" + l + ".js?v=2"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+  return loading[l] = new Promise(res => { const s = document.createElement("script"); s.src = "library/" + l + ".js?v=3"; s.onload = res; s.onerror = res; document.head.appendChild(s); });
 }
 const lang = () => (TX[S.lang] ? S.lang : "en");
 const U = k => { const a = TX[lang()], b = TX.en; return (a && a.ui && a.ui[k] != null) ? a.ui[k] : (b && b.ui ? b.ui[k] : k); };
