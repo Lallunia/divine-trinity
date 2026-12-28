@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 2026-12-28 (weekly update)
+- trinorya-numerology 1.1.0: uses the same arithmetic as the site's Library calculators (Life Path by reducing day, month and year separately with 11/22/33 kept; Personal Year by calendar year, 1-9), explains method differences when a master number appears, keeps Pythagorean and Chaldean tables apart, and describes the Destiny Matrix 1-22 rule and its sample status.
+- trinorya-academy 1.1.0: the Academy is facts only (Lessons and Encyclopedia, PR #40): no exercises, quizzes or tutoring; learning answers stay factual unless a reading is asked for.
+- Router: personal year number, destiny matrix, livsvägstal.
+- Tests: 2 new (29 total), incl. a check that the skill's worked examples match the site formula. Evals: NU01-02, AC01.
+
 ## 1.3.0 — 2026-12-21 (weekly update)
 - trinorya-oracle 1.1.0: knows the site's own Celestial Oracle (36 cards with keyword and message from cards-text.js), upright only; never borrows another deck's guide.
 - trinorya-lenormand 1.1.0: core Petit Lenormand conventions (sentence-style pairs, lines of three, significators 28/29, topic cards, Grand Tableau layouts, no reversals, harm-card safety) and the site's Celestial Lenormand meanings.

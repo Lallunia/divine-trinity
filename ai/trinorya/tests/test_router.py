@@ -80,4 +80,16 @@ class RoutingTests(unittest.TestCase):
     def test_v130_site_deck_lists(self):
         o=(ROOT/'skills/trinorya-oracle/SKILL.md').read_text(encoding='utf-8'); l=(ROOT/'skills/trinorya-lenormand/SKILL.md').read_text(encoding='utf-8')
         self.assertIn('36. ',o); self.assertIn('1 Rider',l); self.assertIn('36 Cross',l)
+    def test_v140_numerology_examples_match_site_math(self):
+        def red(n,keep):
+            while n>9 and not(keep and n in (11,22,33)): n=sum(map(int,str(n)))
+            return n
+        life=lambda y,m,d: red(red(y,True)+red(m,True)+red(d,True),True)
+        self.assertEqual(life(1994,3,14),4); self.assertEqual(life(1980,1,1),11)
+        self.assertEqual(red(red(3,False)+red(14,False)+red(2026,False),False),9)
+        t=(ROOT/'skills/trinorya-numerology/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('13 → 4',t); self.assertIn('1 Jan 1980 gives 11',t); self.assertIn('3 + 5 + 1 = 9',t)
+    def test_v140_numerology_words(self):
+        for text in ('What is my life path number?','Kan du räkna ut min numerologi?','เลขศาสตร์ของฉัน','Read my Destiny Matrix','Vad betyder mitt livsvägstal?'):
+            p=plan({'text':text}); self.assertEqual(p['status'],'ready',text); self.assertIn('trinorya-numerology',p['skills'])
 if __name__=='__main__': unittest.main()

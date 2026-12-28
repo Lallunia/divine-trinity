@@ -24,7 +24,7 @@ const ALIASES: Record<string, string[]> = {
   "zi-wei": ["zi wei dou shu", "zi wei", "ziwei", "purple star astrology", "紫微斗數", "紫微斗数"],
   "vedic": ["vedic astrology", "jyotish", "nakshatra", "vimshottari"],
   "thai-astrology": ["thai astrology", "seven numbers nine bases", "เลข 7 ตัว 9 ฐาน", "โหราศาสตร์ไทย"],
-  "numerology": ["numerology", "life path number", "numerologi", "เลขศาสตร์"],
+  "numerology": ["numerology", "life path number", "personal year number", "destiny matrix", "livsvägstal", "numerologi", "เลขศาสตร์"],
   "feng-shui": ["feng shui", "fengshui", "ฮวงจุ้ย"],
   "i-ching": ["i ching", "i-ching", "yijing", "yi jing", "book of changes", "förändringarnas bok", "hexagram", "易經", "易经", "อี้จิง"],
   "runes": ["rune reading", "runes", "rune", "elder futhark", "卢恩符文", "盧恩符文", "runor", "runorakel", "อักษรรูน", "หินรูน"],
