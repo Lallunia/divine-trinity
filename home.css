@@ -1490,12 +1490,8 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 #h-skycap.has-selection{border-inline-start:2px solid var(--opal);padding-inline:12px}
 #h-skycap .capm{color:var(--opal)}
 #h-skycap .caph,#h-skycap .sky-gestures{display:block}
-.sky-gestures summary,.home-card-detail summary{cursor:pointer;min-height:44px;align-content:center}
+.sky-gestures summary{cursor:pointer;min-height:44px;align-content:center}
 .sky-gestures p{margin:0 0 .5rem}
-.home-card-detail{max-width:36rem;margin:12px auto;color:var(--pearl);text-align:start;font-family:var(--f-inter);line-height:1.55;border-block:1px solid var(--divider)}
-.home-card-detail summary{padding:4px 8px}
-.home-card-detail summary .tag{margin-inline-start:.5rem}
-.home-card-detail > div{padding:0 12px}
 .birth-hint{display:block;color:var(--muted);font:12px/1.35 var(--f-inter)}
 .hcard[aria-current="true"]:not(.locked) .hc-btn{outline:1px solid var(--opal);outline-offset:3px}
 .navbar .tab[aria-selected="true"]::after{display:block;content:"";width:18px;height:2px;background:var(--opal);border-radius:2px}
@@ -1518,7 +1514,7 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 @keyframes trWait{0%,100%{filter:drop-shadow(0 0 6px rgba(157,107,255,.35))}50%{filter:drop-shadow(0 0 22px rgba(180,140,255,.85)) drop-shadow(0 0 40px rgba(127,184,255,.35))}}
 .hcard.await .hc-name{color:#CDB8FF;font-style:normal;font-family:var(--f-inter);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
 .hcard.landed .hc-face{animation:dcLand 1.2s ease-out}
-.trv{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px 16px;background:radial-gradient(ellipse at 50% 45%,rgba(68,52,92,.55),rgba(9,12,24,.94) 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .45s ease}
+.trv{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px 16px;background:radial-gradient(ellipse at 50% 45%,rgba(40,31,58,.88),rgba(9,12,24,.96) 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .45s ease}
 .trv.in{opacity:1}
 .trv.out{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .7s ease,opacity .2s ease .6s}
 .trv.out .trv-text{opacity:0;transition:opacity .25s}
@@ -1541,13 +1537,15 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 .tv-card.spinning .tv-face{box-shadow:0 0 44px 8px var(--tc),0 0 100px 14px color-mix(in srgb,var(--tc) 60%,transparent)}
 .tv-card.flash .tv-flash{animation:dcFlash .8s ease-out forwards}
 .tv-card.shown .tv-face{animation:dcLand 1.1s ease-out}
-.trv-text{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .6s ease .15s,transform .6s ease .15s}
+.trv-text{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:460px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .6s ease .15s,transform .6s ease .15s}
 @media (min-width:900px){.trv-stage .trv-text{align-items:flex-start;text-align:left}}
 .trv-text.in{opacity:1;transform:none}
 .trv-eyebrow{font-family:var(--f-inter);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#CDB8FF}
 .trv-title{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-weight:500;font-size:40px;line-height:1.05;color:var(--pearl)}
 .trv-line{margin:0;font-family:"Cormorant Garamond",var(--f-body);font-style:italic;font-size:20px;line-height:1.45;color:var(--ink,#E9ECF3)}
 .trv-line.th{font-family:var(--f-thai);font-style:normal;font-size:17px}
+.trv-warm{margin:2px 0 4px;font-family:var(--f-inter);font-size:17px;line-height:1.65;color:var(--pearl)}
+.trv-warm.th{font-family:var(--f-thai);font-size:16.5px;line-height:1.75}
 .trv-go{margin-top:10px}
 .trv-row{position:relative;display:flex;gap:clamp(14px,4vw,44px);align-items:flex-end}
 .trv-lines{position:absolute;left:0;right:0;top:-18%;width:100%;height:60%;overflow:visible;pointer-events:none}
@@ -1565,7 +1563,9 @@ button.dk-tile.tier-divine:hover,button.dk-tile.tier-divine:focus-visible{box-sh
 .trv-role{font-family:var(--f-inter);font-size:12px;letter-spacing:.06em;color:var(--pearl);text-align:center}
 .trv-name{font-family:"Cormorant Garamond",var(--f-body);font-style:italic;font-size:15px;color:var(--muted);text-align:center}
 .trv.calm .tv-card{transition:none;transform:none;opacity:1;animation:none}
-@media (max-width:600px){.trv-title{font-size:32px}.trv-line{font-size:18px}}
+@media (max-width:600px){.trv-title{font-size:32px}.trv-line{font-size:18px}.trv-warm{font-size:16px;line-height:1.6}}
+/* the text must fit under the card on phones; very small screens scroll */
+@media (max-width:899px){.trv{overflow-y:auto;justify-content:safe center}.trv-stage{gap:18px}.trv:not(.trv-done) .tv-card{width:min(46vw,28vh,260px)}}
 
 /* ================= EXPLORE · three doors, tradition buttons, Calculate/Draw/Read labels, way back (2026-12-07) ================= */
 .ex-hero{padding-bottom:6px}
@@ -1755,3 +1755,46 @@ body:is(.rt-pearl,.rt-comfort) .ap-box p{color:#4A4256}
 .ex-lessons small{color:var(--muted);font-size:13px}
 .ex-lessons-go{opacity:.7;font-size:18px}
 @media (max-width:640px){.ex-lessons{grid-template-columns:34px minmax(0,1fr) 18px;row-gap:2px}.ex-lessons-g{grid-row:1/3}.ex-lessons b{grid-column:2}.ex-lessons small{grid-column:2}.ex-lessons-go{grid-column:3;grid-row:1/3}}
+
+/* ================= HOME: THE STORY BESIDE THE THREE CARDS ================= */
+.story{box-sizing:border-box;display:block;max-width:560px;padding:28px 30px;border:1px solid rgba(200,209,220,.2);border-radius:22px;background:linear-gradient(160deg,rgba(24,26,41,.88),rgba(16,18,30,.82));box-shadow:0 20px 60px rgba(5,6,14,.4);text-align:start}
+.story [hidden]{display:none!important}
+.st-ey{font:500 12px/1.4 var(--f-inter);letter-spacing:.18em;text-transform:uppercase;color:#CDB8FF}
+.story h3{margin:8px 0 10px;font-family:"Cormorant Garamond",var(--f-body);font-weight:500;font-size:clamp(30px,3vw,40px);line-height:1.1;color:var(--pearl)}
+.st-warm{margin:0;font-family:var(--f-inter);font-size:16.5px;line-height:1.65;color:var(--pearl)}
+.st-roles{display:grid;gap:10px;margin:18px 0 22px;font:400 15.5px/1.5 var(--f-inter)}
+.st-roles > div{display:grid;grid-template-columns:minmax(118px,auto) 1fr;gap:12px}
+.st-roles dt{font-weight:600;color:var(--pearl)}
+.st-roles dd{margin:0;color:var(--silver)}
+.st-aff{margin-top:18px}
+.story blockquote{margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(200,209,220,.16);min-height:0;font-size:23px;line-height:1.35}
+.st-aff:not([hidden]) + blockquote{margin-top:4px;padding-top:0;border-top:0}
+.story blockquote.th{font-size:18px}
+.story .affmeta:empty{display:none}
+.story .affact{justify-content:flex-start;gap:8px 16px;margin-top:20px}
+.story .affact .pill{padding:0 24px}
+.story .linkbtn{font-size:14.5px;min-height:44px}
+.story .why{margin-top:10px;border:0;border-radius:0;background:none;max-width:none}
+.story .why summary{justify-content:flex-start;padding:10px 0;min-height:24px;color:var(--lav-2);font-size:14.5px}
+.story .why .wbody{padding:0}
+.story .why-source .tag{margin:0}
+.story .why details:not([open]) > summary::after{transform:rotate(45deg)}
+.story.th :is(.st-ey,h3,.st-warm,.st-roles,.pill,.linkbtn){font-family:var(--f-thai)}
+.story.th .st-ey{letter-spacing:0;font-size:13.5px}
+.story.th h3{font-size:clamp(25px,2.4vw,32px);line-height:1.4}
+.story.th .st-warm{font-size:16px;line-height:1.75}
+.story .st-warm:lang(en){font-family:var(--f-inter)}
+html:is(:lang(zh-Hans),:lang(zh-Hant)) .st-ey{letter-spacing:.06em}
+:is(.story blockquote,.trv-line):is(:lang(zh-Hans),:lang(zh-Hant)){font-style:normal;font-size:19px;line-height:1.5}
+@media (min-width:900px){
+  .story{grid-column:2;grid-row:2 / span 2;max-width:none;align-self:center}
+  .h-trinity > .trio-access{grid-column:1}
+  .h-trinity:has(.why[open]) .cards3{align-self:start}
+  .h-trinity{grid-template-rows:auto 1fr auto}
+  .cards3{--hcw:clamp(112px,11.6vw,166px);gap:clamp(16px,2.4vw,34px)}
+}
+@media (max-width:899px){
+  .story{margin-top:14px;padding:22px 20px}
+  .story blockquote{font-size:21px}
+  .story .affact .pill{width:100%}
+}

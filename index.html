@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=51">
+<link rel="stylesheet" href="home.css?v=52">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -396,22 +396,34 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
           <div class="h-eyebrow" id="h-trinityHead" data-i18n="hTrinity">My Divine Trinity</div>
           <div class="cards3" id="h-cards"></div>
           <p class="trio-access" id="trio-access" hidden></p>
-          <details id="home-card-detail" class="home-card-detail" hidden><summary></summary><div></div></details>
-          <div class="affbox" id="h-affbox">
-            <div class="h-eyebrow" data-i18n="hAffHead">Today's affirmation</div>
-            <blockquote id="h-affText"></blockquote>
-            <div class="affmeta" id="h-affMeta"></div>
-            <div class="affact" id="h-affAct">
-              <button class="arrow" type="button" id="h-affPrev" aria-label="Previous affirmation">‹</button>
-              <button class="linkbtn" type="button" id="h-affSave" data-i18n="hSave">Save</button><span class="dot-sep">·</span>
-              <button class="linkbtn" type="button" id="h-affCopy" data-i18n="hCopy">Copy</button><span class="dot-sep">·</span>
-              <button class="linkbtn" type="button" id="h-affStudio" data-i18n="hStudio">Wallpaper Studio</button>
-              <button class="arrow" type="button" id="h-affNext" aria-label="Next affirmation">›</button>
+          <div class="affbox story" id="h-affbox">
+            <div class="st-wait" id="st-wait" hidden>
+              <div class="st-ey" data-i18n="stWaitEy">Your three cards are waiting</div>
+              <h3 data-i18n="stWaitHead">Turn your first card</h3>
+              <p class="st-warm" id="st-waitText"></p>
+              <dl class="st-roles" id="st-roles"></dl>
+              <button class="pill primary" type="button" id="st-turn"></button>
             </div>
-            <details class="why" id="h-why">
-              <summary><span id="h-whyHead"></span></summary>
-              <div class="wbody" id="h-whyBody"></div>
-            </details>
+            <div class="st-card" id="st-card" hidden>
+              <div class="st-ey" id="st-role"></div>
+              <h3 id="st-title"></h3>
+              <p class="st-warm" id="st-warm"></p>
+              <div class="st-ey st-aff" id="st-affHead" data-i18n="hAffHead">Today's affirmation</div>
+              <blockquote id="h-affText"></blockquote>
+              <div class="affmeta" id="h-affMeta"></div>
+              <div class="affact" id="h-affAct">
+                <button class="pill primary" type="button" id="st-ask" data-i18n="storyAsk">Ask Trinorya about this card</button>
+                <button class="arrow" type="button" id="h-affPrev" aria-label="Previous affirmation">‹</button>
+                <button class="arrow" type="button" id="h-affNext" aria-label="Next affirmation">›</button>
+                <button class="linkbtn" type="button" id="h-affSave" data-i18n="hSave">Save</button>
+                <button class="linkbtn" type="button" id="h-affCopy" data-i18n="hCopy">Copy</button>
+                <button class="linkbtn" type="button" id="h-affStudio" data-i18n="stWall">Make a wallpaper</button>
+              </div>
+              <details class="why" id="h-why">
+                <summary><span id="h-whyHead" data-i18n="whyHead">Why this card?</span></summary>
+                <div class="wbody" id="h-whyBody"></div>
+              </details>
+            </div>
           </div>
         </section>
 
@@ -1883,7 +1895,7 @@ Object.assign(T.en, {brandShort:"DIVINE TRINITY",
   gGrowth:"The Moon in Taurus supports calm routines. A small daily practice carries further than one big leap.",
   hEnterObs:"Enter the Observatory",hTrinity:"My Divine Trinity",hAffHead:"Today's affirmation",hSave:"Save",hCopy:"Copy",hStudio:"Wallpaper Studio",
   gRitual:"Daily Ritual",gExplore:"Explore Traditions",gCalendar:"Cosmic Calendar",gContinue:"Continue Reading",dailyFab:"Daily Card",
-  whyHead:"Why {card} was assigned",
+  whyHead:"Why this card?",
   whyMA14:"Sample explanation. In the example profile, a chart that leans toward balancing opposites points to Temperance, the card of blending with patience. Your real explanation is written from your own verified birth chart.",
   whyMA01:"Sample explanation. The example profile's emphasis on initiative and skill points to The Magician, who gives ideas a form. Your real explanation is written from your own verified birth chart.",
   whyMA03:"Sample explanation. Venus themes in the example profile point to The Empress: growth through care, beauty and receptivity. Your real explanation is written from your own verified birth chart.",
@@ -1894,7 +1906,7 @@ Object.assign(T.en, {brandShort:"DIVINE TRINITY",
   toastRematch:"Sample rematch: {role} is now {card}. All three identities stay different.",toastRestore:"Example trio restored.",
   noAff:"No reviewed affirmation exists for this card yet.",savedAff:"Affirmation saved on this device.",copied:"Copied.",
   soonToast:"This part comes in a later build step.",lockedView:"Add your birth date to unlock this view.",
-  discover:"Discover Who I am",lockedCard:"Unlocks with a free account",tapReveal:"Tap to reveal",guestAff:"Reveal your Who I am card to receive its affirmation.",
+  discover:"Discover Who I am",lockedCard:"Unlocks with a free account",tapReveal:"Tap to reveal",
   studioOther:"Wallpaper Studio still holds the three original artworks. Other cards arrive with the collection step.",
   obsTitle:"The celestial sky",obsView:"View",obsViz:"Visualization",vizTrad:"Traditional",vizDim:"Dimensional",close:"Close",
   pNatal:"Natal placement",pNow:"Current placement",pCompare:"Natal and current placement comparison",
@@ -1931,7 +1943,7 @@ Object.assign(T.th, {brandShort:"DIVINE TRINITY",
   gGrowth:"ดวงจันทร์ในราศีพฤษภสนับสนุนกิจวัตรที่สงบ การฝึกเล็ก ๆ ทุกวันพาไปได้ไกลกว่าการก้าวกระโดดครั้งเดียว",
   hEnterObs:"เข้าสู่หอดูดาว",hTrinity:"Divine Trinity ของฉัน",hAffHead:"คำยืนยันเชิงบวกวันนี้",hSave:"บันทึก",hCopy:"คัดลอก",hStudio:"สตูดิโอวอลเปเปอร์",
   gRitual:"พิธีกรรมประจำวัน",gExplore:"สำรวจศาสตร์ต่าง ๆ",gCalendar:"ปฏิทินจักรวาล",gContinue:"อ่านต่อ",dailyFab:"ไพ่ประจำวัน",
-  whyHead:"ทำไมจึงได้ไพ่ {card}",
+  whyHead:"ทำไมต้องเป็นไพ่ใบนี้",
   whyMA14:"คำอธิบายตัวอย่าง ในโปรไฟล์สมมตินี้ ผังดวงที่เน้นการประสานสิ่งตรงข้ามชี้ไปที่ Temperance ไพ่แห่งการผสมผสานอย่างอดทน คำอธิบายจริงจะเขียนจากผังดวงกำเนิดที่ตรวจสอบแล้วของคุณเอง",
   whyMA01:"คำอธิบายตัวอย่าง โปรไฟล์สมมตินี้เน้นการริเริ่มและทักษะ จึงชี้ไปที่ The Magician ผู้ทำให้ความคิดเป็นรูปธรรม คำอธิบายจริงจะเขียนจากผังดวงกำเนิดที่ตรวจสอบแล้วของคุณเอง",
   whyMA03:"คำอธิบายตัวอย่าง ธีมของดาวศุกร์ในโปรไฟล์สมมตินี้ชี้ไปที่ The Empress การเติบโตผ่านการดูแล ความงาม และการเปิดรับ คำอธิบายจริงจะเขียนจากผังดวงกำเนิดที่ตรวจสอบแล้วของคุณเอง",
@@ -1942,7 +1954,7 @@ Object.assign(T.th, {brandShort:"DIVINE TRINITY",
   toastRematch:"ตัวอย่างการจับคู่ใหม่: {role} ตอนนี้คือ {card} ไพ่ทั้งสามยังคงต่างกัน",toastRestore:"คืนค่าชุดตัวอย่างแล้ว",
   noAff:"ยังไม่มีคำยืนยันที่ผ่านการตรวจสำหรับไพ่ใบนี้",savedAff:"บันทึกคำยืนยันไว้ในอุปกรณ์นี้แล้ว",copied:"คัดลอกแล้ว",
   soonToast:"ส่วนนี้จะมาในขั้นตอนการพัฒนาถัดไป",lockedView:"เพิ่มวันเกิดเพื่อเปิดมุมมองนี้",
-  discover:"ค้นพบตัวตนของฉัน",lockedCard:"เปิดได้เมื่อสร้างบัญชีฟรี",tapReveal:"แตะเพื่อเปิดไพ่",guestAff:"เปิดไพ่ตัวตนของฉันเพื่อรับคำยืนยัน",
+  discover:"ค้นพบตัวตนของฉัน",lockedCard:"เปิดได้เมื่อสร้างบัญชีฟรี",tapReveal:"แตะเพื่อเปิดไพ่",
   studioOther:"สตูดิโอวอลเปเปอร์ยังใช้ภาพต้นฉบับสามใบเดิม ไพ่ใบอื่นจะมาพร้อมขั้นตอนคอลเลกชัน",
   obsTitle:"ท้องฟ้าแห่งดวงดาว",obsView:"มุมมอง",obsViz:"การแสดงผล",vizTrad:"แบบดั้งเดิม",vizDim:"สามมิติ",close:"ปิด",
   pNatal:"ตำแหน่งกำเนิด",pNow:"ตำแหน่งปัจจุบัน",pCompare:"เปรียบเทียบตำแหน่งกำเนิดกับปัจจุบัน",
@@ -1965,8 +1977,8 @@ Object.assign(T.th, {brandShort:"DIVINE TRINITY",
   signs:["เมษ","พฤษภ","เมถุน","กรกฎ","สิงห์","กันย์","ตุลย์","พิจิก","ธนู","มังกร","กุมภ์","มีน"],
   aspects:{0:"กุม",60:"โยค",90:"จตุโกณ",120:"ตรีโกณ",180:"เล็ง"}
 });
-Object.assign(T.en, {touchPlanet:"Touch a planet", skyGestures:"Chart controls", discoverCard:"Discover my card", birthDateHint:"Uses your birth date", cardMeaning:"Explore this card"});
-Object.assign(T.th, {touchPlanet:"แตะดาวสักดวง", skyGestures:"วิธีใช้แผนผัง", discoverCard:"ค้นพบไพ่ของฉัน", birthDateHint:"ใช้วันเกิดของคุณ", cardMeaning:"สำรวจไพ่ใบนี้"});
+Object.assign(T.en, {touchPlanet:"Touch a planet", skyGestures:"Chart controls", discoverCard:"Discover my card", birthDateHint:"Uses your birth date"});
+Object.assign(T.th, {touchPlanet:"แตะดาวสักดวง", skyGestures:"วิธีใช้แผนผัง", discoverCard:"ค้นพบไพ่ของฉัน", birthDateHint:"ใช้วันเกิดของคุณ"});
 const tf = (k, o) => String(t(k)).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? "");
 
 /* ---------- sample sky data (fictional, NOT calculated) ---------- */
@@ -2301,7 +2313,7 @@ const cardTier = id => "Divine"; // Celestial Genesis is the Divine deck; other 
 const MEAN_LANG_P = {};
 function loadMeanLang(l){
   if(l === "en" || MEAN_LANG_P[l] || !DECK.titleId) return MEAN_LANG_P[l];
-  return MEAN_LANG_P[l] = fetch("deck/meanings-" + l + ".json?v=1").then(r => r.json()).then(list => { const o = {}; list.forEach(m => { const id = DECK.titleId[m.name]; if(id) o[id] = m; }); DECK.loc[l] = o;
+  return MEAN_LANG_P[l] = fetch("deck/meanings-" + l + ".json?v=2").then(r => r.json()).then(list => { const o = {}; list.forEach(m => { const id = DECK.titleId[m.name]; if(id) o[id] = m; }); DECK.loc[l] = o;
     if(currentView === "tarot") renderTarot(); else if(currentView === "universe") renderUniverse(); else if(currentView === "home") renderAff(); }).catch(() => { delete MEAN_LANG_P[l]; });
 }
 function cardMean(id){ const L = DECK.loc[S.lang]; return (L && L[id]) || DECK.meanings[id]; }
@@ -2507,7 +2519,8 @@ function trinityReveal(i){
   const card = tvCardEl(id, "hidden");
   const txt = el("div", "trv-text");
   txt.append(el("div", "trv-eyebrow", tf("tvCount", {n:i + 1}) + " · " + roleName(i)), el("h2", "trv-title", info.title));
-  if(line) txt.appendChild(el("p", "trv-line" + (line.language === "th" ? " th" : ""), line.text));
+  const warm = warmP(id, "trv-warm"); if(warm) txt.appendChild(warm);
+  if(line){ const lp = el("p", "trv-line" + (line.language === "th" ? " th" : ""), line.text); lp.lang = HTML_LANG[line.language]; txt.appendChild(lp); }
   const go = el("button", "btn trv-go", t("tvContinue")); go.type = "button"; txt.appendChild(go);
   stage.append(card, txt); ov.appendChild(stage); document.body.appendChild(ov);
   requestAnimationFrame(() => ov.classList.add("in"));
@@ -2556,6 +2569,15 @@ Object.assign(T.en, {tvReady:"Ready to reveal", tvCount:"Card {n} of 3", tvConti
 Object.assign(T.th, {tvReady:"พร้อมเปิดไพ่", tvCount:"ไพ่ใบที่ {n} จาก 3", tvContinue:"เก็บไพ่ใบนี้", tvDone:"ไตรลักษณ์ของคุณครบแล้ว", tvDoneEyebrow:"ตัวตน · สิ่งที่สร้าง · สิ่งที่ดึงดูด",
   tvDoneLine:"ไพ่สามใบที่ถูกเลือกเพื่อคุณเท่านั้น กลับมาหาแสงของไพ่เหล่านี้ได้ทุกเมื่อ", tvEnter:"เข้าสู่ไตรลักษณ์ของฉัน"});
 
+Object.assign(T.en, {stWaitEy:"Your three cards are waiting", stWaitHead:"Turn your first card", stTurn:"Turn my first card",
+  stWaitText:"They were chosen from your birth details, and they stay secret until you turn them.", stWaitPlain:"They stay secret until you turn them.", stWaitBirth:"They are chosen from your birth date. Add it, and your first card is ready to turn.",
+  stRole0:"The heart of you", stRole1:"What you bring into the world", stRole2:"What finds its way to you",
+  storyAsk:"Ask Trinorya about this card", stAskQ:"My “{role}” card is {card}. What can it tell me right now?", stWall:"Make a wallpaper"});
+Object.assign(T.th, {stWaitEy:"ไพ่สามใบกำลังรอคุณอยู่", stWaitHead:"เปิดไพ่ใบแรกของคุณ", stTurn:"เปิดไพ่ใบแรกของฉัน",
+  stWaitText:"ไพ่ถูกเลือกจากข้อมูลวันเกิดของคุณ และจะเป็นความลับจนกว่าคุณจะเปิด", stWaitPlain:"ไพ่จะเป็นความลับจนกว่าคุณจะเปิด", stWaitBirth:"ไพ่จะถูกเลือกจากวันเกิดของคุณ เพิ่มวันเกิด แล้วไพ่ใบแรกก็พร้อมให้เปิด",
+  stRole0:"หัวใจของความเป็นคุณ", stRole1:"สิ่งที่คุณมอบให้โลก", stRole2:"สิ่งที่เข้ามาหาคุณ",
+  storyAsk:"ถาม Trinorya เรื่องไพ่ใบนี้", stAskQ:"ไพ่ “{role}” ของฉันคือ {card} ตอนนี้ไพ่ใบนี้บอกอะไรฉันได้บ้าง", stWall:"ทำวอลเปเปอร์"});
+
 /* today's affirmation: stable per day and card (no reroll on refresh); arrows browse the prepared options */
 const affOffset = {};
 function hashStr(s){ let h = 2166136261; for(const ch of s){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -2588,49 +2610,59 @@ function savedPersonalText(record){
   return {kind:"affirmation", language, text:record[language]};
 }
 let displayedPersonalText = null;
-function renderHomeCardDetail(){
-  const panel = $("#home-card-detail");
-  const i = homeRole();
-  const id = H.trio[i];
-  panel.hidden = !DECK.byId[id] || (isVisitor() && !H.guestRevealed) || cardSecret(i);
-  if(panel.hidden){ panel.open = false; return; }
-  const key = i + ":" + id;
-  if(panel.dataset.card !== key) panel.open = false;
-  panel.dataset.card = key;
-  const heading = panel.querySelector("summary"), body = panel.querySelector("div");
-  heading.textContent = t("cardMeaning") + " · " + cardInfo(id).title;
-  body.replaceChildren();
-  appendAssignmentReason(heading, body, id, i);
+/* The box beside the three cards on Home: an invitation while no card is turned, then the story of the chosen card. */
+function cardWarm(id){
+  const own = DECK.loc[S.lang]?.[id]?.warm; if(own) return {text:own, language:S.lang};
+  const m = DECK.meanings[id]; return m ? {text:m.warm || m.upright, language:"en"} : null;
+}
+function warmP(id, cls){
+  const w = cardWarm(id); if(!w) return null;
+  const p = el("p", cls + (w.language === "th" ? " th" : ""), w.text); p.lang = HTML_LANG[w.language]; return p;
+}
+function renderStoryWait(){
+  const own = [0,1,2].some(i => DTIdentity.valid(H.originals?.[i], i));
+  const needsBirth = isVisitor() && !DTIdentity.valid(H.originals?.[0], 0);
+  $("#st-waitText").textContent = t(needsBirth ? "stWaitBirth" : own ? "stWaitText" : "stWaitPlain");
+  const dl = $("#st-roles"); dl.textContent = "";
+  [0,1,2].forEach(i => { const row = el("div"); row.append(el("dt", null, roleName(i)), el("dd", null, t("stRole" + i))); dl.appendChild(row); });
+  $("#st-turn").textContent = t(needsBirth ? "discoverCard" : "stTurn");
 }
 function renderAff(){
-  renderHomeCardDetail();
-  const q = $("#h-affText"), meta = $("#h-affMeta"), act = $("#h-affAct"), title = $("#h-affbox > .h-eyebrow");
-  const vis = isVisitor();
-  const i = homeRole(); const id = H.trio[i];
+  const i = homeRole(), id = H.trio[i];
+  const waiting = (isVisitor() && !H.guestRevealed) || cardSecret(i);
   displayedPersonalText = null;
-  q.removeAttribute("lang"); meta.classList.toggle("th", S.lang==="th");
-  title.textContent = t("hAffHead");
-  if((vis && !H.guestRevealed) || cardSecret(i)){ q.textContent = t("guestAff"); q.className = "none" + (S.lang==="th"?" th":""); meta.textContent = ""; act.hidden = true; }
+  $("#h-affbox").classList.toggle("th", S.lang === "th");
+  $("#st-wait").hidden = !waiting; $("#st-card").hidden = waiting;
+  if(waiting) renderStoryWait();
   else {
-    const entry = personalCardText(id);
-    act.hidden = false;
-    q.textContent = entry?.text || t("noAff");
+    const q = $("#h-affText"), meta = $("#h-affMeta"), entry = personalCardText(id), warm = warmP(id, "st-warm");
+    const example = !isVisitor() && !DTIdentity.valid(H.originals?.[i], i);
+    $("#st-role").textContent = roleName(i);
+    $("#st-title").textContent = example ? tf("personalExampleTitle", {card:cardInfo(id).title}) : cardInfo(id).title;
+    if(warm){ warm.id = "st-warm"; $("#st-warm").replaceWith(warm); } else $("#st-warm").textContent = "";
+    q.removeAttribute("lang"); q.textContent = entry?.text || t("noAff");
     q.className = (entry?.language || S.lang) === "th" ? "th" : "";
     if(entry){ q.lang = HTML_LANG[entry.language]; displayedPersonalText = {...entry, role:i}; }
-    if(entry?.kind === "reflection") title.textContent = t("cardReflection");
-    meta.textContent = [roleName(i), cardInfo(id).title, personalLanguageLabel(entry?.language)].filter(Boolean).join(" · ");
-    $("#h-affPrev").disabled = $("#h-affNext").disabled = entry?.kind !== "affirmation";
+    const daily = entry?.kind === "affirmation"; // only affirmations change by the day and can be browsed
+    $("#st-affHead").hidden = $("#h-affPrev").hidden = $("#h-affNext").hidden = !daily;
+    meta.textContent = personalLanguageLabel(entry?.language); meta.classList.toggle("th", S.lang === "th");
     $("#h-affSave").disabled = $("#h-affCopy").disabled = !entry;
   }
   renderWhy(); updDailyLink();
 }
+$("#st-turn").addEventListener("click", () => onCard(isVisitor() ? 0 : [0,1,2].find(cardSecret) ?? 0));
+$("#st-ask").addEventListener("click", () => {
+  const i = homeRole(), q = tf("stAskQ", {card:cardInfo(H.trio[i]).title, role:roleName(i)});
+  showView("ask"); const box = $("#ask-q"); if(box){ box.value = q; box.focus(); }
+});
 function renderWhy(){
   const vis = isVisitor(); const i = homeRole(); const id = H.trio[i];
   const det = $("#h-why"); det.classList.toggle("th", S.lang==="th");
   det.hidden = (vis && !H.guestRevealed) || cardSecret(i);
-  const head = $("#h-whyHead"); head.textContent = tf("whyHead", {card:cardInfo(id).title}) + " ";
+  if(det.dataset.card !== i + ":" + id){ det.open = false; det.dataset.card = i + ":" + id; }
   const body = $("#h-whyBody"); body.textContent = "";
-  appendAssignmentReason(head, body, id, i);
+  const source = el("p", "why-source"); body.appendChild(source);
+  appendAssignmentReason(source, body, id, i);
   const r = document.createElement("p"); r.className = "rule"; r.textContent = vis ? t("whyGuest") : t("whyRule"); body.appendChild(r);
   if(vis && H.guest){ const gp = el("p", "rule"); gp.textContent = [H.guest.nick, H.guest.date, H.guest.tmode === "unknown" ? t("gfUnknownNote") : (H.guest.time || "") + " (" + t(H.guest.tmode === "exact" ? "gfExact" : "gfApprox") + ")", H.guest.place].filter(Boolean).join(" · "); body.appendChild(gp); }
   if(!vis && DTIdentity.valid(H.originals?.[i], i)) body.appendChild(el("p", "rule", t("identityStable")));
@@ -2813,7 +2845,7 @@ async function homeInit(){
   renderPersona(); renderViewTabs(); renderSkyCap(); renderTopics(); buildCards(); renderAff(); syncPreset();
   $$("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
   try{
-    const [deck, mean] = await Promise.all([fetch("deck/web-deck.json").then(r => r.json()), fetch("deck/meanings.json").then(r => r.json()).catch(() => [])]);
+    const [deck, mean] = await Promise.all([fetch("deck/web-deck.json").then(r => r.json()), fetch("deck/meanings.json?v=2").then(r => r.json()).catch(() => [])]);
     DECK.cards = deck.cards; DECK.back = deck.back; deck.cards.forEach(c => DECK.byId[c.id] = c);
     (mean||[]).forEach(m => { const c = deck.cards.find(x => x.title === m.name); if(c) DECK.meanings[c.id] = m; });
     DECK.titleId = {}; deck.cards.forEach(c => DECK.titleId[c.title] = c.id); loadMeanLang(S.lang);
@@ -5277,9 +5309,9 @@ T.zh = Object.assign({}, T.en, {
   gAbundance:"木星有利于稳步成长。照顾好你已拥有的一项资源，让它慢慢增值。", gGrowth:"金牛座的月亮支持平静的日常。每天的小练习比一次大跃进走得更远。",
   hEnterObs:"进入天文台", hTrinity:"我的 Divine Trinity", hAffHead:"今日肯定语", hSave:"保存", hCopy:"复制", hStudio:"壁纸工作室",
   gRitual:"每日仪式", gExplore:"探索传统", gCalendar:"宇宙日历", gContinue:"继续阅读", dailyFab:"每日一卡", dcReady:"每日一卡 · 可以揭晓", dcDone:"每日一卡 · 今日已领取 ✓",
-  whyHead:"为什么分配到 {card}", rematch:"重新匹配此角色（演示）", rematchConfirm:"确认重新匹配", restoreTrio:"恢复示例三张牌",
+  whyHead:"为什么是这张牌？", rematch:"重新匹配此角色（演示）", rematchConfirm:"确认重新匹配", restoreTrio:"恢复示例三张牌",
   noAff:"这张牌还没有经过审核的肯定语。", savedAff:"肯定语已保存在此设备上。", copied:"已复制。", soonToast:"这部分将在后续开发阶段推出。", lockedView:"添加出生日期即可解锁此视图。",
-  discover:"发现我是谁", lockedCard:"免费注册后解锁", tapReveal:"点击揭晓", guestAff:"揭晓你的「我是谁」牌，即可收到它的肯定语。",
+  discover:"发现我是谁", lockedCard:"免费注册后解锁", tapReveal:"点击揭晓",
   obsTitle:"星空", obsView:"视图", obsViz:"显示方式", vizTrad:"传统", vizDim:"立体", close:"关闭", selectHint:"选择一颗行星", dimHint:"拖动旋转",
   lSign:"星座", lHouse:"宫位", lNatal:"本命", lTransit:"行运", lAspect:"相位", tlLabel:"时间", tlNow:"此刻", lunar:"月相",
   planets:{sun:["太阳","身份、活力与自我表达"],moon:["月亮","情绪、内在需求与本能反应"],mercury:["水星","沟通、学习与思考"],venus:["金星","关系、价值与吸引力"],mars:["火星","行动、动力与主动性"],jupiter:["木星","成长、探索与机遇"],saturn:["土星","结构、责任与界限"]},
@@ -5314,10 +5346,14 @@ function toTrad(v){ if(typeof v === "string") return window.DTZht ? DTZht(v) : v
 T.zht = Object.assign({}, T.en, toTrad(Object.fromEntries(Object.entries(T.zh).filter(([k, v]) => T.en[k] !== v))));
 /* Simplified words added later go through zhBoth so Traditional is always generated from them, never typed twice. */
 const zhBoth = o => { Object.assign(T.zh, o); Object.assign(T.zht, toTrad(o)); };
-zhBoth({touchPlanet:"轻触一颗星体", skyGestures:"星盘操作", discoverCard:"探索我的牌", birthDateHint:"需要出生日期", cardMeaning:"了解这张牌"});
+zhBoth({touchPlanet:"轻触一颗星体", skyGestures:"星盘操作", discoverCard:"探索我的牌", birthDateHint:"需要出生日期"});
 Object.assign(T.en, {hAddBirth:"Add my birth date", skyHintPc:"Drag to switch view · click a planet or line to learn more · use + and − to zoom"});
 Object.assign(T.th, {hAddBirth:"เพิ่มวันเกิดของฉัน", skyHintPc:"ลากเพื่อเปลี่ยนมุมมอง · คลิกดาวหรือเส้นเพื่อดูความหมาย · ใช้ + และ − เพื่อซูม"});
 zhBoth({hAddBirth:"添加我的出生日期", skyHintPc:"拖动切换视图 · 点击行星或连线了解更多 · 用 + 和 − 缩放"});
+zhBoth({stWaitEy:"你的三张牌在等你", stWaitHead:"翻开你的第一张牌", stTurn:"翻开我的第一张牌",
+  stWaitText:"它们根据你的出生资料选出，在你翻开之前一直保密。", stWaitPlain:"在你翻开之前，它们一直保密。", stWaitBirth:"它们会根据你的出生日期选出。填好日期，第一张牌就可以翻开了。",
+  stRole0:"你内心的模样", stRole1:"你带给世界的", stRole2:"向你走来的",
+  storyAsk:"向 Trinorya 询问这张牌", stAskQ:"我的「{role}」牌是 {card}。现在它能告诉我什么？", stWall:"制作壁纸"});
 zhBoth({tvReady:"可以揭晓了", tvCount:"第 {n} 张，共 3 张", tvContinue:"收下这张牌", tvDone:"你的 Trinity 已完成", tvDoneEyebrow:"我是谁 · 我创造什么 · 我吸引什么",
   tvDoneLine:"三张牌，只为你而选。需要它们的光时，随时回来。", tvEnter:"进入我的 Trinity"});
 $("#h-birthBtn").addEventListener("click", () => openGuestForm());
@@ -6007,7 +6043,7 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="demo.js?v=2" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
-<script src="library.js?v=4" defer></script>
+<script src="library.js?v=5" defer></script>
 <script src="tools-text.js?v=1" defer></script>
 <script src="tools-text-zht.js?v=2" defer></script>
 <script src="tools.js?v=3" defer></script>
