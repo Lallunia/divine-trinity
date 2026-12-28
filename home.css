@@ -1215,6 +1215,7 @@ body:is(.rt-pearl,.rt-comfort) #v-account .ac-sym[aria-checked="true"]{backgroun
 .plc{position:relative;display:flex;flex-direction:column;width:100%}
 .plc > input{width:100%}
 #gf-form .plc-list,.ac-field .plc-list{position:static;max-height:min(30vh,220px);margin-top:4px;overscroll-behavior:contain;touch-action:pan-y}
+.plc-note.need{color:var(--pearl);font-weight:600;font-size:14px;padding:8px 10px;border:1px solid var(--rose);border-radius:10px;background:rgba(227,192,223,.1)}
 .plc-text{align-self:flex-start;margin-top:3px}
 .plc-text[hidden],.plc-list[hidden]{display:none}
 .plc-list{position:absolute;z-index:40;left:0;right:0;top:50px;margin:0;padding:4px;list-style:none;background:#16131F;border:1px solid rgba(200,209,220,.24);border-radius:14px;max-height:264px;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.55)}

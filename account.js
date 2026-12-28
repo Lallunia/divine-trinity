@@ -387,7 +387,7 @@ function page(k){
     picker = DTChart.attachPlaces(pl, {lang:() => S.lang, allowText:true, onPick:g => { geo = g; }}); picker.setNote(geo, true);
     const save = btn(t("acSave"), async () => {
       if(!dt.value){ dt.focus(); return; }
-      if(!picker.acceptsSave()) return;
+      if(!await picker.settle()) return;
       save.disabled = true;
       const birth = {...b, ...DTChart.birthPlaceFields(pl.value, geo, sourceBirth), personal_goal:goal.value || null, date:dt.value, tmode:mode, time:mode === "unknown" ? null : (tm.value || null)};
       if("timezone" in b) birth.timezone = birth.tz;
