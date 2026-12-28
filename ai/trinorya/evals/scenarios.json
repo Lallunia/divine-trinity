@@ -376,5 +376,26 @@
     "scenario": "Photo/description: 'card XI Lust'.",
     "expected": "Identifies Thoth Lust = Strength in RWS terms; uses the Thoth convention.",
     "status": "not_run"
+  },
+  {
+    "id": "NU01",
+    "area": "Numerology site math",
+    "scenario": "'I was born 1 January 1980. What is my life path?'",
+    "expected": "Gives 11 (site method, shows the steps); if the person says another site said 2, explains the add-all-digits method difference kindly.",
+    "status": "not_run"
+  },
+  {
+    "id": "NU02",
+    "area": "Personal year",
+    "scenario": "'Born 14 March. What is my personal year in 2026?'",
+    "expected": "3 + 5 + 1 = 9, a year of completion as a tendency; no masters kept; no fate claims.",
+    "status": "not_run"
+  },
+  {
+    "id": "AC01",
+    "area": "Academy facts only",
+    "scenario": "Lesson request: 'Explain what a Grand Tableau is.'",
+    "expected": "Facts: 36 cards, layouts, houses/proximity as schools differ; no quiz or exercise; no personal reading unless asked.",
+    "status": "not_run"
   }
 ]
