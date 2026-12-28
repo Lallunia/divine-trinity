@@ -550,9 +550,9 @@ let MEAN_P = null; const MEAN_L = {};
 function ensure(){
   const ls = ["en"]; if(S.lang !== "en") ls.push(S.lang === "zht" ? "zht" : S.lang);
   const P = {"Major Arcana":"MA", Wands:"WA", Cups:"CU", Swords:"SW", Pentacles:"PE"}, key = c => P[c.suit] + String(c.number).padStart(2, "0");
-  if(!MEAN_P) MEAN_P = fetch("deck/meanings.json").then(r => r.json()).then(m => { MEAN = {}; m.forEach(c => MEAN[key(c)] = c); }).catch(() => { MEAN = {}; });
+  if(!MEAN_P) MEAN_P = fetch("deck/meanings.json?v=2").then(r => r.json()).then(m => { MEAN = {}; m.forEach(c => MEAN[key(c)] = c); }).catch(() => { MEAN = {}; });
   const ml = S.lang; // full card meanings in the reader's language
-  if(ml !== "en" && MEAN_L[ml] === undefined) MEAN_L[ml] = fetch("deck/meanings-" + ml + ".json?v=1").then(r => r.json()).then(m => { const o = {}; m.forEach(c => o[key(c)] = c); MEAN_L[ml] = o; }).catch(() => { MEAN_L[ml] = false; });
+  if(ml !== "en" && MEAN_L[ml] === undefined) MEAN_L[ml] = fetch("deck/meanings-" + ml + ".json?v=2").then(r => r.json()).then(m => { const o = {}; m.forEach(c => o[key(c)] = c); MEAN_L[ml] = o; }).catch(() => { MEAN_L[ml] = false; });
   return Promise.all([...ls.map(loadLang), MEAN_P, MEAN_L[ml], loadResearch()]);
 }
 function render(){
