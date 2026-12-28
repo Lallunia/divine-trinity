@@ -134,9 +134,9 @@ function form(){
   const act = el("div", "gf-act"); const sv = el("button", "btn", X("save")); sv.type = "submit"; const cn = el("button", "btn ghost", X("cancel")); cn.type = "button";
   cn.onclick = () => { FORM = null; render(); }; act.append(sv, cn); f.appendChild(act);
   f.appendChild(el("p", "note", X("stored")));
-  f.onsubmit = e => { e.preventDefault();
+  f.onsubmit = async e => { e.preventDefault();
     if(!dt.value){ toast(X("needDate")); dt.focus(); return; }
-    if(!pick.acceptsSave()) return;
+    if(!await pick.settle() || !FORM) return;
     const rec = {id:FORM.id || ("p" + Date.now().toString(36)), name:nm.value.trim() || X("person") + " " + (PEOPLE.length + 1), date:dt.value,
       tmode:cb.checked || !tm.value ? "unknown" : "exact", time:cb.checked ? null : tm.value || null,
       ...DTChart.birthPlaceFields(pl.value, geo, p)};

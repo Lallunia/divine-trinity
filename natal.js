@@ -395,6 +395,7 @@
       input.removeAttribute("aria-activedescendant"); input.setAttribute("aria-expanded","false");
     }
     function status(message){
+      note.classList.remove("need");
       note.textContent = message;
       textButton.textContent = words().text;
       textButton.hidden = !o.allowText || !input.value.trim() || !!selected || acceptedText === input.value.trim();
@@ -435,7 +436,12 @@
     }
     input.addEventListener("input", () => { selected = null; acceptedText = ""; o.onPick?.(null); status(words().hint); suggest(); });
     input.addEventListener("focus", () => { if(input.value.trim()) suggest(); else loadPlaces().catch(() => {}); });
-    input.addEventListener("blur", hide);
+    // Close the list only after a press is finished: closing it earlier moves the page, and the button under the finger is missed.
+    let pressed = false;
+    addEventListener("pointerdown", () => { pressed = true; }, true);
+    ["pointerup","pointercancel"].forEach(n => addEventListener(n, () => { pressed = false; }, true));
+    const hideSoon = () => setTimeout(() => { if(document.activeElement !== input) hide(); }, 120);
+    input.addEventListener("blur", () => { if(pressed) addEventListener("pointerup", hideSoon, {once:true}); else hideSoon(); });
     input.addEventListener("keydown", e => {
       if(e.isComposing || list.hidden) return;
       if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); hide(); }
@@ -448,10 +454,18 @@
     });
     textButton.addEventListener("click", e => { e.preventDefault(); input.focus(); setNote(null, true); });
     setNote(null);
-    return {setNote, acceptsSave(){
-      if(!input.value.trim() || selected?.place === input.value.trim() || acceptedText === input.value.trim()) return true;
-      input.focus(); suggest(); return false;
-    }};
+    const settled = () => !input.value.trim() || selected?.place === input.value.trim() || acceptedText === input.value.trim();
+    // On save: a typed city with exactly one match is chosen for the person. Otherwise the list opens with a clear request.
+    async function settle(){
+      if(settled()) return true;
+      const typed = input.value;
+      const only = await resolvePlace(typed).catch(() => null);
+      if(input.value !== typed) return false;
+      const match = only && searchPlaces(typed).find(p => p.lat === only.lat && p.lon === only.lon);
+      if(match){ pick(match); return true; }
+      input.focus(); await suggest(); note.classList.add("need"); wrap.scrollIntoView({block:"center"}); return false;
+    }
+    return {setNote, settle};
   }
 
   root.DTChart = {BODIES, compute, positions, dateSignOptions, dateSectorOptions, transitsAt, transitWindow, transitSpans, loadPlaces, searchPlaces, attachPlaces, resolvePlace, birthPlaceText, birthPlaceFields, savedPlace, placeLabel, localToUtc, tzOffsetMin, houseOf, aspectBetween, signOf, norm, sep,

@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=50">
+<link rel="stylesheet" href="home.css?v=51">
 <link rel="stylesheet" href="linecards.css?v=2">
 <link rel="stylesheet" href="tools.css?v=2">
 <link rel="stylesheet" href="tools-more.css?v=1">
@@ -739,13 +739,13 @@ if(location.hash==="#visitor") history.replaceState(null,"",location.pathname+lo
 </div>
 
 <script src="vendor/astronomy.browser.min.js"></script>
-<script src="natal.js?v=1"></script>
+<script src="natal.js?v=2"></script>
 <script src="astrotools.js?v=1"></script>
 <script src="astromore.js?v=1"></script>
 <script src="personal-trinity.js"></script>
 <script src="horoscope.js?v=1"></script>
 <script src="identity.js"></script>
-<script src="zht-runtime.js?v=3"></script>
+<script src="zht-runtime.js?v=4"></script>
 <script src="reading-history.js"></script>
 <script>
 (() => {
@@ -2310,12 +2310,12 @@ const TOPICS = ["love","career","abundance","growth"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const isVisitor = () => H.persona === "visitor";
 function defaultView(){ return isVisitor() ? "now" : "transits"; }
-/* ---- who may use which preview state (guest → Visitor only · signed in → Member · owner → Founder too) ----
+/* ---- who may use which preview state (guest → Visitor only · signed in → Member only · owner → all three, with the switch) ----
    Guests see the guest birth form and Visitor mode only. The three personal cards need an account and the
    Founder Control Center needs the owner account (adm_is_owner in Supabase). Checked again once auth.js has loaded. */
 const ACCESS = {signedIn:false, owner:false, founderWanted:H.persona === "founder"};
 try{ const a = JSON.parse(localStorage.getItem("dt.auth") || "null"); ACCESS.signedIn = !!(a && a.refresh_token && a.user); }catch(e){}
-const allowedPersonas = () => ACCESS.signedIn ? (ACCESS.owner ? ["member","visitor","founder"] : ["member","visitor"]) : ["visitor"];
+const allowedPersonas = () => ACCESS.signedIn ? (ACCESS.owner ? ["member","visitor","founder"] : ["member"]) : ["visitor"];
 function clampPersona(){
   if(allowedPersonas().includes(H.persona)) return false;
   H.persona = ACCESS.signedIn ? "member" : "visitor";
@@ -2438,7 +2438,7 @@ function buildCards(){
     const awaiting = !locked && !hidden && !trioSeen(i);
     const wrap = document.createElement("div"); wrap.className = "hcard" + (locked ? " locked" : "") + (awaiting ? " await" : "") + (hidden || awaiting || H.flipped[i] ? " flipped" : "");
     wrap.style.setProperty("--fd", (-i*2.3)+"s");
-    wrap.setAttribute("aria-current", (!locked && H.sel === i) ? "true" : "false");
+    wrap.setAttribute("aria-current", (!locked && !awaiting && homeRole() === i) ? "true" : "false");
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "hc-btn";
     const info = cardInfo(id);
     const title = example ? tf("personalExampleTitle", {card:info.title}) : info.title;
@@ -2484,6 +2484,10 @@ function trioSeenList(){ try{ return JSON.parse(localStorage.getItem(TRIO_SEEN_K
 })();
 function trioSeen(i){ const l = trioSeenList(); return !l || l.includes(i + ":" + H.trio[i]); }
 function markTrioSeen(i){ const l = trioSeenList() || []; const k = i + ":" + H.trio[i]; if(!l.includes(k)){ l.push(k); try{ localStorage.setItem(TRIO_SEEN_KEY, JSON.stringify(l)); }catch(e){} } }
+/* A member's card that has not been turned yet stays secret everywhere: Home, My Universe, collection and Studio. */
+function cardSecret(i){ return !isVisitor() && !trioSeen(i); }
+/* The card Home talks about: the chosen one, or the first turned card when the chosen one is still secret. */
+function homeRole(){ if(isVisitor()) return 0; if(!cardSecret(H.sel)) return H.sel; const open = [0,1,2].find(i => !cardSecret(i)); return open === undefined ? H.sel : open; }
 let tvBusy = false;
 function tvCardEl(id, extra){
   const c = el("div", "tv-card tier-" + cardTier(id).toLowerCase() + (extra ? " " + extra : ""));
@@ -2586,9 +2590,9 @@ function savedPersonalText(record){
 let displayedPersonalText = null;
 function renderHomeCardDetail(){
   const panel = $("#home-card-detail");
-  const i = isVisitor() ? 0 : H.sel;
+  const i = homeRole();
   const id = H.trio[i];
-  panel.hidden = !DECK.byId[id] || (isVisitor() && !H.guestRevealed);
+  panel.hidden = !DECK.byId[id] || (isVisitor() && !H.guestRevealed) || cardSecret(i);
   if(panel.hidden){ panel.open = false; return; }
   const key = i + ":" + id;
   if(panel.dataset.card !== key) panel.open = false;
@@ -2602,11 +2606,11 @@ function renderAff(){
   renderHomeCardDetail();
   const q = $("#h-affText"), meta = $("#h-affMeta"), act = $("#h-affAct"), title = $("#h-affbox > .h-eyebrow");
   const vis = isVisitor();
-  const i = vis ? 0 : H.sel; const id = H.trio[i];
+  const i = homeRole(); const id = H.trio[i];
   displayedPersonalText = null;
   q.removeAttribute("lang"); meta.classList.toggle("th", S.lang==="th");
   title.textContent = t("hAffHead");
-  if(vis && !H.guestRevealed){ q.textContent = t("guestAff"); q.className = "none" + (S.lang==="th"?" th":""); meta.textContent = ""; act.hidden = true; }
+  if((vis && !H.guestRevealed) || cardSecret(i)){ q.textContent = t("guestAff"); q.className = "none" + (S.lang==="th"?" th":""); meta.textContent = ""; act.hidden = true; }
   else {
     const entry = personalCardText(id);
     act.hidden = false;
@@ -2621,9 +2625,9 @@ function renderAff(){
   renderWhy(); updDailyLink();
 }
 function renderWhy(){
-  const vis = isVisitor(); const i = vis ? 0 : H.sel; const id = H.trio[i];
+  const vis = isVisitor(); const i = homeRole(); const id = H.trio[i];
   const det = $("#h-why"); det.classList.toggle("th", S.lang==="th");
-  det.hidden = vis && !H.guestRevealed;
+  det.hidden = (vis && !H.guestRevealed) || cardSecret(i);
   const head = $("#h-whyHead"); head.textContent = tf("whyHead", {card:cardInfo(id).title}) + " ";
   const body = $("#h-whyBody"); body.textContent = "";
   appendAssignmentReason(head, body, id, i);
@@ -2631,8 +2635,8 @@ function renderWhy(){
   if(vis && H.guest){ const gp = el("p", "rule"); gp.textContent = [H.guest.nick, H.guest.date, H.guest.tmode === "unknown" ? t("gfUnknownNote") : (H.guest.time || "") + " (" + t(H.guest.tmode === "exact" ? "gfExact" : "gfApprox") + ")", H.guest.place].filter(Boolean).join(" · "); body.appendChild(gp); }
   if(!vis && DTIdentity.valid(H.originals?.[i], i)) body.appendChild(el("p", "rule", t("identityStable")));
 }
-$("#h-affPrev").addEventListener("click", () => { const id = H.trio[isVisitor() ? 0 : H.sel]; affOffset[id] = (affOffset[id]||0) - 1; renderAff(); });
-$("#h-affNext").addEventListener("click", () => { const id = H.trio[isVisitor() ? 0 : H.sel]; affOffset[id] = (affOffset[id]||0) + 1; renderAff(); });
+$("#h-affPrev").addEventListener("click", () => { const id = H.trio[homeRole()]; affOffset[id] = (affOffset[id]||0) - 1; renderAff(); });
+$("#h-affNext").addEventListener("click", () => { const id = H.trio[homeRole()]; affOffset[id] = (affOffset[id]||0) + 1; renderAff(); });
 $("#h-affSave").addEventListener("click", () => {
   if(!displayedPersonalText) return;
   const list = store.get("savedAff", []);
@@ -2641,7 +2645,7 @@ $("#h-affSave").addEventListener("click", () => {
 });
 $("#h-affCopy").addEventListener("click", async () => { const txt = displayedPersonalText?.text; if(!txt) return;
   try{ await navigator.clipboard.writeText(txt); toast(t("copied")); } catch(e){ const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); toast(t("copied")); }catch(_){} ta.remove(); } });
-$("#h-affStudio").addEventListener("click", () => { const id = H.trio[isVisitor() ? 0 : H.sel]; openStudioFor(id, affFor(id)); });
+$("#h-affStudio").addEventListener("click", () => { const id = H.trio[homeRole()]; openStudioFor(id, affFor(id)); });
 
 /* ---------- card tilt (pointer, optional device motion, gentle idle sway) ---------- */
 function homeFrame(now){
@@ -2710,7 +2714,9 @@ function renderInspector(){
   { const ph = moonPhase(st.view === "birth" ? "natal" : "now"); const lp = el("p", "ilunar"); lp.textContent = `☽︎ ${t("lunar")}: ${ph.name} · ${tf("lit", {n:ph.lit})}`; box.appendChild(lp); }
   const hs = el("p", "inote"); hs.textContent = t("hsLine") + " · " + t("mvLine"); box.appendChild(hs);
   if(st.view !== "birth" && LIVE.ok){ const ln = el("p", "inote"); ln.textContent = tf("liveNote", {d:liveFmtDate(LIVE.date)}); box.appendChild(ln); }
-  const n = document.createElement("p"); n.className = "inote"; n.textContent = t("iNote") + (st.mode==="dim" ? " · " + t("dimHint") : ""); box.appendChild(n);
+  // The sample note is only for positions that really are samples.
+  const sample = st.view === "now" ? !LIVE.ok : !MYC.chart;
+  const hint = [sample && t("iNote"), st.mode === "dim" && t("dimHint")].filter(Boolean).join(" · "); if(hint) box.appendChild(el("p", "inote", hint));
 }
 $("#h-obsBtn").addEventListener("click", openObs);
 $("#o-close").addEventListener("click", closeObs);
@@ -3672,7 +3678,7 @@ function renderVision(pane){
       const cv = document.createElement("canvas"); const sc = Math.min(1, 640 / Math.max(img.width, img.height)); cv.width = img.width*sc; cv.height = img.height*sc; cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
       MF.vision[k] = Object.assign({}, v, {photo:cv.toDataURL("image/jpeg", .82)}); saveMF(); renderMF(); }; img.src = rd.result; }; rd.readAsDataURL(f); };
     ph.appendChild(fi);
-    const cb = el("button", "chip", t("vCard")); cb.type = "button"; cb.onclick = () => { const own = [...new Set([...H.trio,...collectedDailyCards()])]; const cur = own.indexOf(v.card); MF.vision[k] = Object.assign({}, v, {card:own[(cur + 1) % own.length]}); saveMF(); renderMF(); };
+    const cb = el("button", "chip", t("vCard")); cb.type = "button"; cb.onclick = () => { const own = isVisitor() ? [...new Set([...H.trio,...collectedDailyCards()])] : ownedIds(); if(!own.length){ toast(t("guestNone")); return; } const cur = own.indexOf(v.card); MF.vision[k] = Object.assign({}, v, {card:own[(cur + 1) % own.length]}); saveMF(); renderMF(); };
     const tb = el("button", "chip", t("vText")); tb.type = "button"; tb.onclick = () => { const s2 = prompt(t("vText"), v.text || ""); if(s2 == null) return; MF.vision[k] = Object.assign({}, v, {text:s2.slice(0, 120)}); saveMF(); renderMF(); };
     tools.append(ph, cb, tb); tile.appendChild(tools); g.appendChild(tile); });
   pane.append(g, el("p", "note", t("vFoot") + " " + t("vLocal")));
@@ -3763,6 +3769,12 @@ function uniHub(){
   const trio = el("div", "uni-trio");
   [0,1,2].forEach(i => { const id = H.trio[i];
     if(!roleOpen(i)){ const lk = el("button", "uni-card locked"); lk.type = "button"; lk.setAttribute("aria-label", roleName(i) + ". " + t(isVisitor() && !H.guestRevealed && i === 0 ? "guestNone" : "roleLocked")); lk.appendChild(el("span", "uc-lock", t(isVisitor() && !H.guestRevealed && i === 0 ? "guestNone" : "roleLocked"))); lk.onclick = () => { if(isVisitor() && !H.guestRevealed && i === 0){ showView("home"); openGuestForm(); } else askAccount("card"); }; trio.appendChild(lk); return; }
+    if(cardSecret(i)){ const sc = el("button", "uni-card secret" + (i === UNI.role ? " sel" : "")); sc.type = "button";
+      sc.style.setProperty("--fd", (-i*2.1)+"s"); sc.setAttribute("aria-label", roleName(i) + ". " + t("tvReady"));
+      sc.innerHTML = `<div class="uc-float"><div class="uc-tilt"><div class="uc-spin"><div class="uc-face"><img alt="" draggable="false"></div></div></div></div>`;
+      if(DECK.back) sc.querySelector("img").src = DECK.back.preview;
+      sc.onclick = () => { if(UNI.role === i) revealFromUniverse(i); else { UNI.role = i; UNI.flipped = false; renderUniverse(); } };
+      trio.appendChild(sc); return; }
     const c = el("button", "uni-card" + (i === UNI.role ? " sel" : "") + (i === UNI.role && UNI.flipped ? " flipped" : "")); c.type = "button";
     c.style.setProperty("--fd", (-i*2.1)+"s"); c.setAttribute("aria-label", roleName(i) + ": " + cardInfo(id).title + (i === UNI.role ? ". " + t("uFlip") : ""));
     c.innerHTML = `<div class="uc-float"><div class="uc-tilt"><div class="uc-spin"><div class="uc-face"><img alt="" draggable="false"><i class="hc-holo"></i></div><div class="uc-face uc-back"><div class="uc-msg"></div></div></div></div></div>`;
@@ -3776,6 +3788,18 @@ function uniHub(){
     trio.appendChild(c); });
   stage.appendChild(trio);
   if(!roleOpen(UNI.role)){ const info = el("div", "uni-info"); info.append(el("h2", null, roleName(UNI.role)), el("p", "prc-p", t("guestNone"))); const gb = el("button", "pill", t("discover")); gb.type = "button"; gb.onclick = () => showView("home"); info.appendChild(gb); stage.appendChild(info); wrap.appendChild(stage); return wrap; }
+  if(cardSecret(UNI.role)){ const role = UNI.role, info = el("div", "uni-info"); info.append(el("h2", null, roleName(role)), el("div", "uni-sub", t("uRole" + role)), el("p", "prc-p", t("tvReady"))); const rb = el("button", "pill", t("tapReveal")); rb.type = "button"; rb.onclick = () => revealFromUniverse(role); info.appendChild(rb); stage.appendChild(info); }
+  else stage.appendChild(uniCardInfo());
+  wrap.appendChild(stage);
+  const mo = el("button", "uni-moment"); mo.type = "button"; mo.append(el("b", null, t("uMoment")), el("span", null, t("uMomentT") + " ↗")); mo.onclick = () => showHomeAt("#h-affbox"); wrap.appendChild(mo);
+  // grouped menu (mobile) — the desktop sidebar holds the same links
+  const groups = el("div", "uni-groups");
+  UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => openUniversePage(k); gb.appendChild(b); }); groups.appendChild(gb); });
+  if(window.DTAccount && DTAccount.user){ const gb = el("div", "uni-group"); const b = el("button", "uni-row", t("uMoreAcc")); b.type = "button"; b.onclick = () => DTAccount.open("overview"); gb.appendChild(b); groups.appendChild(gb); }
+  wrap.appendChild(groups); wrap.appendChild(el("p", "note", t("uPrivacy")));
+  return wrap;
+}
+function uniCardInfo(){
   const id = H.trio[UNI.role]; const info = el("div", "uni-info");
   const title = DTIdentity.valid(H.originals?.[UNI.role], UNI.role) ? cardInfo(id).title : tf("personalExampleTitle", {card:cardInfo(id).title});
   info.append(el("h2", null, title), el("div", "uni-sub", t("uRole" + UNI.role)));
@@ -3797,15 +3821,10 @@ function uniHub(){
   const rc = el("button", "chip", t("uReconsider")); rc.type = "button"; rc.onclick = () => { H.sel = UNI.role; saveH(); renderAff(); showHomeAt("#h-why", true); };
   const ws = el("button", "chip", t("hStudio")); ws.type = "button"; ws.onclick = () => openStudioFor(H.trio[UNI.role]);
   act.append(rc, ws); info.appendChild(act);
-  stage.appendChild(info); wrap.appendChild(stage);
-  const mo = el("button", "uni-moment"); mo.type = "button"; mo.append(el("b", null, t("uMoment")), el("span", null, t("uMomentT") + " ↗")); mo.onclick = () => showHomeAt("#h-affbox"); wrap.appendChild(mo);
-  // grouped menu (mobile) — the desktop sidebar holds the same links
-  const groups = el("div", "uni-groups");
-  UGROUPS.forEach(([g, items]) => { const gb = el("div", "uni-group"); gb.appendChild(el("div", "h-eyebrow", t(g))); items.forEach(k => { const b = el("button", "uni-row", t(k)); b.type = "button"; b.onclick = () => openUniversePage(k); gb.appendChild(b); }); groups.appendChild(gb); });
-  if(window.DTAccount && DTAccount.user){ const gb = el("div", "uni-group"); const b = el("button", "uni-row", t("uMoreAcc")); b.type = "button"; b.onclick = () => DTAccount.open("overview"); gb.appendChild(b); groups.appendChild(gb); }
-  wrap.appendChild(groups); wrap.appendChild(el("p", "note", t("uPrivacy")));
-  return wrap;
+  return info;
 }
+/* Turning a secret card always happens on Home, with the full ritual. */
+function revealFromUniverse(i){ showView("home"); requestAnimationFrame(() => trinityReveal(i)); }
 function uniPage(k){
   const p = el("div", "uni-page");
   const back = el("button", "chip uni-back", "‹ " + t("uBack")); back.type = "button"; back.onclick = () => openUniversePage(null);
@@ -4826,7 +4845,7 @@ $("#gform").addEventListener("click", e => { if(e.target.id === "gform") closeGu
 $("#gf-form").addEventListener("submit", async e => {
   e.preventDefault(); const date = $("#gf-date").value; if(!date){ toast(t("gfNeedDate")); $("#gf-date").focus(); return; }
   const tmode = $("#gform").dataset.tmode;
-  if(gfPick && !gfPick.acceptsSave()) return;
+  if(gfPick && !await gfPick.settle()) return;
   const placeFields = DTChart.birthPlaceFields($("#gf-place").value, GF_GEO, H.guest);
   H.guest = {date, tmode, time:tmode === "unknown" ? null : ($("#gf-time").value || null), ...placeFields, personal_goal:$("#gf-goal").value || null, nick:$("#gf-nick").value.trim() || null};
   H.guestRevealed = true; H.sel = 0;
@@ -5299,6 +5318,8 @@ zhBoth({touchPlanet:"轻触一颗星体", skyGestures:"星盘操作", discoverCa
 Object.assign(T.en, {hAddBirth:"Add my birth date", skyHintPc:"Drag to switch view · click a planet or line to learn more · use + and − to zoom"});
 Object.assign(T.th, {hAddBirth:"เพิ่มวันเกิดของฉัน", skyHintPc:"ลากเพื่อเปลี่ยนมุมมอง · คลิกดาวหรือเส้นเพื่อดูความหมาย · ใช้ + และ − เพื่อซูม"});
 zhBoth({hAddBirth:"添加我的出生日期", skyHintPc:"拖动切换视图 · 点击行星或连线了解更多 · 用 + 和 − 缩放"});
+zhBoth({tvReady:"可以揭晓了", tvCount:"第 {n} 张，共 3 张", tvContinue:"收下这张牌", tvDone:"你的 Trinity 已完成", tvDoneEyebrow:"我是谁 · 我创造什么 · 我吸引什么",
+  tvDoneLine:"三张牌，只为你而选。需要它们的光时，随时回来。", tvEnter:"进入我的 Trinity"});
 $("#h-birthBtn").addEventListener("click", () => openGuestForm());
 Object.assign(T.en, {waterHead:"Background", waterMoving:"Moving water", waterCalm:"Calm background"});
 Object.assign(T.th, {waterHead:"พื้นหลัง", waterMoving:"ผิวน้ำเคลื่อนไหว", waterCalm:"พื้นหลังสงบ"});
@@ -5474,7 +5495,7 @@ zhBoth({hFounder:"创始人", sampleShort:"示例档案 · 添加出生资料查
 const isFounder = () => H.persona === "founder";
 function ownedIds(){
   if(isVisitor()) return H.guestRevealed ? [H.trio[0]] : [];
-  return [...new Set([...H.trio, ...(typeof MF !== "undefined" ? collectedDailyCards() : []), ...(window.DTCredits ? DTCredits.unlocks : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
+  return [...new Set([...H.trio.filter((_, i) => !cardSecret(i)), ...(typeof MF !== "undefined" ? collectedDailyCards() : []), ...(window.DTCredits ? DTCredits.unlocks : [])])].filter(id => DECK.byId[id] || LEGACY[id] != null);
 }
 const roleOpen = i => !isVisitor() || (i === 0 && H.guestRevealed);
 function openStudioFor(id, aff){
@@ -5485,17 +5506,18 @@ function openStudioFor(id, aff){
   saveW(); buildStudio(); showView("studio"); updateWallButtons(); changed();
 }
 function enforceStudioAccess(){
-  const own = ownedIds(), vis = isVisitor();
-  if(vis){ W.src = "gen"; if(W.layout.length !== 1) W.layout = "m"; }
+  const own = ownedIds(), vis = isVisitor(), secret = [0,1,2].some(cardSecret); // layouts with all three wait until every card is turned
+  if(vis) W.src = "gen";
+  if((vis || (secret && W.src === "gen")) && W.layout.length !== 1) W.layout = "m";
   if(W.src === "gen" && own.length && !own.includes(W.cardId)) W.cardId = own[0];
   $$("#w-src button").forEach(b => { b.disabled = vis && b.dataset.v === "orig"; });
-  $$("#w-layout button").forEach(b => { b.disabled = vis && b.dataset.v.length > 1; });
-  return vis ? own.length > 0 : true;
+  $$("#w-layout button").forEach(b => { b.disabled = (vis || (secret && W.src === "gen")) && b.dataset.v.length > 1; });
+  return vis || W.src === "gen" ? own.length > 0 : true;
 }
 /* export only when the exact images for this composition are decoded */
 function wallNeeds(){ if(W.src !== "gen") return []; return W.layout.length === 1 || W.frame === "full" ? [W.layout.length === 1 ? W.cardId : H.trio[1]] : H.trio.slice(); }
 function wallReady(){
-  if(isVisitor() && !ownedIds().length) return false;
+  if((isVisitor() || W.src === "gen") && !ownedIds().length) return false;
   if(currentView !== "studio") return false;
   if(W.src !== "gen") return CARDS.every(c => IMG[c.id] && IMG[c.id].artWidth);
   return wallNeeds().every(id => { deckImg(id); return DIMG[id] && DIMG[id].ready; });
@@ -5503,7 +5525,7 @@ function wallReady(){
 function updateWallButtons(){
   const ok = enforceStudioAccess() && wallReady();
   ["#exportPng","#exportVid","#fullBtn","#exportPair"].forEach(s2 => { const b = $(s2); if(b) b.disabled = !ok; });
-  const n = $("#w-wait"); if(n){ n.hidden = ok; n.textContent = (isVisitor() && !ownedIds().length) ? t("guestNone") : t("studioWait"); }
+  const n = $("#w-wait"); if(n){ n.hidden = ok; n.textContent = ((isVisitor() || W.src === "gen") && !ownedIds().length) ? t("guestNone") : t("studioWait"); }
 }
 ["#exportPng","#exportVid","#fullBtn","#exportPair"].forEach(s2 => { const b = $(s2); if(b) b.addEventListener("click", e => { if(!wallReady()){ e.stopImmediatePropagation(); e.preventDefault(); toast(t("studioWait")); } }, true); });
 
@@ -5913,7 +5935,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) lastD
   buildStage(); sizeDust();
   setLang(S.lang);
   initDaily(); buildStudio(); buildSettings();
-  updateLiveSky(); showView("home"); homeInit(); exploreInit(); askInit(); manifestInit(); applyTheme(); updDailyLink(); liveTimeline(); routeReady=true; restoreViewRoute();
+  updateLiveSky(); if(currentView !== "library") showView("home"); /* a #lib link may already be open (library.js) */ homeInit(); exploreInit(); askInit(); manifestInit(); applyTheme(); updDailyLink(); liveTimeline(); routeReady=true; restoreViewRoute();
   requestAnimationFrame(frame);
   const v = $("#v-collection");
   if(S.reduced) v.classList.remove("intro");
@@ -5981,14 +6003,14 @@ window.DTApp = {T, t, tf, el, $, S, H, MF, UNI, ACCESS, LANGS, idb, fillPersonal
 <script src="auth.js" defer></script>
 <script src="trinorya.js?v=4" defer></script>
 <script src="credits.js?v=2" defer></script>
-<script src="account.js?v=5" defer></script>
+<script src="account.js?v=6" defer></script>
 <script src="demo.js?v=2" defer></script>
 <script src="astrolabe.js?v=2" defer></script>
 <script src="orbits.js?v=4" defer></script>
 <script src="library.js?v=4" defer></script>
 <script src="tools-text.js?v=1" defer></script>
 <script src="tools-text-zht.js?v=2" defer></script>
-<script src="tools.js?v=2" defer></script>
+<script src="tools.js?v=3" defer></script>
 <script src="tools-more-text.js?v=1" defer></script>
 <script src="tools-more-text-asia.js?v=1" defer></script>
 <script src="tools-more-text-zht.js?v=1" defer></script>
