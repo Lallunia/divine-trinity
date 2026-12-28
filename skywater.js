@@ -37,7 +37,7 @@
     "precision mediump float;",
     "#endif",
         "#define NM 3",
-    "uniform vec2 uRes;uniform float uT;uniform vec3 uMouse;",
+    "uniform vec2 uRes;uniform float uT;uniform float uStar;uniform vec3 uMouse;",
     "uniform sampler2D uWave;uniform vec2 uGrid;uniform vec2 uTS;uniform vec2 uTO;",   // world x, world z, start time, strength
     "uniform vec4 uMet[NM];",   // x0, y0 (sky units), start time, duration
     "uniform vec4 uMet2[NM];",  // dir x, dir y, length, brightness
@@ -77,8 +77,8 @@
     " float neb=fbm(mq*vec2(3.,7.)+vec2(uT*.004,0.));",
     " c+=band*(.35+.9*neb*neb)*vec3(.20,.20,.34)*.5;",
     " c+=band*fbm(q*9.+4.)*vec3(.22,.14,.28)*.16;",
-    " c+=stars(q,34.,.09,2.2,1.2)+stars(q+.37,90.,.11,1.45,.85)+stars(q+.71,210.,.10,1.0,.42);",
-    " c+=meteor(q);",
+    " c+=(stars(q,34.,.09,2.2,1.2)+stars(q+.37,90.,.11,1.45,.85)+stars(q+.71,210.,.10,1.0,.42))*uStar;",
+    " c+=meteor(q)*uStar;",
     " return c;}",
     "void main(){",
     " vec2 fc=gl_FragCoord.xy;float asp=uRes.x/uRes.y;",
@@ -122,7 +122,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   function U(n) { return gl.getUniformLocation(pr, n); }
-  var uRes = U("uRes"), uT = U("uT"), uMouse = U("uMouse"), uWave = U("uWave"), uGrid = U("uGrid"), uTS = U("uTS"), uTO = U("uTO"), uMet = U("uMet"), uMet2 = U("uMet2");
+  var uRes = U("uRes"), uT = U("uT"), uStar = U("uStar"), uMouse = U("uMouse"), uWave = U("uWave"), uGrid = U("uGrid"), uTS = U("uTS"), uTO = U("uTO"), uMet = U("uMet"), uMet2 = U("uMet2");
 
   /* ---- state ---- */
   var NM = 3;
@@ -203,6 +203,7 @@
   addEventListener("resize", size);
 
   /* ---- loop ---- */
+  var star = document.querySelector('meta[name="dt-stars"][content="soft"]') ? 0.35 : 1, starTo = star;
   var simAcc = 0, swell = 0, nextMeteor = 1.5, nextDrop = 2, running = true, slow = 0, frames = 0, acc = 0, last = 0;
   function frame(ts) {
     if (!running) return;
@@ -227,6 +228,7 @@
     gl.uniform2f(uRes, W, Hpx);
     swell += dt * (quiet() ? 0.35 : 1);
     gl.uniform1f(uT, swell);
+    star += (starTo - star) * Math.min(1, dt * 3); gl.uniform1f(uStar, star); // brightness of the mirrored stars, eased
     var sx = W / innerWidth;
     gl.uniform3f(uMouse, mouse.x * sx, Hpx - mouse.y * sx, mouse.on);
     gl.uniform1i(uWave, 0);
@@ -251,6 +253,7 @@
 
   window.DTSkyWater = {
     calm: function () { return calm; },
+    setStars: function (v) { starTo = Math.max(0, Math.min(1, +v)); }, // 1 = full, lower behind text
     setCalm: function (on) { calm = !!on; try { localStorage.setItem("dt.water", calm ? "calm" : "moving"); } catch (e) {} }
   };
   function mount() {

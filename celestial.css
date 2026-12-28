@@ -73,7 +73,7 @@ main:focus{outline:none}
 /* small labels stay readable on phones */
 @media (max-width:520px){
   .beta-badge{font-size:10px!important}
-  .tag,.samplebar .tag{font-size:11px!important}
+  .tag,.samplebar .tag{font-size:12px!important}
 }
 /* bigger tap areas for small text links, without moving the layout */
 .toc a,.foot a{display:inline-block;padding:12px 4px;margin:-12px -4px}
