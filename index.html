@@ -300,7 +300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 
-<link rel="stylesheet" href="home.css?v=53">
+<link rel="stylesheet" href="home.css?v=54">
 <link rel="stylesheet" href="linecards.css?v=3">
 <link rel="stylesheet" href="tools.css?v=3">
 <link rel="stylesheet" href="tools-more.css?v=2">
@@ -987,26 +987,16 @@ function ensureArt(){
 function seeded(seed){ let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
 /* ================= CARD ELEMENT ================= */
-function makeCard(ci, opts={}){
-  const c = CARDS[ci];
-  const slot = document.createElement("div");
-  slot.className = "slot"; slot.dataset.i = ci;
-  slot.style.setProperty("--ar", legacyArtAspect(ci).toFixed(6));
-  slot.style.setProperty("--fd", (-ci*2.3)+"s");
-  slot.setAttribute("role","button"); slot.tabIndex = opts.focusable===false ? -1 : 0;
-  slot.setAttribute("aria-label", `${c.num} ${c.name}, ${c.sub}`);
+/* The holographic material (foil, pearl, glitter, light bands, glare, sparkles, scanning light, chrome edge).
+   Shared by the collection cards and the Daily Card. face = where the woman's face is, in %, kept clear of foil. */
+function foilLayers(seed, face){
   let sparks = "";
-  const R = seeded(ci*31+5);
+  const R = seeded(seed);
   for(let k=0;k<7;k++){
-    let x,y,tries=0; do { x = 8+R()*84; y = 6+R()*88; tries++; } while(Math.hypot((x-c.face[0])/1.2,(y-c.face[1])) < 16 && tries<20);
+    let x,y,tries=0; do { x = 8+R()*84; y = 6+R()*88; tries++; } while(Math.hypot((x-face[0])/1.2,(y-face[1])) < 16 && tries<20);
     sparks += `<i class="spark" style="left:${x}%;top:${y}%;--s:${(8+R()*12).toFixed(1)}px;--d:${(4+R()*5).toFixed(2)}s;--dl:${(-R()*8).toFixed(2)}s"></i>`;
   }
-  slot.innerHTML = `<div class="float"><div class="card" style="--fx:${c.face[0]}%;--fy:${c.face[1]}%;--glow:${c.glow};--px:50;--py:50;--hyp:0;--ang:0">
-    <div class="spinner">
-      <div class="slab" style="--z:-1.2px"></div><div class="slab" style="--z:-2.4px"></div><div class="slab" style="--z:-3.6px"></div>
-      <div class="face front">
-        <img class="art" alt="" draggable="false">
-        <div class="l pearl"></div>
+  return `<div class="l pearl"></div>
         <div class="l foil facemask"></div>
         <div class="l framefoil"></div>
         <div class="l glitter facemask"></div>
@@ -1015,7 +1005,22 @@ function makeCard(ci, opts={}){
         <div class="l glare"></div>
         <div class="l sparks">${sparks}</div>
         <div class="l scan"></div>
-        <div class="l edge"></div>
+        <div class="l edge"></div>`;
+}
+function makeCard(ci, opts={}){
+  const c = CARDS[ci];
+  const slot = document.createElement("div");
+  slot.className = "slot"; slot.dataset.i = ci;
+  slot.style.setProperty("--ar", legacyArtAspect(ci).toFixed(6));
+  slot.style.setProperty("--fd", (-ci*2.3)+"s");
+  slot.setAttribute("role","button"); slot.tabIndex = opts.focusable===false ? -1 : 0;
+  slot.setAttribute("aria-label", `${c.num} ${c.name}, ${c.sub}`);
+  slot.innerHTML = `<div class="float"><div class="card" style="--fx:${c.face[0]}%;--fy:${c.face[1]}%;--glow:${c.glow};--px:50;--py:50;--hyp:0;--ang:0">
+    <div class="spinner">
+      <div class="slab" style="--z:-1.2px"></div><div class="slab" style="--z:-2.4px"></div><div class="slab" style="--z:-3.6px"></div>
+      <div class="face front">
+        <img class="art" alt="" draggable="false">
+        ${foilLayers(ci*31+5, c.face)}
       </div>
       <div class="face back"><img src="deck/cards/web/BACK.webp" alt="Celestial Eclipse" draggable="false" loading="lazy"></div>
     </div></div></div>`;
@@ -1111,7 +1116,7 @@ function reveal(ci, slot, fxLayer, onText){
 }
 function burst(slot, layer, ci){
   if(S.reduced || S.particles <= 0.02) return;
-  const lr = layer.getBoundingClientRect(), r = slot.querySelector(".front").getBoundingClientRect();
+  const lr = layer.getBoundingClientRect(), r = slot.querySelector(".front, .dc-front").getBoundingClientRect();
   const cx = r.left + r.width/2 - lr.left, cy = r.top + r.height*0.62 - lr.top;
   const n = Math.round(26 * S.particles), cols = CARDS[ci].burst;
   for(let i=0;i<n;i++){
@@ -3928,17 +3933,18 @@ function renderToday(pane){
   const id = claim?.id || (!member && DECK.cards.length ? dailyPickFor(day) : null); const card = id ? DECK.byId[id] : null;
   const wrap = el("div", "dc-card tier-" + (id ? cardTier(id) : "Divine").toLowerCase() + (claim ? "" : " hidden"));
   const btn = el("button", "dc-btn"); btn.type = "button"; btn.setAttribute("aria-label", claim ? (card ? card.title : "") : t("dcTap"));
-  btn.innerHTML = `<div class="dc-float"><div class="dc-spin"><div class="dc-face dc-front"><img alt="" draggable="false" loading="lazy"><i class="dc-holo"></i><i class="dc-aura"></i></div><div class="dc-face dc-back"><img alt="" draggable="false"><i class="dc-holo"></i><i class="dc-aura"></i></div></div></div><i class="dc-rays" aria-hidden="true"></i><i class="dc-flash" aria-hidden="true"></i>`;
+  const face = CARDS[LEGACY[id]]?.face || [50, 30];
+  btn.innerHTML = `<div class="dc-float"><div class="dc-tilt" style="--fx:${face[0]}%;--fy:${face[1]}%"><div class="dc-spin"><div class="dc-face dc-front"><img alt="" draggable="false" loading="lazy">${foilLayers(hashStr(day), face)}<i class="dc-aura"></i></div><div class="dc-face dc-back"><img alt="" draggable="false"><i class="dc-holo"></i><i class="dc-aura"></i></div></div></div></div><i class="dc-rays" aria-hidden="true"></i><i class="dc-flash" aria-hidden="true"></i>`;
   if(card) showPrintedFace(btn.querySelector(".dc-front img"), card, card.preview);
   if(DECK.back) btn.querySelector(".dc-back img").src = DECK.back.preview;
-  wrap.appendChild(btn); dc.appendChild(wrap);
+  wrap.append(btn, el("div", "fx")); dc.appendChild(wrap);
   const info = el("div", "dc-info");
   if(!claim){
     info.append(el("p", "dc-tap", t("dcTap")));
     btn.disabled = !accountWallet()?.ready || (member && !accountWallet()?.live);
     btn.onclick = () => revealDaily(day, id, wrap, btn);
   } else {
-    btn.onclick = () => wrap.classList.toggle("hidden");
+    btn.onclick = () => spinDaily(claim.id, wrap);
     const m = cardMean(claim.id);
     info.append(el("h3", "dc-name", card ? card.title : claim.id));
     info.append(el("div", "dc-status " + (claim.dup ? "dup" : "new"), claim.dup ? t("dcDup") : t("dcNew")));
@@ -3971,37 +3977,65 @@ function renderToday(pane){
   const ref = el("div", "rt-ref"); ref.append(el("div", "h-eyebrow", t("rRefHead")), el("p", null, t("rRefQ"))); rt.appendChild(ref);
   grid.append(dc, rt); pane.appendChild(grid);
 }
+/* True from the tap until the face is shown. Wallet updates must not redraw the card meanwhile: that would show the face early. */
+let dailyRevealing = false;
 async function revealDaily(day, id, wrap, btn){
-  if(memberDayClaim() || btn.disabled) return;
-  btn.disabled = true;
-  if(accountWallet()?.signedIn){
+  if(dailyRevealing || memberDayClaim() || btn.disabled) return;
+  const member = !!accountWallet()?.signedIn;
+  if(!member && !id) return;
+  dailyRevealing = true; btn.disabled = true;
+  if(member){
     const status = wrap.parentNode.querySelector(".dc-tap");
     if(status) { status.setAttribute("role","status"); status.textContent = t("journeyClaiming"); }
     const result = await window.DTCredits.claimDaily();
-    if(!result.ok){ if(status) status.textContent = t("journeyClaimFail"); btn.disabled = false; return; }
-    if(currentView==="manifest" && MF.tab==="today"){
-      renderMF();
-      const confirmed = $("#mf-pane .dc-card");
-      if(confirmed && !S.reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-        confirmed.classList.add("revealing","flash");
-        setTimeout(() => confirmed.classList.remove("revealing","flash"),900);
-      }
+    const claim = result.ok ? memberDayClaim() : null;
+    if(!claim){
+      dailyRevealing = false; redrawDaily();
+      const again = $("#mf-pane .dc-tap"); if(again){ again.setAttribute("role","status"); again.textContent = t("journeyClaimFail"); }
+      return;
     }
-    return;
+    // The account picks the card, so its picture and tier glow are only known now.
+    const card = DECK.byId[claim.id];
+    if(card) showPrintedFace(wrap.querySelector(".dc-front img"), card, card.preview);
+    const face = CARDS[LEGACY[claim.id]]?.face, tilt = wrap.querySelector(".dc-tilt");
+    if(face){ tilt.style.setProperty("--fx", face[0] + "%"); tilt.style.setProperty("--fy", face[1] + "%"); }
+    wrap.classList.remove("tier-divine"); wrap.classList.add("tier-" + cardTier(claim.id).toLowerCase());
+    if(status) status.textContent = "";
+  } else {
+    const dup = MF.collected.includes(id);
+    MF.claims[day] = {id, dup, credits:0, at:Date.now()};
+    if(!dup) MF.collected.push(id); saveMF();
   }
-  if(!id){ btn.disabled=false; return; }
-  const dup = MF.collected.includes(id);
-  MF.claims[day] = {id, dup, credits:0, at:Date.now()};
-  if(!dup) MF.collected.push(id); saveMF();
-  const fast = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  btn.disabled = true;
-  if(fast){ wrap.classList.remove("hidden"); setTimeout(renderMF, 50); return; }
+  const finish = () => { dailyRevealing = false; redrawDaily(); };
+  if(S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches){ wrap.classList.remove("hidden"); setTimeout(finish, 50); return; }
   /* Back first → 5½ fast turns where only the tier glow shows (never the face) → flash → the face. */
   wrap.classList.add("spinning");
   setTimeout(() => wrap.classList.add("flash"), 2200);
   setTimeout(() => { wrap.classList.remove("spinning", "hidden"); wrap.classList.add("revealing"); }, 2400);
-  setTimeout(() => { wrap.classList.remove("flash", "revealing"); renderMF(); }, 3300);
+  setTimeout(() => { wrap.classList.remove("flash", "revealing"); finish(); lightDaily(memberDayClaim()?.id, $("#mf-pane .dc-card")); }, 3300);
 }
+/* After a spin: scanning light upward, glowing edges and a few particles, as on the collection cards. */
+function lightDaily(id, wrap){
+  if(!id || !wrap) return;
+  wrap.classList.add("lit"); setTimeout(() => wrap.classList.remove("lit"), 1900);
+  burst(wrap, wrap.querySelector(".fx"), LEGACY[id] ?? 0);
+}
+/* Tap on today's card: one full turn past the back, then light. The three original cards also give a new affirmation. */
+function spinDaily(id, wrap){
+  if(wrap.matches(".again, .fade")) return;
+  const calm = S.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches, turn = calm ? "fade" : "again";
+  wrap.classList.add(turn);
+  setTimeout(() => {
+    wrap.classList.remove(turn); if(!wrap.isConnected) return;
+    if(!calm) lightDaily(id, wrap);
+    const li = LEGACY[id]; if(li == null || S.lang.startsWith("zh")) return; // affirmations exist in English and Thai only
+    let q = wrap.parentNode.querySelector(".dc-aff");
+    if(!q){ q = el("p", "dc-aff"); q.setAttribute("aria-live", "polite"); wrap.parentNode.querySelector(".dc-name").after(q); }
+    setAffText(q, affText(li, nextAff(li)), true); q.classList.add("dc-aff");
+  }, calm ? 600 : 900);
+}
+/* Only the Today tab: redrawing another tab would wipe what the person is writing there. */
+function redrawDaily(){ if(currentView === "manifest" && MF.tab === "today") renderMF(); }
 function renderIntents(pane){
   pane.appendChild(el("h2", "ex-h", t("inHead")));
   const g = el("div", "mf-cards");
@@ -4054,17 +4088,22 @@ function renderVision(pane){
 }
 $$("#mf-tabs button").forEach(b => b.addEventListener("click", () => { MF.tab = b.dataset.t; saveMF(); renderMF(); if(routeReady) writeViewRoute("manifest"); }));
 function manifestFrame(now){
-  const c = $("#mf-pane .dc-float"); if(!c) return; const amp = S.reduced ? 0.2 : S.anim; let tx, ty;
+  const c = $("#mf-pane .dc-tilt"); if(!c) return; const amp = S.reduced ? 0.2 : S.anim; let tx, ty;
   if(motion.on && motion.got){ tx = clamp(-motion.beta*0.5, -12, 12); ty = clamp(motion.gamma*0.6, -12, 12); }
-  else if(window.__mfPtr){ tx = -window.__mfPtr.y*16; ty = window.__mfPtr.x*16; }
+  else if(window.__mfPtr){ tx = clamp(-window.__mfPtr.y*30, -15, 15); ty = clamp(window.__mfPtr.x*30, -15, 15); }
   else { const tt = now/1000; tx = Math.sin(tt*.5)*3*amp; ty = Math.cos(tt*.4)*4*amp; }
   const st = manifestFrame.s || (manifestFrame.s = {x:0, y:0}); st.x = lerp(st.x, tx, .08); st.y = lerp(st.y, ty, .08);
   c.style.transform = `rotateX(${st.x.toFixed(2)}deg) rotateY(${st.y.toFixed(2)}deg)`;
-  c.style.setProperty("--px", (50 + st.y*3).toFixed(1)); c.style.setProperty("--py", (50 - st.x*3).toFixed(1));
+  const px = clamp(50 + st.y/15*50, 0, 100), py = clamp(50 - st.x/15*50, 0, 100);
+  c.style.setProperty("--px", px.toFixed(1)); c.style.setProperty("--py", py.toFixed(1));
+  c.style.setProperty("--hyp", clamp(Math.hypot(px-50, py-50)/50, 0, 1).toFixed(3)); c.style.setProperty("--ang", (Math.atan2(py-50, px-50)*57.3 + 90).toFixed(1));
 }
-document.addEventListener("pointermove", e => { if(e.pointerType !== "mouse" || currentView !== "manifest") return; const d = $("#mf-pane .dc-btn"); if(!d) return;
+const mfPoint = e => { if(currentView !== "manifest") return; const d = $("#mf-pane .dc-btn"); if(!d) return;
+  if(e.pointerType !== "mouse" && !d.contains(e.target)) return;
   const r = d.getBoundingClientRect(); const nx = (e.clientX - r.left)/r.width - .5, ny = (e.clientY - r.top)/r.height - .5;
-  window.__mfPtr = (Math.abs(nx) < .9 && Math.abs(ny) < .9) ? {x:nx, y:ny} : null; });
+  window.__mfPtr = (Math.abs(nx) < .9 && Math.abs(ny) < .9) ? {x:nx, y:ny} : null; };
+["pointermove","pointerdown"].forEach(k => document.addEventListener(k, mfPoint));
+["pointerup","pointercancel"].forEach(k => document.addEventListener(k, e => { if(e.pointerType !== "mouse") window.__mfPtr = null; })); // finger lifted: back to rest
 function manifestInit(){ renderMF(); }
 
 /* ================= MY UNIVERSE · fixed personal hub with adaptive navigation (main-branch 174–175, UX-05) ================= */
@@ -4458,7 +4497,7 @@ function persistTS(){ if(!TS){ store.set("tarotLive", null); return; }
   if(tarotDone() && TS.histSaved && !TS.fromHist){ TS = null; store.set("tarotLive", null); } })();
 addEventListener("storage", e => { if(e.key === "dt.tarot" && currentView === "tarot" && !TS) renderTarot(); });
 document.addEventListener("dt-credits",() => {
-  if(currentView==="manifest" && MF.tab==="today") renderMF();
+  if(!dailyRevealing) redrawDaily();
   if(currentView==="tarot" && !TS) renderTarot();
   if(currentView==="home") updDailyLink();
 });

@@ -514,7 +514,9 @@
 .dc-card{position:relative;width:min(56vw,250px);aspect-ratio:2/3;perspective:1000px}
 .dc-btn{appearance:none;border:0;background:none;padding:0;cursor:pointer;position:absolute;inset:0;border-radius:14px}
 .dc-btn:focus-visible{outline:1.5px solid var(--platinum);outline-offset:8px}
-.dc-float{position:absolute;inset:0;transform-style:preserve-3d;--px:50;--py:40}
+.dc-float{position:absolute;inset:0;transform-style:preserve-3d}
+/* tilt needs its own layer: the floating animation on .dc-float would override it */
+.dc-tilt{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;--px:50;--py:40;--hyp:0;--ang:0}
 .dc-card::before{content:"";position:absolute;inset:-6% -10% -12%;border-radius:50%;background:radial-gradient(closest-side,rgba(151,134,189,calc(.25 + .25*var(--holo))),transparent);filter:blur(8px);animation:plHalo 5s ease-in-out infinite}
 .dc-spin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform calc(.8s + .3s*var(--anim)) cubic-bezier(.45,.05,.2,1)}
 .dc-float{animation:floaty 7s ease-in-out infinite}
@@ -1806,3 +1808,12 @@ html:is(:lang(zh-Hans),:lang(zh-Hant)) .st-ey{letter-spacing:.06em}
   .story blockquote{font-size:21px}
   .story .affact .pill{width:100%}
 }
+
+/* ===== Daily card: same holographic material and tap spin as the collection cards (foilLayers in index.html) ===== */
+.dc-btn{touch-action:pan-y}
+.dc-front{isolation:isolate}
+.dc-card.spinning .dc-front .l{visibility:hidden}
+.dc-card.again .dc-spin{animation:spin .9s cubic-bezier(.5,.02,.25,1);transition:none}
+.dc-card.fade .dc-spin{animation:fadeSpin .6s ease}
+.dc-card.lit .dc-front{animation:outerGlow 1.8s ease-out}
+.dc-aff{margin:0}
